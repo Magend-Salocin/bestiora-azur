@@ -1,6 +1,6 @@
 # Prompt 1 : système de liens
 
-**Statut : à lancer.**
+**Statut : fait (lots 0 à 7, 2026-12-01).** Suivi et décisions restantes : `docs/design/LIENS.md`.
 **Référence :** [cahier_des_charges_systeme_liens_bestoria.md](../../design/cahier_des_charges_systeme_liens_bestoria.md) (v1.2). « Bestoria » y désigne Bestiora Azur.
 **Livrable de référence :** `docs/design/LIENS.md`, créé au lot 0.
 

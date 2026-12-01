@@ -9,5 +9,6 @@ Référence unique pour tout le contenu du jeu. Chaque document ci-dessous couvr
 - [UNIVERSE.md](UNIVERSE.md) : région, personnages, starters, légendaires et mythique.
 - [WORLD_PROGRESSION.md](WORLD_PROGRESSION.md) : zones, progression, rivaux et objets de terrain.
 - [MECHANICS.md](MECHANICS.md) : types, statistiques, combats, captures, stockage et évolution.
+- [LIENS.md](LIENS.md) : système de liens (catalogue, formules, progression, sauvegarde, interface).
 - [CONTENT.md](CONTENT.md) : volumes de données à produire.
 - [ART_DIRECTION.md](ART_DIRECTION.md) : palette, sprites, portraits, police et style.

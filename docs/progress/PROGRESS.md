@@ -23,6 +23,7 @@ Chaque session d'implémentation ajoute une entrée en bas de ce fichier : promp
 | PNJ 2 Portraits de combat dessinés | en cours |
 | PNJ 3 Attaques | fait (lot 7 optionnel non lancé) |
 | PNJ 4 Musiques régionales | en cours |
+| Phase 3, prompt 1 : système de liens | fait (équilibrage à décider) |
 
 ## Journal
 
@@ -664,3 +665,25 @@ Vérifié
 
 Reste
 - Écoute de Nicolas dans le juke-box F2.
+
+### 2026-12-01 : phase 3, prompt 1, système de liens (lots 0 à 7)
+
+Fait
+- Référence et suivi : `docs/design/LIENS.md` (audit, catalogue, formules, progression, sauvegarde, maquettes, rapport d'équilibrage).
+- 47 liens (17 généraux, une résistance et une affinité par type) dans `src/data/links.js`, 7 tirés sans remise par bestiole du joueur à l'entrée en possession. Les adversaires n'en ont pas.
+- Activation par l'équipe (6 membres, K.O. compris), calculée au début du combat. Effets : stats, PV max (pendant le combat seulement), critique (chance et dégâts), précision, esquive, résistances et affinités élémentaires, résistance aux altérations, dégâts sur la durée infligés et reçus, soins reçus, régénération, vol de vie, récupération de PP.
+- Progression : XP de combat des liens actifs, anti-farm, message de montée de niveau ; Ruban Simple, Tressé et d'Azur (vente et emplacements dans LIENS.md).
+- Sauvegarde v3 : migration des bestioles de l'équipe, des boîtes et de la pension, tirage dérivé de l'`uid`.
+- Interface : page 5/5 de la fiche, entrée LIENS du menu de l'équipe, utilisation des Rubans depuis le sac, réplique de la Pr Morvan après le starter. Captures : `npm run screenshots -- --links`.
+- Outils : `npm run balance -- --links N`, validateur `tools/validators/links.js`.
+
+Vérifié
+- `npm run validate`, `npm run check-text`, `npm test` (318 tests), `npm run check-docs`. Sans liens, `npm run simulate` et `npm run balance` donnent la même sortie qu'avant le chantier.
+
+Décisions
+- Faiblesse E devient Affinité E (bonus offensif), aucun lien négatif ; décisions D1 à D12 dans LIENS.md.
+- `DialogScene` accepte une position de la fenêtre OUI/NON (`choiceBox`), utilisée par l'aperçu des Rubans.
+
+Reste
+- Équilibrage avec liens : avec une équipe de 6, la Ligue passe de 61 % à 72 % (liens niveau 5) et 77 % (niveau 10), hors de la cible 45-65 % ; la régénération compte pour environ la moitié de l'écart. À décider : option B ou C de D5, ou nouvelles cibles. Rien n'est corrigé.
+- Essai en jeu des écrans et des Rubans par Nicolas.

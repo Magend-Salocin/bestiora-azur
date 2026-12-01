@@ -51,3 +51,26 @@ Liste de commandes interprétée par `src/overworld/script-runner.js` :
   { cmd: 'set_flag', flag: 'route_5_machette' },
 ]
 ```
+
+## Lien
+
+Définitions dans `src/data/links.js` (liens élémentaires générés depuis `TYPE_IDS`), paramètres dans `LINK_CONFIG` et `LINK_CURVES`, contrôles dans `tools/validators/links.js` :
+
+```js
+{
+  id: 'element_resistance_feu',
+  name: 'Résistance Feu',     // 18 caractères au plus
+  shortName: 'Feu',           // 9 caractères au plus (listes)
+  category: 'resistance',     // attack | defense | care | resistance | affinity
+  effect: 'element_resistance', // liste fermée LINK_EFFECTS
+  params: { type: 'feu' },    // { stat } pour effect: 'stat', sinon null
+  curve: 'standard',          // standard | prudent
+  weight: 1,                  // poids de tirage
+  enabled: true,
+  description: 'Dégâts réduits des attaques Feu reçues.', // 3 lignes de 18 au plus
+}
+```
+
+Instance : `creature.links = [{ id: 'element_resistance_feu', level: 1, xp: 0 }, …]` (7 entrées). Objet d'XP : `use: { context: 'field', effect: 'link_xp', params: { amount: 30 } }`.
+
+En combat, `state.sides[side].links[index] = { active: [ids], mods, maxHpBonus }`, calculé une fois au début du combat (`battleLinks`). `mods` contient des fractions (`atk`, `critChance`, `dotDamage`… et `resistance` / `affinity` indexés par type). La source d'un dégât sur la durée est notée dans `status.by`, `volatile.trap.by` ou `volatile.leechBy`, seulement si elle a le lien d'usure. Événement de combat : `{ type: 'link_level_up', side, index, link, level }`.

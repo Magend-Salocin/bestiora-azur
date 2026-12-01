@@ -55,6 +55,18 @@ Capsules : Capsule (×1), Super Capsule (×1,5), Hyper Capsule (×2), Capsule Ma
 
 Par niveau, par objet (Pierre Solaire, Pierre Marine, Pierre Orage, Pierre Lunaire, Pierre Braise) ou par amitié (valeur 0-255, augmentée en marchant et en combattant). Annulable avec Z sauf pour les objets.
 
+## Liens
+
+Chaque bestiole du joueur a 7 liens distincts, tirés au hasard quand elle entre en sa possession (capture, don, starter, échange) parmi 47 : 17 liens généraux (stats, critique, précision, esquive, altérations, dégâts sur la durée, soins, régénération, vol de vie, PP) et, pour chacun des 15 types, une résistance et une affinité. Les adversaires n'en ont pas.
+
+- Un lien est actif quand un autre membre de l'équipe (les 6, K.O. compris, pas la boîte) possède le même. Plusieurs partenaires ne le comptent qu'une fois ; chaque porteur reçoit le bonus de son propre niveau.
+- Niveaux 1 à 10, bonus de 5 % à 20 % (15 % au plus pour la régénération, le vol de vie, la récupération de PP et l'esquive). Les bonus s'appliquent pendant le combat, jamais aux stats enregistrées.
+- Résistance E : moins de dégâts reçus des attaques E. Affinité E : plus de dégâts avec une attaque E super efficace.
+- Progression : XP de combat pour les liens actifs des participants (1 par K.O. sauvage, 4 par K.O. de dresseur, rien contre un adversaire de plus de 5 niveaux de moins), et Rubans (Simple 30 XP, Tressé 100 XP, d'Azur 300 XP) utilisés depuis le sac.
+- Interface : page 5/5 de la fiche, entrée LIENS du menu de l'équipe.
+
+Règles détaillées, formules et valeurs : [LIENS.md](LIENS.md).
+
 ## Divers
 
 - Rencontres sauvages : chaque tuile d'herbe ou de grotte a une probabilité de rencontre par pas définie par zone (≈ 8 %). Table de rencontres pondérée par zone, jour et nuit non gérés.

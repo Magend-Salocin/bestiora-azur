@@ -5,6 +5,7 @@ Cette page rassemble les documents par ensemble pour retrouver rapidement la bon
 ## Comprendre le projet
 
 - [design/GAME_DESIGN.md](design/GAME_DESIGN.md) : univers, mécaniques et contenu du jeu.
+- [design/LIENS.md](design/LIENS.md) : système de liens, référence et suivi des lots.
 - [technical/ARCHITECTURE.md](technical/ARCHITECTURE.md) : organisation du code et principes techniques.
 - [progress/PROGRESS.md](progress/PROGRESS.md) : journal chronologique du chantier.
 - [learning/README.md](learning/README.md) : cours progressif en français simple, niveau CM2.
@@ -26,7 +27,7 @@ Cette page rassemble les documents par ensemble pour retrouver rapidement la bon
 
 ## Recettes d'implémentation
 
-- [prompts/README.md](prompts/README.md) : vue d'ensemble des deux phases.
+- [prompts/README.md](prompts/README.md) : vue d'ensemble des trois phases.
 - [prompts/phase-1/README.md](prompts/phase-1/README.md) : index des 13 prompts initiaux, dépendances et ordre d'exécution.
 - [prompts/phase-2/README.md](prompts/phase-2/README.md) : PNJ, portraits, attaques et musiques régionales.
 

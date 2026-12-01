@@ -9,7 +9,8 @@
 | `npm run validate` | Valide les données |
 | `npm run dist` | Construit les installeurs de la plateforme courante |
 | `npm run icon` | Régénère les icônes de l'application |
-| `npm run screenshots` | Régénère les captures du README |
+| `npm run screenshots` | Régénère les captures du README (`-- --links` : écrans des liens dans `docs/design/liens-rendus/`) |
+| `npm run balance` | Taux de victoire simulés contre les champions, rivaux et la Ligue (`-- --links 5` : équipes avec liens au niveau 5) |
 | `npm run perf` | Mesure les performances |
 | `npm run creature-design -- <module>` | Génère une source de bestiole |
 | `npm run planche -- 001-009` | Génère une planche face, dos et icône |

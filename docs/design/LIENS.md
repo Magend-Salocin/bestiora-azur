@@ -13,7 +13,7 @@ Document de référence du système de liens de Bestiora Azur. Il adapte le [cah
 | 4 | Régénération, vol de vie, dégâts critiques, PP, soins reçus | Fait : mécaniques, `npm run balance -- --links N`, rapport ci-dessous |
 | 5 | XP de combat, objets d'XP | Fait : `addLinkXp`, `battleLinkXp`, événement `link_level_up`, Rubans et emplacements. Utilisation depuis le sac au lot 6 |
 | 6 | Interface | Fait : page 5/5 de la fiche, LIENS dans le menu de l'équipe, Rubans depuis le sac, glyphe `◆`, icônes, réplique de la Pr Morvan. Captures dans [liens-rendus/](liens-rendus/) |
-| 7 | Documentation, vérification finale | À faire |
+| 7 | Documentation, vérification finale | Fait : GAME_DESIGN, MECHANICS, SAVE_FORMAT, DATA_FORMATS, COMMANDS, PROGRESS |
 
 ## Décisions
 
@@ -470,6 +470,14 @@ Constats :
 - Régénération (D5), mesurée sur la Ligue en neutralisant seulement son effet, tirage inchangé : 72 % avec, 67 % sans au niveau 5 ; 77 % avec, 68 % sans au niveau 10. Elle représente à elle seule environ la moitié du gain de la Ligue.
 
 Pistes, à décider, rien n'est appliqué : option B ou C de D5 pour la régénération, ou relever les cibles des revanches et de la Ligue, que l'équipe du joueur atteint avec des liens au niveau 7 ou 8 selon la section 4.
+
+## Décisions restantes
+
+| Sujet | État | Options |
+|---|---|---|
+| Équilibrage de fin de partie avec liens | Ouvert, mesuré au lot 4 | Option B ou C de D5 pour la régénération ; relever les cibles des revanches et de la Ligue ; ou accepter l'écart comme récompense de la synergie |
+| Courbe XP et gains de combat (D6) | Valeurs en place, non vérifiées en partie réelle | Ajuster `LINK_CONFIG` après un essai |
+| Poids de tirage | Uniforme : 30 liens élémentaires sur 47 | Réduire le poids des liens élémentaires si les tirages paraissent trop étroits |
 
 ## Tests prévus
 

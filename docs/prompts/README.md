@@ -1,6 +1,6 @@
 # Prompts d'implémentation
 
-Les prompts sont séparés en deux phases. Chaque phase peut être reprise indépendamment, mais les fichiers de la phase 1 doivent être terminés avant ceux de la phase 2.
+Les prompts sont séparés en trois phases. Chaque phase peut être reprise indépendamment, mais les fichiers de la phase 1 doivent être terminés avant ceux des phases suivantes.
 
 | Phase | Contenu | Index |
 |---|---|---|
@@ -13,4 +13,5 @@ Les prompts sont séparés en deux phases. Chaque phase peut être reprise indé
 1. Lire [docs/design/GAME_DESIGN.md](../design/GAME_DESIGN.md) et [docs/technical/ARCHITECTURE.md](../technical/ARCHITECTURE.md).
 2. Exécuter les prompts de la phase 1 dans l'ordre 01 à 13.
 3. Exécuter les prompts de la phase 2 selon les besoins : PNJ, portraits, attaques et musiques.
-4. Mettre à jour [docs/progress/PROGRESS.md](../progress/PROGRESS.md) après chaque étape.
+4. Phase 3 : système de liens, suivi des lots dans [docs/design/LIENS.md](../design/LIENS.md).
+5. Mettre à jour [docs/progress/PROGRESS.md](../progress/PROGRESS.md) après chaque étape.
