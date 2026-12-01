@@ -6,6 +6,13 @@ import {
   LINKS, LINKS_BY_ID, LINK_CONFIG, LINK_CURVES, linkValue,
 } from '../src/data/links.js';
 import { drawLinks } from '../src/battle/logic/links.js';
+import { createCreature } from '../src/battle/logic/creature.js';
+import { buildTrainerParty } from '../src/battle/ui/battle-setup.js';
+import { TRAINERS } from '../src/data/trainers.js';
+import { SAVE_VERSION, migrateSave, parseSave, serializeSave } from '../src/save/save-format.js';
+import { addCreature, createGameState } from '../src/state/game-state.js';
+import { storeCreature } from '../src/state/storage.js';
+import { tradeCreature } from '../src/state/trade.js';
 import { loadGameData } from '../tools/validators/game-data.js';
 import { checkLinks } from '../tools/validators/links.js';
 import { checkTexts } from '../tools/validators/texts.js';
@@ -84,4 +91,83 @@ test('validation: the catalogue is valid, broken data is reported', () => {
 
   const longName = { ...data, links: [{ ...data.links[0], shortName: 'Nom trop long' }] };
   assert.ok(checkTexts(longName).some((error) => error.includes('nom court')));
+});
+
+// ---- Lot 2: attribution and saves -------------------------------------------------------------
+
+const withoutLinks = (creature) => {
+  const { links, ...rest } = creature;
+  return rest;
+};
+
+/** A version 2 save: links removed from every creature of a v3 state. */
+function versionTwoSave() {
+  const rng = createRng(11);
+  const state = createGameState({ position: { map: 'cendrelune', x: 1, y: 1, facing: 'down' } });
+  for (const species of ['korrigan', 'farfadet']) addCreature(state, createCreature(species, 20, rng), rng);
+  storeCreature(state.storage, createCreature('vouivre', 30, rng));
+  state.storage.boxes[2].creatures.push(createCreature('lubin', 8, rng));
+  state.daycare = { creature: createCreature('galtza', 12, rng), levelAtDeposit: 10 };
+  const save = JSON.parse(serializeSave(state));
+  save.version = 2;
+  save.party = save.party.map(withoutLinks);
+  return save;
+}
+
+const allCreatures = (state) => [
+  ...state.party,
+  ...state.storage.boxes.flatMap((box) => box.creatures),
+  ...(state.daycare ? [state.daycare.creature] : []),
+];
+
+test('attribution: opponents never get links', () => {
+  const rng = createRng(3);
+  assert.equal(createCreature('farfadet', 10, rng).links, undefined);
+  for (const trainer of Object.values(TRAINERS).slice(0, 20)) {
+    for (const creature of buildTrainerParty(trainer, rng, 'galtza')) assert.equal(creature.links, undefined);
+  }
+});
+
+test('attribution: capture, gift and trade give 7 links; existing links are kept', () => {
+  const rng = createRng(4);
+  const state = createGameState();
+  addCreature(state, createCreature('farfadet', 5, rng), rng);
+  assert.equal(state.party[0].links.length, 7);
+
+  const kept = [{ id: 'speed', level: 6, xp: 12 }];
+  addCreature(state, { ...createCreature('lubin', 5, rng), links: kept }, rng);
+  assert.equal(state.party[1].links, kept);
+
+  const { received } = tradeCreature(state, 0, 'farfadet', { creature: 'poulpiquet', level: 9, originalTrainer: 'Ana' }, rng);
+  assert.equal(received.links.length, 7);
+  assert.equal(new Set(received.links.map((entry) => entry.id)).size, 7);
+});
+
+test('migration v2 → v3: links added to party, boxes and daycare, nothing else changes', () => {
+  const save = versionTwoSave();
+  const { state } = parseSave(JSON.stringify(save));
+  const creatures = allCreatures(state);
+  assert.equal(creatures.length, 5);
+  for (const creature of creatures) {
+    assert.equal(creature.links.length, 7);
+    assert.equal(new Set(creature.links.map((entry) => entry.id)).size, 7);
+  }
+  const original = [...save.party, ...save.storage.boxes.flatMap((box) => box.creatures), save.daycare.creature];
+  assert.deepEqual(creatures.map(withoutLinks), original.map(withoutLinks));
+  assert.equal(migrateSave(save).version, SAVE_VERSION);
+});
+
+test('migration v2 → v3: loading the same old save twice gives the same links', () => {
+  const text = JSON.stringify(versionTwoSave());
+  const links = (state) => allCreatures(state).map((creature) => creature.links);
+  assert.deepEqual(links(parseSave(text).state), links(parseSave(text).state));
+});
+
+test('save v3: loading never draws links again, levels and XP are kept', () => {
+  const { state } = parseSave(JSON.stringify(versionTwoSave()));
+  state.party[0].links[0] = { ...state.party[0].links[0], level: 4, xp: 17 };
+  const text = serializeSave(state);
+  const reloaded = parseSave(text).state;
+  assert.deepEqual(allCreatures(reloaded).map((creature) => creature.links), allCreatures(state).map((creature) => creature.links));
+  assert.equal(serializeSave(reloaded), text);
 });

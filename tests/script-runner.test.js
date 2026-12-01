@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { createRng } from '../src/engine/rng.js';
 import { createScriptRunner } from '../src/overworld/script-runner.js';
 import { createGameState, hasFlag } from '../src/state/game-state.js';
 import { loadGameData } from '../tools/validators/game-data.js';
@@ -35,6 +36,7 @@ function fakeContext({ answers = [], outcomes = [] } = {}) {
     itemName: (id) => id.toUpperCase(),
     creatureName: (id) => id,
     createCreature: (species, level) => ({ species, level }),
+    rng: createRng(1),
   };
   return ctx;
 }
@@ -95,7 +97,15 @@ test('choose_starter gives the creature and records the choice', async () => {
   await createScriptRunner(ctx).run([{ cmd: 'choose_starter' }]);
   assert.equal(ctx.state.starter, 'galtza');
   assert.ok(hasFlag(ctx.state, 'starter_galtza'));
-  assert.deepEqual(ctx.state.party, [{ species: 'galtza', level: 5 }]);
+  assert.equal(ctx.state.party.length, 1);
+  assert.deepEqual({ species: ctx.state.party[0].species, level: ctx.state.party[0].level }, { species: 'galtza', level: 5 });
+  assert.equal(ctx.state.party[0].links.length, 7);
+});
+
+test('give_creature: the gift gets its links', async () => {
+  const ctx = fakeContext();
+  await createScriptRunner(ctx).run([{ cmd: 'give_creature', creature: 'farfadet', level: 10 }]);
+  assert.equal(ctx.state.party[0].links.length, 7);
 });
 
 test('end stops the script and async moves are awaited', async () => {

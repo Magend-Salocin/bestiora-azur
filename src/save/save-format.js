@@ -1,9 +1,11 @@
 // Save file format (pure, no DOM): versioned JSON, migrations, choice between the main file and
 // its backup. The main process only writes and reads raw text (electron/save-store.js).
+import { drawLinks } from '../battle/logic/links.js';
+import { createRng } from '../engine/rng.js';
 import { createGameState } from '../state/game-state.js';
 import { normalizeOptions } from '../state/options.js';
 
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
 
 /** Game state keys written in the save, at the top level next to version, savedAt and options. */
 export const SAVED_STATE_KEYS = [
@@ -18,12 +20,45 @@ export class SaveError extends Error {
   }
 }
 
+/** 32-bit FNV-1a hash of a string. */
+export function hashString(text) {
+  let hash = 0x811c9dc5;
+  for (const character of text) {
+    hash ^= character.codePointAt(0);
+    hash = Math.imul(hash, 0x01000193) >>> 0;
+  }
+  return hash;
+}
+
+/**
+ * Links for a creature saved before version 3. The draw is seeded by the creature's uid, so
+ * loading the same old save twice gives the same links (docs/design/LIENS.md, section 6).
+ */
+function withLinks(creature, fallbackKey) {
+  if (!creature || creature.links) return creature;
+  return { ...creature, links: drawLinks(createRng(hashString(creature.uid ?? fallbackKey))) };
+}
+
 /**
  * migrations[n] turns a version n save into a version n + 1 save.
  * Version 1: the interim browser-storage save (game state dumped as is, no version, no options).
+ * Version 2: creatures without links (party, storage boxes, daycare).
  */
 export const migrations = {
   1: (save) => ({ ...save, version: 2, savedAt: save.savedAt ?? null, options: save.options ?? null }),
+  2: (save) => ({
+    ...save,
+    version: 3,
+    party: save.party?.map((creature, index) => withLinks(creature, `party-${index}`)),
+    storage: save.storage && {
+      ...save.storage,
+      boxes: save.storage.boxes?.map((box, boxIndex) => ({
+        ...box,
+        creatures: box.creatures.map((creature, index) => withLinks(creature, `box-${boxIndex}-${index}`)),
+      })),
+    },
+    daycare: save.daycare && { ...save.daycare, creature: withLinks(save.daycare.creature, 'daycare') },
+  }),
 };
 
 /** Brings a parsed save object to SAVE_VERSION. A save without a version is a version 1 save. */

@@ -57,7 +57,7 @@ test('storage: withdraw needs room in the party, boxes hold 30', () => {
 test('storage: release, rename, overflow of a full party goes to the boxes', () => {
   const state = createGameState();
   state.party = Array.from({ length: 6 }, () => creature());
-  assert.equal(addCreature(state, creature('lubin')), 'storage');
+  assert.equal(addCreature(state, creature('lubin'), createRng(1)), 'storage');
   assert.equal(storedCount(state.storage), 1);
   assert.equal(releaseCreature(state.storage, 0, 0), null);
   assert.equal(storedCount(state.storage), 0);

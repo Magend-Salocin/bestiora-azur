@@ -7,6 +7,7 @@ import { MAPS } from '../data/maps/index.js';
 import { drawText } from '../gfx/font.js';
 import { getColor } from '../gfx/palette.js';
 import { createCreature } from '../battle/logic/creature.js';
+import { ensureLinks } from '../battle/logic/links.js';
 import { hooks } from '../overworld/hooks.js';
 import { AtlasViewerScene } from './atlas-viewer-scene.js';
 import { SFX } from '../audio/sfx.js';
@@ -69,7 +70,7 @@ export class DebugMenuScene extends PromiseScene {
       this.done(null);
       hooks.startBattle?.(this.randomTrainer(), { onLose: 'continue' });
     } else if (row === 'party') {
-      this.state.party = TEST_PARTY.map((id) => createCreature(id, this.level, this.rng, { originalTrainer: this.state.player.name }));
+      this.state.party = TEST_PARTY.map((id) => ensureLinks(createCreature(id, this.level, this.rng, { originalTrainer: this.state.player.name }), this.rng));
       addItem(this.state, 'potion', 5);
       addItem(this.state, 'capsule', 10);
       addItem(this.state, 'antidote', 2);

@@ -14,6 +14,7 @@ import {
 import { addCreature, addItem, createGameState, markDaily, recordHallOfFame } from '../src/state/game-state.js';
 import { DEFAULT_OPTIONS } from '../src/state/options.js';
 import { storeCreature } from '../src/state/storage.js';
+import { ensureLinks } from '../src/battle/logic/links.js';
 
 const require = createRequire(import.meta.url);
 const { BACKUP_FILE, MAIN_FILE, readSave, writeSave } = require('../electron/save-store.js');
@@ -23,12 +24,12 @@ const STORE_PATH = path.join(path.dirname(fileURLToPath(import.meta.url)), '..',
 function completeState() {
   const rng = createRng(7);
   const state = createGameState({ player: { name: 'Lou', gender: 'girl' }, rival: { name: 'Nora' } });
-  for (const [species, level] of [['korrigan', 36], ['farfadet', 20], ['vouivre', 70]]) addCreature(state, createCreature(species, level, rng));
+  for (const [species, level] of [['korrigan', 36], ['farfadet', 20], ['vouivre', 70]]) addCreature(state, createCreature(species, level, rng), rng);
   state.party[0].nickname = 'Fenou';
   state.party[1].status = 'poison';
-  storeCreature(state.storage, createCreature('farfadet', 4, rng));
+  storeCreature(state.storage, ensureLinks(createCreature('farfadet', 4, rng), rng));
   state.storage.boxes[3].name = 'Favoris';
-  state.daycare = { creature: createCreature('farfadet', 12, rng), levelAtDeposit: 10 };
+  state.daycare = { creature: ensureLinks(createCreature('farfadet', 12, rng), rng), levelAtDeposit: 10 };
   addItem(state, 'potion', 12);
   addItem(state, 'capsule', 30);
   state.money = 123456;

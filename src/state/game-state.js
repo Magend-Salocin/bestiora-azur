@@ -1,4 +1,5 @@
 // Global game state (pure data + small helpers). Serialized as-is by the save system (prompt 12).
+import { ensureLinks } from '../battle/logic/links.js';
 import { createStorage, storeCreature } from './storage.js';
 
 export const MAX_ITEM_COUNT = 99;
@@ -103,8 +104,10 @@ export const PARTY_SIZE = 6;
 /**
  * Adds a creature instance (src/battle/logic/creature.js) to the party, or to the storage
  * when the party is full. Returns 'party', 'storage' or 'full'. Marks the species as caught.
+ * Draws the creature's links with `rng` if it has none yet.
  */
-export function addCreature(state, creature) {
+export function addCreature(state, creature, rng) {
+  ensureLinks(creature, rng);
   markCaught(state, creature.species);
   if (state.party.length < PARTY_SIZE) {
     state.party.push(creature);

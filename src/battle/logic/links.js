@@ -1,5 +1,5 @@
-// Links of a creature instance (pure): random draw. Team resolution, modifiers and XP come in
-// later lots (docs/design/LIENS.md).
+// Links of a creature instance (pure): random draw and attribution. Team resolution, modifiers
+// and XP come in later lots (docs/design/LIENS.md).
 import { LINKS, LINK_CONFIG } from '../../data/links.js';
 
 /**
@@ -19,4 +19,13 @@ export function drawLinks(rng, catalog = LINKS) {
     drawn.push({ id: picked.id, level: startLevel, xp: 0 });
   }
   return drawn;
+}
+
+/**
+ * Gives links to a creature entering the player's possession, once: a creature that already has
+ * links keeps them. Never called on opponents. Returns the creature.
+ */
+export function ensureLinks(creature, rng) {
+  if (!creature.links) creature.links = drawLinks(rng);
+  return creature;
 }

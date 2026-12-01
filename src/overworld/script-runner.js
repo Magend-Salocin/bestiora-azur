@@ -101,7 +101,7 @@ export function createScriptRunner(ctx) {
       removeItem(state, c.item, c.count ?? 1);
     },
     give_creature: async (c) => {
-      addCreature(state, ctx.createCreature(c.creature, c.level));
+      addCreature(state, ctx.createCreature(c.creature, c.level), ctx.rng);
       await ctx.say('got_creature', { CREATURE: ctx.creatureName(c.creature) });
     },
     give_money: (c) => addMoney(state, c.amount),
@@ -149,7 +149,7 @@ export function createScriptRunner(ctx) {
       const species = await ctx.chooseStarter();
       state.starter = species;
       setFlag(state, `starter_${species}`);
-      addCreature(state, ctx.createCreature(species, STARTER_LEVEL));
+      addCreature(state, ctx.createCreature(species, STARTER_LEVEL), ctx.rng);
       await ctx.say('got_creature', { CREATURE: ctx.creatureName(species) });
     },
     // Once per real day (local system date): `if_daily` runs `then` while `set_daily` has not

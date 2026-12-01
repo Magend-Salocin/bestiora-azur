@@ -8,7 +8,7 @@ Document de référence du système de liens de Bestiora Azur. Il adapte le [cah
 |---|---|---|
 | 0 | Ce document, maquettes comprises | Fait, validé |
 | 1 | Bibliothèque, paramètres, générateur, validation | Fait : `src/data/links.js`, `drawLinks`, `tools/validators/links.js`, `tests/links.test.js` |
-| 2 | Attribution, sauvegarde v3, migration | À faire |
+| 2 | Attribution, sauvegarde v3, migration | Fait : `ensureLinks`, `addCreature(state, creature, rng)`, `tradeCreature`, `migrations[2]` |
 | 3 | Résolution d'équipe, modificateurs, intégration combat | À faire |
 | 4 | Régénération, vol de vie, dégâts critiques, PP, soins reçus | À faire |
 | 5 | XP de combat, objets d'XP | À faire |

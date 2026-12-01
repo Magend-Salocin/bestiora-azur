@@ -20,7 +20,7 @@ const wait = (seconds) => new Promise((resolve) => setTimeout(resolve, seconds *
 function demoState() {
   const rng = createRng(12);
   const state = createGameState({ player: { name: 'Elio', gender: 'boy' }, flags: { has_bestiary: true } });
-  for (const [species, level] of [['galtza', 24], ['farfadet', 18], ['tarasquin', 16]]) addCreature(state, createCreature(species, level, rng));
+  for (const [species, level] of [['galtza', 24], ['farfadet', 18], ['tarasquin', 16]]) addCreature(state, createCreature(species, level, rng), rng);
   for (const species of ['farfandole', 'tarasque', 'korrigan']) markSeen(state, species);
   state.badges = ['roche', 'eau', 'foudre'];
   state.playTime = 4 * 3600 + 17 * 60;
@@ -59,7 +59,7 @@ let previewBestiary = null;
 function previewState(species, lead) {
   const rng = createRng(7);
   const state = createGameState({ player: { name: 'Elio', gender: 'boy' }, flags: { has_bestiary: true } });
-  for (const [id, level] of [[lead, 12], ['farfadet', 9], ['tarasquin', 10]]) addCreature(state, createCreature(id, level, rng));
+  for (const [id, level] of [[lead, 12], ['farfadet', 9], ['tarasquin', 10]]) addCreature(state, createCreature(id, level, rng), rng);
   markSeen(state, species);
   markCaught(state, species);
   return state;
@@ -129,7 +129,7 @@ async function runTrainerStep(step, { scenes, startGame }) {
   if (!trainer) throw new Error(`Unknown trainer: ${id}`);
   while (scenes.size > 1) scenes.pop();
   const state = createGameState({ player: { name: 'Elio', gender: 'boy' }, flags: { has_bestiary: true } });
-  addCreature(state, createCreature(TRAINER_LEAD.species, TRAINER_LEAD.level, createRng(7), { moves: TRAINER_LEAD.moves }));
+  addCreature(state, createCreature(TRAINER_LEAD.species, TRAINER_LEAD.level, createRng(7), { moves: TRAINER_LEAD.moves }), createRng(7));
   startGame(state, { map: 'cendrelune', x: 3, y: 9, facing: 'down' });
   await wait(0.5);
   // A single weak creature, so that the defeat comes after one attack.
@@ -167,7 +167,7 @@ export const MOVE_STEPS = (() => {
 async function runMoveStep(step, { scenes, startGame }) {
   while (scenes.size > 1) scenes.pop();
   const state = createGameState({ player: { name: 'Elio', gender: 'boy' }, flags: { has_bestiary: true } });
-  addCreature(state, createCreature('korrigan', 50, createRng(7), { moves: MOVE_STEPS[step] }));
+  addCreature(state, createCreature('korrigan', 50, createRng(7), { moves: MOVE_STEPS[step] }), createRng(7));
   startGame(state, { map: 'cendrelune', x: 3, y: 9, facing: 'down' });
   await wait(0.5);
   hooks.startWildBattle({ creature: 'farfadet', level: 2 });

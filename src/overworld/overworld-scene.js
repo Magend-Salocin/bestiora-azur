@@ -714,6 +714,7 @@ export class OverworldScene {
         if (outcome !== 'lose' || onLose !== 'blackout') hooks.playMusic(this.map.music);
         return outcome;
       },
+      rng: this.rng,
       createCreature: (species, level) => createCreature(species, level, this.rng, { originalTrainer: this.state.player.name }),
       wildBattle: (creature, level, options) => this.wildBattle(creature, level, options),
       blackout: () => this.blackout(),

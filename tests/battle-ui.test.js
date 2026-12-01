@@ -7,6 +7,7 @@ import { showsNewForm } from '../src/ui/evolution-scene.js';
 import { moveCursor, scrollOffset } from '../src/ui/menu-cursor.js';
 import { NAME_MAX_LENGTH, applyNameCell } from '../src/ui/name-entry.js';
 import { createGameState, addCreature, healParty, markSeen } from '../src/state/game-state.js';
+import { createRng } from '../src/engine/rng.js';
 import { makeCreature } from './helpers/battle.js';
 import { MAIN_MENU, menuColumns } from '../src/battle/ui/battle-menu.js';
 import { BATTLE_UI_STYLES, normalizeOptions } from '../src/state/options.js';
@@ -71,8 +72,8 @@ test('game state: party then storage, bestiary, healing', () => {
   const state = createGameState();
   markSeen(state, 'farfadet');
   assert.deepEqual(state.bestiary.caught, {});
-  for (let i = 0; i < 6; i += 1) assert.equal(addCreature(state, makeCreature('farfadet', 5, ['souffle'])), 'party');
-  assert.equal(addCreature(state, makeCreature('poulpiquet', 5, ['egratignure'])), 'storage');
+  for (let i = 0; i < 6; i += 1) assert.equal(addCreature(state, makeCreature('farfadet', 5, ['souffle']), createRng(i)), 'party');
+  assert.equal(addCreature(state, makeCreature('poulpiquet', 5, ['egratignure']), createRng(6)), 'storage');
   assert.equal(state.storage.boxes[0].creatures.length, 1);
   assert.ok(state.bestiary.caught.poulpiquet && state.bestiary.seen.poulpiquet);
   state.party[0].hp = 0;

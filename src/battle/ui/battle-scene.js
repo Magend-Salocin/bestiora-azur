@@ -618,7 +618,7 @@ export class BattleScene {
   writeBack() {
     this.gameState.party = this.battle.sides[0].party;
     if (this.caught) {
-      const where = addCreature(this.gameState, this.caught);
+      const where = addCreature(this.gameState, this.caught, this.rng);
       this.storedCaught = where === 'storage';
     }
   }

@@ -1,5 +1,6 @@
 // Scripted trades with NPCs (pure). offer: { creature, level, nickname, originalTrainer }.
 import { createCreature } from '../battle/logic/creature.js';
+import { ensureLinks } from '../battle/logic/links.js';
 import { markCaught } from './game-state.js';
 
 export function canTrade(state, partyIndex, wanted) {
@@ -19,6 +20,7 @@ export function tradeCreature(state, partyIndex, wanted, offer, rng) {
     originalTrainer: offer.originalTrainer,
     caughtIn: 'capsule',
   });
+  ensureLinks(received, rng);
   state.party[partyIndex] = received;
   markCaught(state, received.species);
   return { given, received };

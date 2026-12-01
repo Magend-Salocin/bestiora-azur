@@ -56,7 +56,7 @@ async function measure(scenes, seconds) {
 function denseState() {
   const rng = createRng(3);
   const state = createGameState({ player: { name: 'Elio', gender: 'boy' } });
-  for (const species of ['galtza', 'farfadet', 'tarasquin']) addCreature(state, createCreature(species, 30, rng));
+  for (const species of ['galtza', 'farfadet', 'tarasquin']) addCreature(state, createCreature(species, 30, rng), rng);
   return state;
 }
 
