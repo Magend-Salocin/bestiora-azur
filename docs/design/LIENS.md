@@ -502,7 +502,7 @@ Résultat : toutes les revanches et la Ligue sont dans la cible sans liens et av
 | Sujet | État | Options |
 |---|---|---|
 | Équilibrage de fin de partie avec liens | Réglé : option B de D5 et cibles élargies (revanches 55-85 %, Ligue 45-75 %) | Revoir la revanche de Lazare si des liens au niveau 10 deviennent courants |
-| Champions de milieu de partie avec liens | Garance, Sélène, Ysolde, Oswin entre 77 et 80 % avec des liens (cible 55-75 %) | Laisser tel quel, ou élargir aussi la cible des champions |
+| Champions de milieu de partie avec liens | Décidé : laissés tels quels. Garance, Sélène, Ysolde, Oswin entre 77 et 80 % avec des liens, cible 55-75 % inchangée | Aucune action |
 | Courbe XP et gains de combat (D6) | Valeurs en place, non vérifiées en partie réelle | Ajuster `LINK_CONFIG` après un essai |
 | Poids de tirage | Uniforme : 30 liens élémentaires sur 47 | Réduire le poids des liens élémentaires si les tirages paraissent trop étroits |
 
