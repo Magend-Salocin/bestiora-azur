@@ -1,10 +1,10 @@
 // Effects that inflict a major status or a volatile effect on the target.
 import { activeOf } from '../battle-state.js';
 import { typesOf } from '../damage.js';
-import { applyConfusion, applyMajorStatus } from '../status.js';
+import { applyConfusion, applyMajorStatus, dotSource } from '../status.js';
 
 const major = (statusId, options) => ({
-  apply: (ctx) => applyMajorStatus(ctx.state, ctx.target, statusId, ctx.rng, ctx.events, options),
+  apply: (ctx) => applyMajorStatus(ctx.state, ctx.target, statusId, ctx.rng, ctx.events, { ...options, by: dotSource(ctx.state, ctx.side) }),
 });
 
 export default {
@@ -16,10 +16,10 @@ export default {
   freeze: major('gel'),
 
   tri_status: {
-    apply: (ctx) => applyMajorStatus(ctx.state, ctx.target, ctx.rng.pick(['brl', 'gel', 'par']), ctx.rng, ctx.events),
+    apply: (ctx) => applyMajorStatus(ctx.state, ctx.target, ctx.rng.pick(['brl', 'gel', 'par']), ctx.rng, ctx.events, { by: dotSource(ctx.state, ctx.side) }),
   },
 
-  confuse: { apply: (ctx) => applyConfusion(ctx.state, ctx.target, ctx.rng, ctx.events) },
+  confuse: { apply: (ctx) => applyConfusion(ctx.state, ctx.target, ctx.rng, ctx.events, { fromOpponent: true }) },
 
   flinch: {
     // Only works if the target has not acted yet this turn.
@@ -36,6 +36,8 @@ export default {
       const { volatile } = ctx.state.sides[ctx.target];
       if (volatile.leech || typesOf(activeOf(ctx.state, ctx.target)).includes('flore')) return false;
       volatile.leech = true;
+      const by = dotSource(ctx.state, ctx.side);
+      if (by !== undefined) volatile.leechBy = by;
       ctx.events.push({ type: 'volatile_applied', side: ctx.target, volatile: 'leech' });
       return true;
     },
@@ -46,6 +48,8 @@ export default {
       const { volatile } = ctx.state.sides[ctx.target];
       if (volatile.trap || activeOf(ctx.state, ctx.target).hp <= 0) return false;
       volatile.trap = { turns: ctx.rng.int(...ctx.move.effectParams.turns) };
+      const by = dotSource(ctx.state, ctx.side);
+      if (by !== undefined) volatile.trap.by = by;
       ctx.events.push({ type: 'volatile_applied', side: ctx.target, volatile: 'trap', move: ctx.move.id });
       return true;
     },

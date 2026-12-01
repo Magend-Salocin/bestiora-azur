@@ -1,6 +1,6 @@
-// Links of a creature instance (pure): random draw and attribution. Team resolution, modifiers
-// and XP come in later lots (docs/design/LIENS.md).
-import { LINKS, LINK_CONFIG } from '../../data/links.js';
+// Links of a creature instance (pure): random draw, attribution, team resolution, battle
+// modifiers and max HP bonus. Reference: docs/design/LIENS.md.
+import { LINKS, LINKS_BY_ID, LINK_CONFIG, linkValue } from '../../data/links.js';
 
 /**
  * Draws LINK_CONFIG.linksPerCreature distinct enabled links, weighted by `weight`, without
@@ -28,4 +28,82 @@ export function drawLinks(rng, catalog = LINKS) {
 export function ensureLinks(creature, rng) {
   if (!creature.links) creature.links = drawLinks(rng);
   return creature;
+}
+
+// ---- Team resolution and modifiers -------------------------------------------------------------
+
+/** Modifier key of each effect (element effects are indexed by type). */
+const MODIFIER_KEYS = {
+  max_hp: 'maxHp',
+  crit_chance: 'critChance',
+  crit_damage: 'critDamage',
+  accuracy: 'accuracy',
+  evasion: 'evasion',
+  status_resistance: 'statusResistance',
+  dot_damage: 'dotDamage',
+  dot_resistance: 'dotResistance',
+  healing: 'healing',
+  regeneration: 'regeneration',
+  life_steal: 'lifeSteal',
+  pp_recovery: 'ppRecovery',
+};
+
+export const NO_MODIFIERS = Object.freeze({ resistance: Object.freeze({}), affinity: Object.freeze({}) });
+
+/** Ids of the links that can have an effect: known and enabled. */
+function usableLinkIds(creature) {
+  return (creature.links ?? []).map((entry) => entry.id).filter((id) => LINKS_BY_ID[id]?.enabled);
+}
+
+/**
+ * Active link ids of each party member, in party order. A link is active when at least one
+ * other member has it; position, K.O. and the number of partners do not matter.
+ */
+export function resolveTeamLinks(party) {
+  const holders = new Map();
+  for (const creature of party) {
+    for (const id of usableLinkIds(creature)) holders.set(id, (holders.get(id) ?? 0) + 1);
+  }
+  return party.map((creature) => usableLinkIds(creature).filter((id) => holders.get(id) >= 2));
+}
+
+/** Modifiers of a creature from its active links, as fractions (0.14 = 14 %). Absent key = 0. */
+export function linkModifiers(creature, activeIds) {
+  const mods = { resistance: {}, affinity: {} };
+  for (const entry of creature.links ?? []) {
+    if (!activeIds.includes(entry.id)) continue;
+    const definition = LINKS_BY_ID[entry.id];
+    const value = linkValue(entry.id, entry.level) / 100;
+    if (definition.effect === 'stat') mods[definition.params.stat] = (mods[definition.params.stat] ?? 0) + value;
+    else if (definition.effect === 'element_resistance') mods.resistance[definition.params.type] = value;
+    else if (definition.effect === 'element_affinity') mods.affinity[definition.params.type] = value;
+    else mods[MODIFIER_KEYS[definition.effect]] = (mods[MODIFIER_KEYS[definition.effect]] ?? 0) + value;
+  }
+  return mods;
+}
+
+/** Battle data of each party member: [{ active, mods, maxHpBonus }]. Opponents get no modifiers. */
+export function battleLinks(party) {
+  const active = resolveTeamLinks(party);
+  return party.map((creature, index) => ({ active: active[index], mods: linkModifiers(creature, active[index]), maxHpBonus: 0 }));
+}
+
+// ---- Max HP during a battle (docs/design/LIENS.md, section 5) ---------------------------------
+
+/** Adds the max HP bonus to a battle copy of the creature; current HP rises by the same amount. */
+export function applyMaxHpBonus(creature, entry) {
+  const bonus = Math.floor(creature.stats.hp * (entry.mods.maxHp ?? 0));
+  entry.maxHpBonus = bonus;
+  if (bonus <= 0) return;
+  creature.stats.hp += bonus;
+  if (creature.hp > 0) creature.hp += bonus;
+}
+
+/** Removes the bonus when the battle ends: a living creature keeps at least 1 HP. */
+export function removeMaxHpBonus(creature, entry) {
+  const bonus = entry.maxHpBonus;
+  entry.maxHpBonus = 0;
+  if (!bonus) return;
+  creature.stats.hp -= bonus;
+  if (creature.hp > 0) creature.hp = Math.max(1, Math.min(creature.stats.hp, creature.hp - bonus));
 }

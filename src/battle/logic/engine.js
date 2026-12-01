@@ -3,7 +3,7 @@
 import { MOVES_BY_ID } from '../../data/moves.js';
 import { chooseReplacement } from './ai.js';
 import {
-  ENEMY, PLAYER, activeOf, createBattleState, markParticipant, opponentOf, resetOnSwitch,
+  ENEMY, PLAYER, activeMods, activeOf, createBattleState, markParticipant, opponentOf, resetOnSwitch,
 } from './battle-state.js';
 import { attemptCapture } from './capture.js';
 import {
@@ -14,6 +14,7 @@ import {
   addTrainingYield, experienceYield, gainExperience, learnMove, pendingEvolution,
 } from './experience.js';
 import { applyItem, getBattleItem, itemProblem } from './items.js';
+import { applyMaxHpBonus } from './links.js';
 import { CONFUSION_POWER, applyConfusion, canAct, cureStatus, dealDamage, endOfTurnSide } from './status.js';
 
 export const STRUGGLE_MOVE = 'baroud';
@@ -78,7 +79,7 @@ function priorityOf(state, side, action) {
 
 /** Switches and items first, then move priority, then speed; ties are random. */
 export function orderActions(state, entries, rng) {
-  const speeds = entries.map(({ side }) => effectiveSpeed(activeOf(state, side), state.sides[side].stages));
+  const speeds = entries.map(({ side }) => effectiveSpeed(activeOf(state, side), state.sides[side].stages, activeMods(state, side)));
   const ties = entries.map(() => rng.next());
   return entries
     .map((entry, i) => ({ ...entry, priority: priorityOf(state, entry.side, entry.action), speed: speeds[i], tie: ties[i] }))
@@ -151,8 +152,9 @@ function switchIn(s, side, index, events) {
 function confusionSelfHit(s, side, rng, events) {
   const creature = activeOf(s, side);
   const { stages } = s.sides[side];
-  const attack = effectiveStat(creature, stages, 'atk');
-  const defense = effectiveStat(creature, stages, 'def');
+  const mods = activeMods(s, side);
+  const attack = effectiveStat(creature, stages, 'atk', mods);
+  const defense = effectiveStat(creature, stages, 'def', mods);
   const damage = Math.max(1, Math.floor(baseDamage(creature.level, CONFUSION_POWER, attack, defense) * rollRandomFactor(rng)));
   events.push({ type: 'confusion_hit', side });
   dealDamage(s, side, damage, events, 'confusion');
@@ -161,12 +163,13 @@ function confusionSelfHit(s, side, rng, events) {
 const rollChance = (chance, rng) => chance === null || rng.next() * 100 < chance;
 
 function standardHit(s, side, target, move, rng) {
-  const critical = rng.next() < criticalChance(move, s.sides[side].volatile.critUp);
+  const attackerMods = activeMods(s, side);
+  const critical = rng.next() < criticalChance(move, s.sides[side].volatile.critUp, attackerMods);
   const random = rollRandomFactor(rng);
   return computeDamage(
     move,
-    { creature: activeOf(s, side), stages: s.sides[side].stages },
-    { creature: activeOf(s, target), stages: s.sides[target].stages, screens: s.sides[target].screens },
+    { creature: activeOf(s, side), stages: s.sides[side].stages, mods: attackerMods },
+    { creature: activeOf(s, target), stages: s.sides[target].stages, screens: s.sides[target].screens, mods: activeMods(s, target) },
     { critical, random },
   );
 }
@@ -241,7 +244,7 @@ function performMove(s, side, target, move, moveIndex, handler, rng, events) {
       return;
     }
     const hidden = Boolean(defender.volatile.charging?.semiInvulnerable);
-    if (hidden || !rollHit(move, s.sides[side].stages, defender.stages, rng)) {
+    if (hidden || !rollHit(move, s.sides[side].stages, defender.stages, rng, activeMods(s, side), activeMods(s, target))) {
       events.push({ type: 'miss', side, move: move.id });
       handler.onMiss?.(ctx);
       return;
@@ -334,8 +337,8 @@ function tryRun(s, rng, events) {
     events.push({ type: 'run_blocked', reason: 'trapped' });
     return;
   }
-  const playerSpeed = effectiveSpeed(activeOf(s, PLAYER), s.sides[PLAYER].stages);
-  const enemySpeed = effectiveSpeed(activeOf(s, ENEMY), s.sides[ENEMY].stages);
+  const playerSpeed = effectiveSpeed(activeOf(s, PLAYER), s.sides[PLAYER].stages, activeMods(s, PLAYER));
+  const enemySpeed = effectiveSpeed(activeOf(s, ENEMY), s.sides[ENEMY].stages, activeMods(s, ENEMY));
   const odds = Math.floor((playerSpeed * 128) / Math.max(1, enemySpeed)) + 30 * s.runAttempts;
   s.runAttempts += 1;
   if (odds > 255 || rng.int(0, 255) < odds) {
@@ -372,6 +375,8 @@ function distributeExperience(s, defeated, enemyIndex, events) {
     const creature = party[index];
     addTrainingYield(creature, defeated);
     const result = gainExperience(creature, amount, index);
+    // recalculateStats dropped the battle-only max HP bonus: apply it again on the new max HP.
+    if (result.levels > 0) applyMaxHpBonus(creature, s.sides[PLAYER].links[index]);
     events.push(...result.events);
     if (result.levels > 0 && !s.leveledUp.includes(index)) s.leveledUp.push(index);
     for (const prompt of result.prompts) {

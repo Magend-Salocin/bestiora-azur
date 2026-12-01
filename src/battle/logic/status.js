@@ -1,5 +1,7 @@
 // Major statuses, volatile effects and shared state helpers used by effects and the engine.
-import { MAX_STAGE, MIN_STAGE, activeOf } from './battle-state.js';
+import {
+  MAX_STAGE, MIN_STAGE, activeMods, activeOf, modsOf, opponentOf,
+} from './battle-state.js';
 import { typesOf } from './damage.js';
 
 export const MAJOR_STATUSES = ['brl', 'psn', 'par', 'som', 'gel'];
@@ -20,14 +22,31 @@ export function isStatusImmune(creature, statusId) {
   return (STATUS_IMMUNITIES[statusId] ?? []).some((type) => typesOf(creature).includes(type));
 }
 
+/** Status resistance link: rolls only when the creature has the bonus, so the RNG is unchanged otherwise. */
+function resistsStatus(state, side, rng) {
+  const resistance = activeMods(state, side).statusResistance ?? 0;
+  return resistance > 0 && rng.next() < resistance;
+}
+
 /**
- * Gives a major status to the active creature of `side`. Returns false (no event) when
- * it already has one, is immune or has fainted. badly: true = poison grave.
+ * Party index of the active creature of `side` when its damage over time links matter, to record
+ * as the source of a DOT it inflicts (undefined otherwise, which keeps the state unchanged).
  */
-export function applyMajorStatus(state, side, statusId, rng, events, { badly = false } = {}) {
+export function dotSource(state, side) {
+  return (activeMods(state, side).dotDamage ?? 0) > 0 ? state.sides[side].active : undefined;
+}
+
+/**
+ * Gives a major status, inflicted by the opponent, to the active creature of `side`. Returns
+ * false (no event) when it already has one, is immune, has fainted or resists (link).
+ * badly: true = poison grave. by: party index of the inflicting creature (see dotSource).
+ */
+export function applyMajorStatus(state, side, statusId, rng, events, { badly = false, by } = {}) {
   const creature = activeOf(state, side);
   if (creature.hp <= 0 || creature.status || isStatusImmune(creature, statusId)) return false;
+  if (resistsStatus(state, side, rng)) return false;
   creature.status = { id: statusId };
+  if (by !== undefined && (statusId === 'brl' || statusId === 'psn')) creature.status.by = by;
   if (statusId === 'som') creature.status.turns = rng.int(...SLEEP_TURNS);
   if (statusId === 'psn' && badly) Object.assign(creature.status, { badly: true, counter: 1 });
   events.push({ type: 'status_applied', side, status: statusId, badly });
@@ -41,9 +60,11 @@ export function cureStatus(creature, side, events, reason) {
   return true;
 }
 
-export function applyConfusion(state, side, rng, events) {
+/** fromOpponent: true when a move of the opponent confuses (the status resistance link applies). */
+export function applyConfusion(state, side, rng, events, { fromOpponent = false } = {}) {
   const { volatile } = state.sides[side];
   if (activeOf(state, side).hp <= 0 || volatile.confusion > 0) return false;
+  if (fromOpponent && resistsStatus(state, side, rng)) return false;
   volatile.confusion = rng.int(...CONFUSION_TURNS);
   events.push({ type: 'volatile_applied', side, volatile: 'confusion' });
   return true;
@@ -135,8 +156,19 @@ export function canAct(state, side, rng, events, hitSelf) {
 }
 
 /**
+ * Damage over time links: the source's dotDamage minus the bearer's dotResistance, added up.
+ * `sourceIndex`: party index of the opponent creature that inflicted the effect, if recorded.
+ */
+function dotFactor(state, side, sourceIndex) {
+  const source = sourceIndex === undefined ? 0 : (modsOf(state, opponentOf(side), sourceIndex).dotDamage ?? 0);
+  return Math.max(0, 1 + source - (activeMods(state, side).dotResistance ?? 0));
+}
+
+const scaleDot = (amount, factor) => (factor === 1 ? amount : Math.max(1, Math.floor(amount * factor)));
+
+/**
  * End of turn for one side, in this fixed order: burn or poison, trap, leech.
- * Leech heals the opponent's active creature.
+ * Leech heals the opponent's active creature. Each amount goes through the DOT links.
  */
 export function endOfTurnSide(state, side, events) {
   const creature = activeOf(state, side);
@@ -145,7 +177,8 @@ export function endOfTurnSide(state, side, events) {
 
   const status = creature.status;
   if (status?.id === 'brl' || status?.id === 'psn') {
-    const amount = status.badly ? Math.max(1, Math.floor((creature.stats.hp * status.counter) / 16)) : fraction(creature, END_OF_TURN_FRACTION);
+    const base = status.badly ? Math.max(1, Math.floor((creature.stats.hp * status.counter) / 16)) : fraction(creature, END_OF_TURN_FRACTION);
+    const amount = scaleDot(base, dotFactor(state, side, status.by));
     if (status.badly) status.counter += 1;
     const removed = Math.min(creature.hp, amount);
     creature.hp -= removed;
@@ -153,7 +186,7 @@ export function endOfTurnSide(state, side, events) {
     if (creature.hp <= 0) return;
   }
   if (volatile.trap) {
-    dealDamage(state, side, fraction(creature, END_OF_TURN_FRACTION), events, 'trap');
+    dealDamage(state, side, scaleDot(fraction(creature, END_OF_TURN_FRACTION), dotFactor(state, side, volatile.trap.by)), events, 'trap');
     volatile.trap.turns -= 1;
     if (volatile.trap.turns <= 0) {
       volatile.trap = null;
@@ -162,7 +195,7 @@ export function endOfTurnSide(state, side, events) {
     if (creature.hp <= 0) return;
   }
   if (volatile.leech) {
-    const drained = dealDamage(state, side, fraction(creature, END_OF_TURN_FRACTION), events, 'leech');
+    const drained = dealDamage(state, side, scaleDot(fraction(creature, END_OF_TURN_FRACTION), dotFactor(state, side, volatile.leechBy)), events, 'leech');
     const opponent = 1 - side;
     if (activeOf(state, opponent).hp > 0) heal(state, opponent, drained, events, 'leech');
   }

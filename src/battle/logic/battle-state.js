@@ -1,4 +1,5 @@
 // Serializable battle state. Side 0 = player, side 1 = enemy.
+import { NO_MODIFIERS, applyMaxHpBonus, battleLinks, removeMaxHpBonus } from './links.js';
 
 export const PLAYER = 0;
 export const ENEMY = 1;
@@ -32,8 +33,12 @@ export function freshVolatile() {
 
 function createSide(party) {
   const active = party.findIndex((creature) => creature.hp > 0);
+  // Links are resolved once: the party does not change during a battle.
+  const links = battleLinks(party);
+  party.forEach((creature, index) => applyMaxHpBonus(creature, links[index]));
   return {
     party,
+    links,
     active: Math.max(0, active),
     stages: freshStages(),
     volatile: freshVolatile(),
@@ -66,6 +71,17 @@ export function createBattleState(config) {
 }
 
 export const activeOf = (state, side) => state.sides[side].party[state.sides[side].active];
+
+/** Link modifiers of a party member (docs/design/LIENS.md); none for a side without links. */
+export const modsOf = (state, side, index) => state.sides[side].links?.[index]?.mods ?? NO_MODIFIERS;
+export const activeMods = (state, side) => modsOf(state, side, state.sides[side].active);
+
+/** Player party to write back to the game state: battle-only max HP bonuses removed. */
+export function partyAfterBattle(state) {
+  const party = structuredClone(state.sides[0].party);
+  party.forEach((creature, index) => removeMaxHpBonus(creature, { ...state.sides[0].links[index] }));
+  return party;
+}
 
 export function markParticipant(state) {
   const enemyIndex = state.sides[ENEMY].active;

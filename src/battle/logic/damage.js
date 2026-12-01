@@ -18,13 +18,14 @@ export function accuracyMultiplier(stage) {
   return clamped >= 0 ? (3 + clamped) / 3 : 3 / (3 - clamped);
 }
 
-export function effectiveStat(creature, stages, stat) {
-  return Math.max(1, Math.floor(creature.stats[stat] * stageMultiplier(stages[stat])));
+/** Stat after stages and the link bonus. `mods`: link modifiers (none = no bonus). */
+export function effectiveStat(creature, stages, stat, mods) {
+  return Math.max(1, Math.floor(creature.stats[stat] * stageMultiplier(stages[stat]) * (1 + (mods?.[stat] ?? 0))));
 }
 
-/** Speed used for turn order: stages, then ÷4 when paralyzed. */
-export function effectiveSpeed(creature, stages) {
-  const speed = effectiveStat(creature, stages, 'spe');
+/** Speed used for turn order: stages and link bonus, then ÷4 when paralyzed. */
+export function effectiveSpeed(creature, stages, mods) {
+  const speed = effectiveStat(creature, stages, 'spe', mods);
   return creature.status?.id === 'par' ? Math.max(1, Math.floor(speed / 4)) : speed;
 }
 
@@ -32,17 +33,30 @@ export function typesOf(creature) {
   return getSpecies(creature.species).types;
 }
 
-/** 1/16, 1/8 with a high-crit move or focus, 1/4 with both. */
-export function criticalChance(move, critUp) {
+/** 1/16, 1/8 with a high-crit move or focus, 1/4 with both; × (1 + link bonus). */
+export function criticalChance(move, critUp, mods) {
   const level = (move.highCrit ? 1 : 0) + (critUp ? 1 : 0);
-  return [1 / 16, 1 / 8, 1 / 4][level];
+  return [1 / 16, 1 / 8, 1 / 4][level] * (1 + (mods?.critChance ?? 0));
 }
 
-/** Hit check. `accuracy: null` never misses. */
-export function rollHit(move, attackerStages, defenderStages, rng) {
+/**
+ * Hit check. `accuracy: null` never misses. Links: the attacker's accuracy and the defender's
+ * evasion add up into one factor, never below 0.
+ */
+export function rollHit(move, attackerStages, defenderStages, rng, attackerMods, defenderMods) {
   if (move.accuracy === null) return true;
-  const chance = move.accuracy * accuracyMultiplier(attackerStages.acc - defenderStages.eva);
+  const links = Math.max(0, 1 + (attackerMods?.accuracy ?? 0) - (defenderMods?.evasion ?? 0));
+  const chance = move.accuracy * accuracyMultiplier(attackerStages.acc - defenderStages.eva) * links;
   return rng.next() * 100 < chance;
+}
+
+/**
+ * Elemental link factor: the attacker's affinity for a super effective move of its type, minus
+ * the defender's resistance to that type. Never below 0.
+ */
+export function elementalLinkFactor(moveType, effectiveness, attackerMods, defenderMods) {
+  const affinity = effectiveness > 1 ? (attackerMods?.affinity?.[moveType] ?? 0) : 0;
+  return Math.max(0, 1 + affinity - (defenderMods?.resistance?.[moveType] ?? 0));
 }
 
 /** base = floor(floor(floor(2 × niveau / 5 + 2) × puissance × Att / Déf) / 50) + 2 */
@@ -51,7 +65,8 @@ export function baseDamage(level, power, attack, defense) {
 }
 
 /**
- * Full damage of one hit. attacker/defender: { creature, stages, screens? }.
+ * Full damage of one hit. attacker/defender: { creature, stages, screens?, mods? } (mods: link
+ * modifiers, see links.js).
  * options: { critical, random (0.85 to 1), power (override) }.
  * Returns { damage, effectiveness, critical }.
  */
@@ -64,14 +79,15 @@ export function computeDamage(move, attacker, defender, { critical = false, rand
   // A critical hit ignores the attacker's drops and the defender's boosts.
   const attackStages = { ...attacker.stages, [attackStat]: critical ? Math.max(0, attacker.stages[attackStat]) : attacker.stages[attackStat] };
   const defenseStages = { ...defender.stages, [defenseStat]: critical ? Math.min(0, defender.stages[defenseStat]) : defender.stages[defenseStat] };
-  const attack = effectiveStat(attacker.creature, attackStages, attackStat);
-  const defense = effectiveStat(defender.creature, defenseStages, defenseStat);
+  const attack = effectiveStat(attacker.creature, attackStages, attackStat, attacker.mods);
+  const defense = effectiveStat(defender.creature, defenseStages, defenseStat, defender.mods);
 
   let multiplier = typesOf(attacker.creature).includes(move.type) ? STAB : 1;
   multiplier *= effectiveness;
   if (critical) multiplier *= CRITICAL_MULTIPLIER;
   if (physical && attacker.creature.status?.id === 'brl') multiplier *= BURN_MULTIPLIER;
   if (!critical && defender.screens?.[move.category] > 0) multiplier *= SCREEN_MULTIPLIER;
+  multiplier *= elementalLinkFactor(move.type, effectiveness, attacker.mods, defender.mods);
 
   const base = baseDamage(attacker.creature.level, power, attack, defense);
   const damage = Math.max(1, Math.floor(base * multiplier * random));

@@ -25,6 +25,7 @@ import { getOptions } from '../../state/options.js';
 import { BATTLE_MUSIC, VICTORY_MUSIC, WILD_BATTLE_MUSIC } from '../../data/music.js';
 import { TRAINER_CLASSES_BY_ID } from '../../data/trainer-classes.js';
 import { chooseAction } from '../logic/ai.js';
+import { partyAfterBattle } from '../logic/battle-state.js';
 import {
   battleStartEvents, chooseSwitch, createBattle, currentPending, freeSwitch, getAvailableActions, resolveTurn,
 } from '../logic/engine.js';
@@ -616,7 +617,7 @@ export class BattleScene {
 
   /** PV, PP, statuts, XP and levels go back to the game state; the caught creature joins it. */
   writeBack() {
-    this.gameState.party = this.battle.sides[0].party;
+    this.gameState.party = partyAfterBattle(this.battle);
     if (this.caught) {
       const where = addCreature(this.gameState, this.caught, this.rng);
       this.storedCaught = where === 'storage';
