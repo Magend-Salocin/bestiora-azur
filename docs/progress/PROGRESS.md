@@ -685,5 +685,8 @@ Décisions
 - `DialogScene` accepte une position de la fenêtre OUI/NON (`choiceBox`), utilisée par l'aperçu des Rubans.
 
 Reste
-- Équilibrage avec liens : avec une équipe de 6, la Ligue passe de 61 % à 72 % (liens niveau 5) et 77 % (niveau 10), hors de la cible 45-65 % ; la régénération compte pour environ la moitié de l'écart. À décider : option B ou C de D5, ou nouvelles cibles. Rien n'est corrigé.
+- Équilibrage avec liens : avec une équipe de 6, la Ligue passe de 61 % à 72 % (liens niveau 5) et 77 % (niveau 10), hors de la cible 45-65 %.
+
+Suite (même jour)
+- Option B de D5 : la régénération soigne tous les deux tours (`LINK_CONFIG.regenerationInterval = 2`). Ligue avec liens : 72 % au niveau 5, 71 % au niveau 10 (77 % avant). Toujours hors cible : décision ouverte dans LIENS.md.
 - Essai en jeu des écrans et des Rubans par Nicolas.

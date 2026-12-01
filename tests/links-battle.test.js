@@ -304,18 +304,23 @@ test('healing received: moves and items in battle, not revival', () => {
   assert.equal(heals(turn(duel({}, { hpLoss: 0.5 }), { type: 'item', itemId: 'potion', target: 0 }).events, 'item')[0].amount, 20);
 });
 
-test('regeneration: end of turn, after damage over time, boosted by healing received', () => {
+test('regeneration: every second turn, after damage over time, boosted by healing received', () => {
   const state = duel({ regeneration: 0.1, healing: 0.2 }, { hpLoss: 0.5 });
   player(state).status = { id: 'brl' };
   const max = player(state).stats.hp;
-  const { events } = turn(state, move(0), move(0));
+  const first = turn(state, move(0), move(0));
+  assert.equal(heals(first.events, 'regeneration').length, 0, 'turn 1: no regeneration');
+  const { events } = turn(first.state, move(0), move(0));
   const regen = heals(events, 'regeneration');
   assert.equal(regen.length, 1);
   assert.equal(regen[0].amount, Math.floor(Math.floor(max * 0.1) * 1.2));
   assert.ok(events.indexOf(regen[0]) > events.findIndex((event) => event.type === 'status_damage'));
 
-  assert.equal(heals(turn(duel({ regeneration: 0.1 }), move(0), move(0)).events, 'regeneration').length, 0, 'full HP');
+  const full = duel({ regeneration: 0.1 });
+  full.turn = 1;
+  assert.equal(heals(turn(full, move(0), move(0)).events, 'regeneration').length, 0, 'full HP');
   const dying = duel({ regeneration: 0.2 }, { hpLoss: 0 });
+  dying.turn = 1;
   player(dying).hp = 1;
   player(dying).status = { id: 'brl' };
   assert.equal(heals(turn(dying, move(0), move(0)).events, 'regeneration').length, 0, 'fainted by the burn');

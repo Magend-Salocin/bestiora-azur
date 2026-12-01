@@ -1,4 +1,5 @@
 // Major statuses, volatile effects and shared state helpers used by effects and the engine.
+import { LINK_CONFIG } from '../../data/links.js';
 import {
   MAX_STAGE, MIN_STAGE, activeMods, activeOf, modsOf, opponentOf,
 } from './battle-state.js';
@@ -210,11 +211,15 @@ export function endOfTurnSide(state, side, events) {
   }
 }
 
-/** Regeneration link: heals max HP × v at the end of the turn, after the side's damage over time. */
+/**
+ * Regeneration link: heals max HP × v at the end of every LINK_CONFIG.regenerationInterval-th
+ * battle turn (turns 2, 4, 6… by default), after the side's damage over time.
+ */
 export function regenerate(state, side, events) {
   const creature = activeOf(state, side);
   const rate = activeMods(state, side).regeneration ?? 0;
-  if (rate <= 0 || creature.hp <= 0 || creature.hp >= creature.stats.hp) return;
+  if (rate <= 0 || state.turn % LINK_CONFIG.regenerationInterval !== 0) return;
+  if (creature.hp <= 0 || creature.hp >= creature.stats.hp) return;
   heal(state, side, Math.max(1, Math.floor(creature.stats.hp * rate)), events, 'regeneration');
 }
 

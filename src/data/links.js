@@ -10,6 +10,7 @@ export const LINK_CONFIG = {
   maxValue: 20, // % cap of a single link
   xpToNext: [20, 30, 40, 50, 60, 70, 90, 110, 130], // index = level − 1
   battleXp: { wild: 1, trainer: 4, levelGap: 5 }, // no XP when the foe is more than levelGap levels below
+  regenerationInterval: 2, // the regeneration link heals at the end of every N-th battle turn (D5, option B)
 };
 
 /** Bonus in % for levels 1 to 10. */
@@ -38,7 +39,7 @@ export const LINK_EFFECTS = {
   dot_damage: 'Dégâts sur la durée infligés × (1 + v).',
   dot_resistance: 'Dégâts sur la durée reçus × (1 − v).',
   healing: 'Soins reçus en combat × (1 + v).',
-  regeneration: 'Soigne v × PV max à la fin du tour.',
+  regeneration: 'Soigne v × PV max à la fin d’un tour sur LINK_CONFIG.regenerationInterval.',
   life_steal: 'Soigne v × dégâts directs infligés.',
   pp_recovery: 'Chance v de ne pas consommer de PP.',
   element_resistance: 'Dégâts reçus des attaques params.type × (1 − v).',
@@ -66,7 +67,7 @@ const GENERAL_LINKS = [
   link('status_resistance', 'Aplomb', 'defense', 'status_resistance', null, 'standard', 'Réduit la chance de subir une altération.'),
   link('dot_resistance', 'Endurance', 'defense', 'dot_resistance', null, 'standard', 'Réduit les dégâts sur la durée reçus.'),
   link('healing_received', 'Guérison', 'care', 'healing', null, 'standard', 'Augmente les soins reçus en combat.'),
-  link('regeneration', 'Renouveau', 'care', 'regeneration', null, 'prudent', 'Rend des PV à la fin de chaque tour.'),
+  link('regeneration', 'Renouveau', 'care', 'regeneration', null, 'prudent', 'Rend des PV tous les deux tours.'),
   link('life_steal', 'Voracité', 'care', 'life_steal', null, 'prudent', 'Rend des PV selon les dégâts infligés.'),
   link('pp_recovery', 'Sobriété', 'care', 'pp_recovery', null, 'prudent', 'Chance de ne pas dépenser de PP.'),
 ];

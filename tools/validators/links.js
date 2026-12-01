@@ -1,7 +1,8 @@
 // Link catalogue and parameters (docs/design/LIENS.md). Texts are checked in texts.js.
 
 function checkConfig(config, errors) {
-  const { linksPerCreature, startLevel, maxLevel, minValue, maxValue, xpToNext, battleXp } = config;
+  const { linksPerCreature, startLevel, maxLevel, minValue, maxValue, xpToNext, battleXp, regenerationInterval } = config;
+  if (!Number.isInteger(regenerationInterval) || regenerationInterval < 1) errors.push(`liens : regenerationInterval invalide (${regenerationInterval})`);
   if (!Number.isInteger(linksPerCreature) || linksPerCreature < 1) errors.push(`liens : linksPerCreature invalide (${linksPerCreature})`);
   if (!Number.isInteger(startLevel) || startLevel < 1 || startLevel > maxLevel) errors.push(`liens : startLevel ${startLevel} hors de 1-${maxLevel}`);
   if (!(minValue > 0 && minValue <= maxValue)) errors.push(`liens : bornes ${minValue}-${maxValue} % invalides`);

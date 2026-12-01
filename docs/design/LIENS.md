@@ -25,7 +25,7 @@ Propositions validées telles quelles après le lot 0. Toutes restent configurab
 | D2 | Noms courts limités à 9 caractères (au lieu de 11) | Nécessaire pour la marque d'activation et l'icône de catégorie | 7 |
 | D3 | Courbe prudente | 5, 6, 7, 8, 9, 10, 11, 12, 13, 15 % | 3 |
 | D4 | Liens sur la courbe prudente | Régénération, vol de vie, récupération de PP, esquive. Pas le critique, faible en unité relative | 3 |
-| D5 | Régénération : 5 % des PV max par tour dès le niveau 1 est fort | Option A : courbe prudente, mesure au lot 4 | 3 |
+| D5 | Régénération : 5 % des PV max par tour dès le niveau 1 est fort | Option B (après le lot 7) : courbe prudente, soin tous les deux tours (`LINK_CONFIG.regenerationInterval = 2`) | 3 |
 | D6 | XP par niveau, XP de combat, anti-farm | Tableaux de la section 4 | 4 |
 | D7 | Objets d'XP : noms, quantités, prix, sources | Ruban Simple, Ruban Tressé, Ruban d'Azur | 4 |
 | D8 | PV courants à la sortie du combat | PV − bonus, minimum 1 si vivante | 5 |
@@ -52,7 +52,7 @@ Propositions validées telles quelles après le lot 0. Toutes restent configurab
 | Altérations | `applyMajorStatus`, `applyConfusion` (`status.js`) | Tirage de résistance supplémentaire, seulement si v > 0 |
 | DOT | `endOfTurnSide` (`status.js`) | Brûlure, poison, poison grave, piège, `leech` |
 | Soins reçus | `heal` (`status.js`), `useItem` (`engine.js`) | Multiplicateur appliqué avant le plafond des PV max |
-| Régénération | `endOfTurn` (`engine.js`) | Après les DOT du camp, si la bestiole est vivante |
+| Régénération | `endOfTurn` (`engine.js`) | Après les DOT du camp, un tour sur deux, si la bestiole est vivante |
 | Vol de vie | `performMove` (`engine.js`), effets `drain` et `dream_drain` | Additionné à la fraction de drain, sinon soin séparé |
 | Récupération de PP | `useMove` (`engine.js`), décrément des PP | Tirage avant le décrément, seulement si v > 0 |
 | PV max | `createBattleState`, `distributeExperience`, `battle-scene.js:619` | Voir section 5 |
@@ -134,7 +134,7 @@ Catégories, chacune avec une icône 8 × 8 (`ui/link/<category>`, nouvelle au l
 | `status_resistance` | Aplomb | defense | Chance de subir une altération | Relatif | standard | `status.js` |
 | `dot_resistance` | Endurance | defense | DOT reçus | Relatif | standard | `endOfTurnSide` |
 | `healing_received` | Guérison | care | Soins reçus en combat | Relatif | standard | `heal`, `useItem` |
-| `regeneration` | Renouveau | care | Soin de fin de tour | % des PV max | prudent | `endOfTurn` |
+| `regeneration` | Renouveau | care | Soin tous les deux tours | % des PV max | prudent | `endOfTurn` |
 | `life_steal` | Voracité | care | Soin sur dégâts directs | % des dégâts | prudent | `performMove` |
 | `pp_recovery` | Sobriété | care | Chance de ne pas consommer de PP | Chance absolue (v) | prudent | `useMove` |
 
@@ -171,7 +171,7 @@ Choix de courbe (D4) :
 - Critique : en unité relative, 20 % donne 1/16 × 1,20 = 7,5 % de chance au lieu de 6,25 %, et un critique à ×1,8 au lieu de ×1,5. L'effet moyen est faible : courbe standard.
 - Esquive : à 20 %, l'adversaire rate une attaque sur cinq, autant qu'un cran d'esquive. Courbe prudente.
 - Vol de vie et récupération de PP : effets modérés, courbe prudente demandée par le prompt.
-- Régénération (D5) : 5 % des PV max par tour au niveau 1, 15 % au niveau 10 avec la courbe prudente. C'est fort dans un combat en 1 contre 1, où un tour de soin gratuit pèse beaucoup. Options :
+- Régénération (D5) : 5 % des PV max par tour au niveau 1, 15 % au niveau 10 avec la courbe prudente. C'est fort dans un combat en 1 contre 1, où un tour de soin gratuit pèse beaucoup. Option B retenue après la mesure du lot 4. Options étudiées :
   - A (par défaut) : garder la courbe prudente, mesurer avec `npm run balance` au lot 4 ;
   - B : changer l'unité en « v % des PV max tous les deux tours » ;
   - C : réserver la régénération aux tours où la bestiole n'a pas attaqué.
@@ -191,7 +191,7 @@ v est la valeur du lien en fraction (0,14 pour 14 %). Les modificateurs d'un mê
 | Altération | après les vérifications existantes, échec si `rng.next() < v` | aucun |
 | DOT | base × max(0, 1 + usure_source − endurance_porteur) | `floor`, minimum 1 |
 | Soins reçus | montant × (1 + v), puis plafond des PV max | `floor` |
-| Régénération | PV max × v, puis soins reçus | `floor`, minimum 1 |
+| Régénération | PV max × v, puis soins reçus, à la fin des tours pairs du combat (2, 4, 6…) | `floor`, minimum 1 |
 | Vol de vie | dégâts directs × (fraction de drain + v), puis soins reçus | `floor`, minimum 1 |
 | Récupération de PP | PP non consommé si `rng.next() < v` | aucun |
 
@@ -469,13 +469,27 @@ Constats :
 - Avec 6 bestioles, l'effet double : +8 à +11 points au niveau 5, +12 à +16 au niveau 10. Environ 55 % des liens sont actifs.
 - Régénération (D5), mesurée sur la Ligue en neutralisant seulement son effet, tirage inchangé : 72 % avec, 67 % sans au niveau 5 ; 77 % avec, 68 % sans au niveau 10. Elle représente à elle seule environ la moitié du gain de la Ligue.
 
-Pistes, à décider, rien n'est appliqué : option B ou C de D5 pour la régénération, ou relever les cibles des revanches et de la Ligue, que l'équipe du joueur atteint avec des liens au niveau 7 ou 8 selon la section 4.
+Pistes : option B ou C de D5 pour la régénération, ou relever les cibles des revanches et de la Ligue, que l'équipe du joueur atteint avec des liens au niveau 7 ou 8 selon la section 4.
+
+### Après l'option B de D5
+
+Mesure refaite avec la régénération tous les deux tours (mêmes graines) :
+
+| Combat | Sans liens | Niveau 5 | Niveau 10 |
+|---|---|---|---|
+| Champions et rivaux (équipe de 3), moyenne | 70 | 72 (73 avant) | 75 (74 avant) |
+| Revanches (équipe de 6), moyenne | 67 | 74 (75 avant) | 79 (79 avant) |
+| Ligue complète | 61 | 72 (72 avant) | 71 (77 avant) |
+
+- Part de la régénération sur la Ligue, tirage inchangé : 72 % avec, 67 % sans au niveau 5 ; 71 % avec, 68 % sans au niveau 10. Au niveau 10, elle passe de 9 à 3 points.
+- L'écart au niveau 5 ne bouge pas : la régénération y pesait déjà peu, et l'écart observé reste dans le bruit de la mesure (environ ±3 points sur 600 combats).
+- La Ligue reste hors cible (71-72 % pour 45-65 %), comme 3 revanches sur 8 au niveau 5. L'écart restant vient de l'ensemble des liens, pas d'un lien isolé.
 
 ## Décisions restantes
 
 | Sujet | État | Options |
 |---|---|---|
-| Équilibrage de fin de partie avec liens | Ouvert, mesuré au lot 4 | Option B ou C de D5 pour la régénération ; relever les cibles des revanches et de la Ligue ; ou accepter l'écart comme récompense de la synergie |
+| Équilibrage de fin de partie avec liens | Option B de D5 appliquée ; Ligue encore à 71-72 % | Relever les cibles des revanches et de la Ligue ; ou accepter l'écart comme récompense de la synergie ; ou réduire la courbe standard |
 | Courbe XP et gains de combat (D6) | Valeurs en place, non vérifiées en partie réelle | Ajuster `LINK_CONFIG` après un essai |
 | Poids de tirage | Uniforme : 30 liens élémentaires sur 47 | Réduire le poids des liens élémentaires si les tirages paraissent trop étroits |
 
