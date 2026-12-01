@@ -6,6 +6,7 @@ Les prompts sont séparés en deux phases. Chaque phase peut être reprise indé
 |---|---|---|
 | [phase-1](phase-1/) | Socle Electron, graphismes, données, cartes, combat, interfaces, monde, sauvegarde | [README](phase-1/README.md) |
 | [phase-2](phase-2/) | Villes et PNJ, portraits, attaques, musiques | [Voir les quatre prompts](phase-2/prompt-1-villes-et-pnj.md) |
+| [phase-3](phase-3/) | Système de liens | [Prompt 1](phase-3/prompt-1-liens.md) |
 
 ## Ordre recommandé
 
