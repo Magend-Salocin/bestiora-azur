@@ -688,5 +688,6 @@ Reste
 - Équilibrage avec liens : avec une équipe de 6, la Ligue passe de 61 % à 72 % (liens niveau 5) et 77 % (niveau 10), hors de la cible 45-65 %.
 
 Suite (même jour)
-- Option B de D5 : la régénération soigne tous les deux tours (`LINK_CONFIG.regenerationInterval = 2`). Ligue avec liens : 72 % au niveau 5, 71 % au niveau 10 (77 % avant). Toujours hors cible : décision ouverte dans LIENS.md.
+- Option B de D5 : la régénération soigne tous les deux tours (`LINK_CONFIG.regenerationInterval = 2`). Ligue avec liens : 72 % au niveau 5, 71 % au niveau 10 (77 % avant).
+- Cibles de `balance-check` élargies : revanches 55-85 % (catégorie `revanche`), Ligue 45-75 %. Toutes dans la cible sans liens et au niveau 5 ; au niveau 10, seule la revanche de Lazare dépasse (89 %).
 - Essai en jeu des écrans et des Rubans par Nicolas.

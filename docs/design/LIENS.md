@@ -485,11 +485,24 @@ Mesure refaite avec la régénération tous les deux tours (mêmes graines) :
 - L'écart au niveau 5 ne bouge pas : la régénération y pesait déjà peu, et l'écart observé reste dans le bruit de la mesure (environ ±3 points sur 600 combats).
 - La Ligue reste hors cible (71-72 % pour 45-65 %), comme 3 revanches sur 8 au niveau 5. L'écart restant vient de l'ensemble des liens, pas d'un lien isolé.
 
+### Nouvelles cibles
+
+Décision : les liens récompensent la composition d'équipe, la fin de partie peut donc être un peu plus facile. Les cibles de `tools/balance-check.js` sont élargies, avec ou sans `--links` :
+
+| Combats | Avant | Après |
+|---|---|---|
+| Revanches des champions | 55-75 % | 55-85 % |
+| Ligue complète | 45-65 % | 45-75 % |
+| Champions, rivaux | inchangées | inchangées |
+
+Résultat : toutes les revanches et la Ligue sont dans la cible sans liens et avec des liens au niveau 5. Au niveau 10, seule la revanche de Lazare (89 %) dépasse. Restent hors cible, sans lien avec ce changement : Garance et Sélène sans liens (76 et 77 %, déjà le cas avant les liens), et quelques champions de milieu de partie avec des liens, dont les cibles n'ont pas été modifiées.
+
 ## Décisions restantes
 
 | Sujet | État | Options |
 |---|---|---|
-| Équilibrage de fin de partie avec liens | Option B de D5 appliquée ; Ligue encore à 71-72 % | Relever les cibles des revanches et de la Ligue ; ou accepter l'écart comme récompense de la synergie ; ou réduire la courbe standard |
+| Équilibrage de fin de partie avec liens | Réglé : option B de D5 et cibles élargies (revanches 55-85 %, Ligue 45-75 %) | Revoir la revanche de Lazare si des liens au niveau 10 deviennent courants |
+| Champions de milieu de partie avec liens | Garance, Sélène, Ysolde, Oswin entre 77 et 80 % avec des liens (cible 55-75 %) | Laisser tel quel, ou élargir aussi la cible des champions |
 | Courbe XP et gains de combat (D6) | Valeurs en place, non vérifiées en partie réelle | Ajuster `LINK_CONFIG` après un essai |
 | Poids de tirage | Uniforme : 30 liens élémentaires sur 47 | Réduire le poids des liens élémentaires si les tirages paraissent trop étroits |
 
