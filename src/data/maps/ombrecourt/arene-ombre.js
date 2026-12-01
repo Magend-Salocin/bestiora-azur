@@ -3,7 +3,7 @@ export default {
   id: 'arene_ombre',
   name: 'Arène d’Ombrecourt',
   tileset: 'special',
-  music: 'memory_tower',
+  music: 'gym',
   dark: 'always',
   layers: {
     ground: [

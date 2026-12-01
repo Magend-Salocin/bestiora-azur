@@ -5,7 +5,7 @@ export default {
   id: 'route_3',
   name: 'Route 3',
   tileset: 'town',
-  music: 'route_2',
+  music: 'route_bretagne',
   border: 'T',
   layers: {
     ground: [

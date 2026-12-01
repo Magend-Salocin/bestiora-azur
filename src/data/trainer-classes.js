@@ -3,7 +3,7 @@
 // `portrait: null` = each trainer of the class defines its own portrait (champions, Gardiens).
 // `name: ''` = only the trainer's name is shown (rival).
 
-export const MUSIC_INTROS = ['trainer', 'villain', 'rival', 'leader'];
+export const MUSIC_INTROS = ['trainer', 'villain', 'rival', 'leader', 'gardien'];
 
 function trainerClass(id, name, portrait, moneyBase, musicIntro = 'trainer') {
   return { id, name, portrait, moneyBase, musicIntro };
@@ -59,8 +59,8 @@ export const TRAINER_CLASSES = [
   trainerClass('rival', '', 'portrait/rival', 50, 'rival'),
   trainerClass('champion', 'Champion', null, 100, 'leader'),
   trainerClass('championne', 'Championne', null, 100, 'leader'),
-  trainerClass('gardien', 'Gardien', null, 120, 'leader'),
-  trainerClass('gardienne', 'Gardienne', null, 120, 'leader'),
+  trainerClass('gardien', 'Gardien', null, 120, 'gardien'),
+  trainerClass('gardienne', 'Gardienne', null, 120, 'gardien'),
 ];
 
 export const TRAINER_CLASSES_BY_ID = Object.fromEntries(TRAINER_CLASSES.map((entry) => [entry.id, entry]));

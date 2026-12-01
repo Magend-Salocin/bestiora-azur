@@ -3,7 +3,7 @@ export default {
   id: 'qg_opale_3',
   name: 'Bureau du Syndicat',
   tileset: 'special',
-  music: 'opal_syndicate',
+  music: 'catacombs',
   layers: {
     ground: [
       '##############',

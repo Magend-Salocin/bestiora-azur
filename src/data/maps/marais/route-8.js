@@ -3,7 +3,7 @@ export default {
   id: 'route_8',
   name: 'Route 8',
   tileset: 'outdoor',
-  music: 'route_2',
+  music: 'marsh',
   border: 'T',
   layers: {
     ground: [

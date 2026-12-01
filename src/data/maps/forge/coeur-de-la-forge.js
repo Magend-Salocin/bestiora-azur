@@ -3,7 +3,7 @@ export default {
   id: 'coeur_de_la_forge',
   name: 'Cœur de la Forge',
   tileset: 'cave',
-  music: 'cave',
+  music: 'volcano',
   layers: {
     ground: [
       '############################',
@@ -180,7 +180,7 @@ export default {
           { cmd: 'set_flag', flag: 'corvin_forge_done' },
           { cmd: 'set_flag', flag: 'syndicat_dissous' },
           { cmd: 'hide_actor', actor: 'corvin' },
-          { cmd: 'play_music', track: 'cave' },
+          { cmd: 'play_music', track: 'volcano' },
           { cmd: 'say', text: 'forge_syndicat_dissous' },
         ],
       },

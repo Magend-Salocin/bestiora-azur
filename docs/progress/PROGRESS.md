@@ -649,3 +649,18 @@ Vérifié
 
 Reste
 - Lot 0 du prompt 4 (`docs/world-building/audio/MUSIQUES_V2.md`) et les autres pistes. Les arènes Feu, Arcane et Ombre gardent leur musique d'ambiance.
+
+### 2026-12-01 : prompt 4 (musiques régionales), fin du chantier
+
+Fait
+- 17 nouvelles pistes : `town_sablon`, `route_bretagne`, `route_littoral`, `town_vireval`, `factory`, `town_cendrelune`, `town_haute_bise`, `route_bise`, `marsh`, `catacombs`, `sunken_library`, `town_forge`, `volcano`, `ice_cave`, `league`, `battle_gardien`, `battle_legendary`. Retouche de `forest` en mi dorien.
+- 35 cartes rebranchées ; les arènes Feu, Arcane et Ombre passent sur `gym`. Les Gardiens ont leur propre `musicIntro` (`gardien`), les légendaires utilisent `LEGENDARY_BATTLE_MUSIC`.
+- `town_2` retirée. `opal_syndicate` reste comme thème des scènes du Syndicat Opale.
+- Le validateur audio contrôle les pistes jouées par les scripts (`play_music`) ; il a détecté deux scripts d'arène qui rejouaient `town_2`, corrigés.
+- Référence : `docs/world-building/audio/MUSIQUES_V2.md`.
+
+Vérifié
+- `npm run validate` (cartes de 31 à 46 s, combats de 48 à 54 s), `npm test` (259 tests), `npm run check-docs`.
+
+Reste
+- Écoute de Nicolas dans le juke-box F2.

@@ -3,7 +3,7 @@ export default {
   id: 'centrale_abandonnee',
   name: 'Centrale abandonnée',
   tileset: 'cave',
-  music: 'opal_syndicate',
+  music: 'factory',
   dark: true,
   layers: {
     ground: [

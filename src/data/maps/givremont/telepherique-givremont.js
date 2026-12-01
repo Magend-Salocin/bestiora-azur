@@ -2,7 +2,7 @@ export default {
   id: 'telepherique_givremont',
   name: 'Téléphérique',
   tileset: 'indoor',
-  music: 'hometown',
+  music: 'ice_cave',
   layers: {
     ground: [
       '#w##w###',

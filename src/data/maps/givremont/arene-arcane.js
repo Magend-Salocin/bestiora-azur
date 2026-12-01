@@ -3,7 +3,7 @@ export default {
   id: 'arene_arcane',
   name: 'Arène de Givremont',
   tileset: 'special',
-  music: 'memory_tower',
+  music: 'gym',
   layers: {
     ground: [
       '####################',

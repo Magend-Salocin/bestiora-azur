@@ -72,7 +72,7 @@ export default {
         else: [
           { cmd: 'say', text: 'garance_intro' },
           { cmd: 'battle', trainer: 'garance' },
-          { cmd: 'play_music', track: 'town_2' },
+          { cmd: 'play_music', track: 'gym' },
           { cmd: 'say', text: 'garance_badge' },
           { cmd: 'give_badge', badge: 'roche' },
           { cmd: 'say', text: 'garance_badge_effect' },

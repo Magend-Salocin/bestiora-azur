@@ -4,7 +4,7 @@ export default {
   id: 'cendrelune',
   name: 'Cendrelune',
   tileset: 'town',
-  music: 'town_2',
+  music: 'town_cendrelune',
   border: 'T',
   flyPoint: { x: 3, y: 9 },
   layers: {

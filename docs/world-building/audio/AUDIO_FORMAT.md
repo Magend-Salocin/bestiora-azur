@@ -69,10 +69,10 @@ Durées internes : 24 temps par noire, 96 par mesure.
 
 ## Pistes
 
-Thèmes : `title`, `intro_professor`, `hometown`, `route_1`, `route_2`, `town_1`, `town_2`, `halte`, `cave`, `forest`, `memory_tower`, `opal_syndicate`, `battle_wild`, `battle_trainer`, `battle_leader`, `battle_rival`, `battle_final`, `victory_wild`, `victory_trainer`, `ending`.
+Thèmes (43) : `title`, `intro_professor`, `ending`, les pistes de carte et de scène (`MAP_TRACKS`), les combats (`BATTLE_TRACKS`) et `victory_wild`, `victory_trainer`. Liste et affectation des pistes régionales : [MUSIQUES_V2.md](MUSIQUES_V2.md).
 
 Jingles : `jingle_item`, `jingle_key_item`, `jingle_badge`, `jingle_heal`, `jingle_capture`, `jingle_evolution`, `jingle_level_up`.
 
 Repérage par un dresseur : `encounter_trainer`, `encounter_villain`, `encounter_rival` (choisis par `musicIntro` de la classe, voir `src/data/music.js`).
 
-Le motif du jeu (montée d’une quinte, descente d’un ton, montée d’une tierce, descente d’un ton : ré, la, sol, si, la) ouvre `title`, revient plus lent dans `hometown` et ouvre puis conclut `ending`. Le validateur vérifie sa présence.
+Le motif du jeu (montée d’une quinte, descente d’un ton, montée d’une tierce, descente d’un ton : ré, la, sol, si, la) ouvre `title`, revient plus lent dans `hometown`, ouvre la marche `league` et ouvre puis conclut `ending`. Le validateur vérifie sa présence.

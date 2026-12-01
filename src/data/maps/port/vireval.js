@@ -5,7 +5,7 @@ export default {
   id: 'vireval',
   name: 'Vireval',
   tileset: 'town',
-  music: 'town_1',
+  music: 'town_vireval',
   border: 'T',
   flyPoint: { x: 3, y: 5 },
   layers: {

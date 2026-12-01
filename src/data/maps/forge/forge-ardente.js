@@ -4,7 +4,7 @@ export default {
   name: 'Forge-Ardente',
   tileset: 'town',
   clearTile: 'ground',
-  music: 'town_2',
+  music: 'town_forge',
   border: '#',
   flyPoint: { x: 4, y: 6 },
   layers: {

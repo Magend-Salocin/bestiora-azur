@@ -1,6 +1,7 @@
 // Connects the real battle to the overworld hooks: builds the enemy party, plays the entry
 // transition, runs the battle scene, then the evolutions, and returns the result.
 import { createRng } from '../../engine/rng.js';
+import { LEGENDARY_BATTLE_MUSIC } from '../../data/music.js';
 import { TRAINER_CLASSES_BY_ID } from '../../data/trainer-classes.js';
 import { trainerParty } from '../../data/trainers.js';
 import { BattleTransitionScene } from '../../overworld/battle-stub.js';
@@ -9,9 +10,6 @@ import { getGameState, healParty, isPartyAlive } from '../../state/game-state.js
 import { playEvolution } from '../../ui/evolution-scene.js';
 import { createCreature } from '../logic/creature.js';
 import { BattleScene } from './battle-scene.js';
-
-/** Battle theme of the legendary encounters (no running away). */
-const LEGENDARY_MUSIC = 'battle_final';
 
 /** Battle options for a trainer of src/data/trainers.js. */
 export function trainerBattleConfig(trainer, state = getGameState()) {
@@ -82,7 +80,7 @@ export function installBattleHooks(manager, { getState = getGameState } = {}) {
       kind: 'wild',
       enemyParty: [createCreature(creature, level, rng)],
       canRun: canRun && !legendary,
-      music: legendary ? LEGENDARY_MUSIC : undefined,
+      music: legendary ? LEGENDARY_BATTLE_MUSIC : undefined,
       onLose: 'blackout',
     }, { state: getState(), rng }),
     healParty: () => healParty(getState()),

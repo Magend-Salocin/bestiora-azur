@@ -4,7 +4,7 @@ export default {
   name: 'Citadelle d’Azur',
   tileset: 'town',
   clearTile: 'ground',
-  music: 'town_1',
+  music: 'league',
   border: '#',
   flyPoint: { x: 3, y: 6 },
   layers: {

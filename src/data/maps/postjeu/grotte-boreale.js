@@ -3,7 +3,7 @@ export default {
   id: 'grotte_boreale',
   name: 'Grotte Boréale',
   tileset: 'cave',
-  music: 'cave',
+  music: 'ice_cave',
   layers: {
     ground: [
       '######################',

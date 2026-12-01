@@ -6,7 +6,7 @@ export default {
   name: 'Route 5',
   tileset: 'town',
   clearTile: 'grass',
-  music: 'route_2',
+  music: 'route_littoral',
   border: 'T',
   layers: {
     ground: [

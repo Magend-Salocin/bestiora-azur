@@ -3,7 +3,7 @@ export default {
   id: 'pic_d_azur',
   name: 'Pic d’Azur',
   tileset: 'outdoor',
-  music: 'route_2',
+  music: 'league',
   border: 'T',
   layers: {
     ground: [

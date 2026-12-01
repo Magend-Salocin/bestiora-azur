@@ -76,7 +76,7 @@ export default {
         else: [
           { cmd: 'say', text: 'ysolde_intro' },
           { cmd: 'battle', trainer: 'ysolde' },
-          { cmd: 'play_music', track: 'town_2' },
+          { cmd: 'play_music', track: 'gym' },
           { cmd: 'say', text: 'ysolde_badge' },
           { cmd: 'give_badge', badge: 'vent' },
           { cmd: 'say', text: 'ysolde_badge_effect' },

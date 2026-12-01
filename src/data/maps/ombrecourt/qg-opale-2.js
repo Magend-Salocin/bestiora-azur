@@ -2,7 +2,7 @@ export default {
   id: 'qg_opale_2',
   name: 'QG Opale, niveau 2',
   tileset: 'special',
-  music: 'opal_syndicate',
+  music: 'catacombs',
   layers: {
     ground: [
       '################',

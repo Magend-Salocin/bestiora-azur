@@ -4,7 +4,7 @@ export default {
   id: 'usine_opale_2',
   name: 'Usine Opale',
   tileset: 'special',
-  music: 'opal_syndicate',
+  music: 'factory',
   layers: {
     ground: [
       '################',

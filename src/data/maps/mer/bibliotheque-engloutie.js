@@ -3,7 +3,7 @@ export default {
   id: 'bibliotheque_engloutie',
   name: 'Bibliothèque Engloutie',
   tileset: 'indoor',
-  music: 'memory_tower',
+  music: 'sunken_library',
   layers: {
     ground: [
       '##w##w##w##w##',

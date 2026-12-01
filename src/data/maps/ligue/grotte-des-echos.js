@@ -4,7 +4,7 @@ export default {
   name: 'Grotte des Échos',
   tileset: 'outdoor',
   clearTile: 'grass',
-  music: 'cave',
+  music: 'route_ligue',
   border: '#',
   dark: true,
   layers: {

@@ -1,10 +1,10 @@
 // Audio: every track and effect parses, durations, motif, and tracks referenced by maps,
-// trainer classes and trainers exist.
+// map and global scripts, trainer classes and trainers exist.
 import { SFX } from '../../src/audio/sfx.js';
 import { parseTrack, containsIntervals } from '../../src/audio/track-parser.js';
 import { BATTLE_TRACKS, MAP_TRACKS, MOTIF_TRACKS, THEMES, TRACKS } from '../../src/audio/tracks/index.js';
 import { MOTIF_INTERVALS } from '../../src/audio/tracks/title.js';
-import { BATTLE_MUSIC, ENCOUNTER_MUSIC, VICTORY_MUSIC, WILD_BATTLE_MUSIC } from '../../src/data/music.js';
+import { BATTLE_MUSIC, ENCOUNTER_MUSIC, LEGENDARY_BATTLE_MUSIC, VICTORY_MUSIC, WILD_BATTLE_MUSIC } from '../../src/data/music.js';
 
 export const MIN_MAP_SECONDS = 30;
 export const MIN_BATTLE_SECONDS = 45;
@@ -38,7 +38,10 @@ export function checkAudio(data) {
       [`classe ${trainerClass.id} (combat)`, BATTLE_MUSIC[trainerClass.musicIntro]],
     ]),
     ...data.trainers.filter((trainer) => trainer.music).map((trainer) => [`dresseur ${trainer.id}`, trainer.music]),
+    ...Object.values(data.maps).flatMap((map) => scriptTracks(map.scripts).map((id) => [`script de ${map.id}`, id])),
+    ...scriptTracks(data.scripts ?? {}).map((id) => ['script global', id]),
     ['combat sauvage', WILD_BATTLE_MUSIC],
+    ['combat légendaire', LEGENDARY_BATTLE_MUSIC],
     ...Object.entries(VICTORY_MUSIC).map(([kind, id]) => [`victoire ${kind}`, id]),
   ];
   for (const [label, id] of referenced) {
@@ -46,4 +49,12 @@ export function checkAudio(data) {
     else if (!TRACKS[id]) errors.push(`${label} : piste inconnue « ${id} »`);
   }
   return errors;
+}
+
+/** Track ids of every `play_music` command found in a script tree. */
+function scriptTracks(node) {
+  if (Array.isArray(node)) return node.flatMap(scriptTracks);
+  if (!node || typeof node !== 'object') return [];
+  const own = node.cmd === 'play_music' ? [node.track] : [];
+  return [...own, ...Object.values(node).flatMap(scriptTracks)];
 }

@@ -3,7 +3,7 @@ export default {
   id: 'ligue_salle_3',
   name: 'Ligue, salle 3',
   tileset: 'special',
-  music: 'memory_tower',
+  music: 'league',
   layers: {
     ground: [
       '##############',

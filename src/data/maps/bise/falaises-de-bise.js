@@ -3,7 +3,7 @@ export default {
   id: 'falaises_de_bise',
   name: 'Falaises de Bise',
   tileset: 'outdoor',
-  music: 'route_2',
+  music: 'route_bise',
   border: 'T',
   layers: {
     ground: [

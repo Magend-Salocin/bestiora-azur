@@ -3,7 +3,7 @@ export default {
   id: 'haute_bise',
   name: 'Haute-Bise',
   tileset: 'town',
-  music: 'town_2',
+  music: 'town_haute_bise',
   border: 'T',
   flyPoint: { x: 4, y: 6 },
   layers: {

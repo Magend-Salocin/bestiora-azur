@@ -4,7 +4,7 @@ export default {
   name: 'Marais Gris',
   tileset: 'town',
   clearTile: 'grass',
-  music: 'forest',
+  music: 'marsh',
   border: 'T',
   layers: {
     ground: [

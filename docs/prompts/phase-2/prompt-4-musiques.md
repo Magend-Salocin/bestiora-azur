@@ -1,6 +1,6 @@
 # Prompt 4 : musiques régionales
 
-**Statut : en cours ; 7 pistes sont réalisées.**
+**Statut : fait ; les 24 pistes sont réalisées et branchées. Reste l'écoute dans le juke-box F2.**
 **Référentiel :** [AUDIO_STATUS.md](../../world-building/audio/AUDIO_STATUS.md)
 **Format :** [AUDIO_FORMAT.md](../../world-building/audio/AUDIO_FORMAT.md)
 

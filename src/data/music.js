@@ -6,6 +6,7 @@ export const ENCOUNTER_MUSIC = {
   villain: 'encounter_villain',
   rival: 'encounter_rival',
   leader: 'encounter_trainer',
+  gardien: 'encounter_trainer',
 };
 
 /** Battle theme by `musicIntro` of the trainer class (a trainer may set its own `music`). */
@@ -14,9 +15,11 @@ export const BATTLE_MUSIC = {
   villain: 'battle_trainer',
   rival: 'battle_rival',
   leader: 'battle_leader',
+  gardien: 'battle_gardien',
 };
 
 export const WILD_BATTLE_MUSIC = 'battle_wild';
+export const LEGENDARY_BATTLE_MUSIC = 'battle_legendary';
 export const VICTORY_MUSIC = { wild: 'victory_wild', trainer: 'victory_trainer' };
 
 /** Tracks after which the map music resumes where it stopped. */

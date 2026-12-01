@@ -3,7 +3,7 @@ export default {
   id: 'arene_feu',
   name: 'Arène de Forge-Ardente',
   tileset: 'special',
-  music: 'opal_syndicate',
+  music: 'gym',
   layers: {
     ground: [
       '##############',
@@ -129,7 +129,7 @@ export default {
         else: [
           { cmd: 'say', text: 'brune_intro' },
           { cmd: 'battle', trainer: 'brune' },
-          { cmd: 'play_music', track: 'opal_syndicate' },
+          { cmd: 'play_music', track: 'gym' },
           { cmd: 'say', text: 'brune_badge' },
           { cmd: 'give_badge', badge: 'feu' },
           { cmd: 'say', text: 'brune_badge_effect' },

@@ -16,7 +16,7 @@ export default {
   id: 'bourg_sablon',
   name: 'Bourg-Sablon',
   tileset: 'town',
-  music: 'town_1',
+  music: 'town_sablon',
   border: 'T',
   flyPoint: { x: 14, y: 5 },
   layers: {
