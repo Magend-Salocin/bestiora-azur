@@ -6,8 +6,8 @@ Document de référence du système de liens de Bestiora Azur. Il adapte le [cah
 
 | Lot | Contenu | État |
 |---|---|---|
-| 0 | Ce document, maquettes comprises | Rédigé, à valider |
-| 1 | Bibliothèque, paramètres, générateur, validation | À faire |
+| 0 | Ce document, maquettes comprises | Fait, validé |
+| 1 | Bibliothèque, paramètres, générateur, validation | Fait : `src/data/links.js`, `drawLinks`, `tools/validators/links.js`, `tests/links.test.js` |
 | 2 | Attribution, sauvegarde v3, migration | À faire |
 | 3 | Résolution d'équipe, modificateurs, intégration combat | À faire |
 | 4 | Régénération, vol de vie, dégâts critiques, PP, soins reçus | À faire |
@@ -15,17 +15,17 @@ Document de référence du système de liens de Bestiora Azur. Il adapte le [cah
 | 6 | Interface | À faire |
 | 7 | Documentation, vérification finale | À faire |
 
-## Décisions à valider
+## Décisions
 
-Valeurs proposées par ce document, configurables, à confirmer avant le lot concerné.
+Propositions validées telles quelles après le lot 0. Toutes restent configurables.
 
-| # | Sujet | Proposition | Section |
+| # | Sujet | Décision | Section |
 |---|---|---|---|
 | D1 | Identifiant et nom du lien « Faiblesse E » | `element_affinity_<type>`, nom « Affinité Feu » | 2 |
 | D2 | Noms courts limités à 9 caractères (au lieu de 11) | Nécessaire pour la marque d'activation et l'icône de catégorie | 7 |
 | D3 | Courbe prudente | 5, 6, 7, 8, 9, 10, 11, 12, 13, 15 % | 3 |
 | D4 | Liens sur la courbe prudente | Régénération, vol de vie, récupération de PP, esquive. Pas le critique, faible en unité relative | 3 |
-| D5 | Régénération : 5 % des PV max par tour dès le niveau 1 est fort | Signalé, voir options | 3 |
+| D5 | Régénération : 5 % des PV max par tour dès le niveau 1 est fort | Option A : courbe prudente, mesure au lot 4 | 3 |
 | D6 | XP par niveau, XP de combat, anti-farm | Tableaux de la section 4 | 4 |
 | D7 | Objets d'XP : noms, quantités, prix, sources | Ruban Simple, Ruban Tressé, Ruban d'Azur | 4 |
 | D8 | PV courants à la sortie du combat | PV − bonus, minimum 1 si vivante | 5 |

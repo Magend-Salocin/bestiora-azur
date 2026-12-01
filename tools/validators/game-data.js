@@ -8,6 +8,9 @@ import { CHARACTER_ALIASES, buildGlyphTable } from '../../src/gfx/font-glyphs.js
 import { HAND_DRAWN_CREATURES } from '../../src/gfx/sources/creatures/index.js';
 import { CREATURES, HABITATS } from '../../src/data/creatures.js';
 import { ITEMS, ITEM_EFFECTS, FIELD_ABILITIES, POCKETS } from '../../src/data/items.js';
+import {
+  LINKS, LINK_CATEGORIES, LINK_CONFIG, LINK_CURVES, LINK_EFFECTS, LINK_STATS,
+} from '../../src/data/links.js';
 import { MOVE_EFFECTS } from '../../src/data/move-effects.js';
 import { MOVES } from '../../src/data/moves.js';
 import { MUSIC_INTROS, TRAINER_CLASSES } from '../../src/data/trainer-classes.js';
@@ -41,6 +44,12 @@ export function loadGameData() {
     itemEffects: ITEM_EFFECTS,
     fieldAbilities: FIELD_ABILITIES,
     pockets: POCKETS,
+    links: LINKS,
+    linkConfig: LINK_CONFIG,
+    linkCurves: LINK_CURVES,
+    linkCategories: LINK_CATEGORIES,
+    linkEffects: LINK_EFFECTS,
+    linkStats: LINK_STATS,
     trainerClasses: TRAINER_CLASSES,
     musicIntros: MUSIC_INTROS,
     handDrawnCreatures: new Set(Object.keys(HAND_DRAWN_CREATURES)),

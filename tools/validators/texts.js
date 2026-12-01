@@ -13,6 +13,9 @@ export const TEXT_LIMITS = {
   itemName: 17,
   itemDescriptionLines: 3,
   trainerClassName: 12,
+  linkName: 18,
+  linkShortName: 9,
+  linkDescriptionLines: 3,
   lineWidth: 18,
 };
 
@@ -51,6 +54,11 @@ function displayedTexts(data) {
   for (const item of data.items) {
     add(`objet ${item.id} (nom)`, item.name, { maxLength: TEXT_LIMITS.itemName });
     add(`objet ${item.id} (description)`, item.description, { maxLines: TEXT_LIMITS.itemDescriptionLines });
+  }
+  for (const link of data.links) {
+    add(`lien ${link.id} (nom)`, link.name, { maxLength: TEXT_LIMITS.linkName });
+    add(`lien ${link.id} (nom court)`, link.shortName, { maxLength: TEXT_LIMITS.linkShortName });
+    add(`lien ${link.id} (description)`, link.description, { maxLines: TEXT_LIMITS.linkDescriptionLines });
   }
   for (const trainerClass of data.trainerClasses) {
     add(`classe ${trainerClass.id} (nom)`, trainerClass.name, { maxLength: TEXT_LIMITS.trainerClassName });

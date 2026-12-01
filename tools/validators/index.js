@@ -6,6 +6,7 @@ import { checkEvolutions } from './evolutions.js';
 import { checkFlags } from './flags.js';
 import { checkIds } from './ids.js';
 import { checkItems, checkTrainerClasses } from './items.js';
+import { checkLinks } from './links.js';
 import { checkMoves } from './moves.js';
 import { checkObtainability } from './obtainability.js';
 import { checkMaps, checkTrainers } from './maps.js';
@@ -22,6 +23,7 @@ export const CHECKERS = [
   { name: 'Évolutions', run: checkEvolutions },
   { name: 'Objets', run: checkItems },
   { name: 'Classes de dresseurs', run: checkTrainerClasses },
+  { name: 'Liens', run: checkLinks },
   { name: 'Textes', run: checkTexts },
   { name: 'Textes de dialogue', run: checkGameTexts },
   { name: 'Textes dans leur fenêtre', run: checkTextFit },

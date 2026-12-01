@@ -18,6 +18,7 @@ export function checkIds(data) {
     ...checkCollection('attaques', data.moves),
     ...checkCollection('bestioles', data.creatures),
     ...checkCollection('objets', data.items),
+    ...checkCollection('liens', data.links),
     ...checkCollection('classes de dresseurs', data.trainerClasses),
   ];
   const numbers = data.creatures.map((creature) => creature.number);
