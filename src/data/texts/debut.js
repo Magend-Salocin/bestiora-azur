@@ -42,6 +42,7 @@ export default {
   labo_rival_impatiente: '{RIVAL} : Enfin ! Grand-mère m’a fait attendre toute la matinée.',
   labo_morvan_starter_2: 'Pr Morvan : Sur cette table, il y a trois bestioles.\fJe les étudie depuis leur naissance. Elles cherchent un partenaire.\f{PLAYER}, choisis la tienne.',
   labo_rival_choix: '{RIVAL} : Alors moi, je prends celle-ci !\fElle a l’avantage sur la tienne. Désolée, c’est la règle du jeu !',
+  labo_morvan_liens: 'Pr Morvan : Chaque bestiole a 7 liens.\fUn lien s’active quand une autre bestiole de ton équipe a le même.\fTu les trouveras dans le résumé de tes bestioles.',
   labo_morvan_rival: 'Pr Morvan : Voyons, {RIVAL}… Bon, faites-les se rencontrer, puisque vous y tenez.',
   labo_morvan_soin: 'Pr Morvan : Joli combat, tous les deux ! Je soigne vos bestioles.',
   labo_morvan_colis: 'Pr Morvan : {PLAYER}, j’ai un service à te demander.\fJ’attends un colis au Comptoir de Bourg-Sablon, au nord de la Route 1.\fPeux-tu aller le chercher pour moi ?',

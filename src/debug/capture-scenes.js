@@ -12,6 +12,12 @@ import { addCreature, createGameState, markCaught, markSeen } from '../state/gam
 import { BestiaryScreen } from '../ui/bestiary-screen.js';
 import { PartyScreen } from '../ui/party-screen.js';
 import { STARTER_IDS, StarterChoiceScene } from '../ui/starter-choice.js';
+import { ITEMS_BY_ID } from '../data/items.js';
+import { getText } from '../data/texts/index.js';
+import { askYesNo } from '../ui/dialog-box.js';
+import { LINK_CHOICE_BOX, LinkChoiceScreen, LinkPreviewScene } from '../ui/link-item-screens.js';
+import { LINKS_PAGE, SummaryScreen } from '../ui/summary-screen.js';
+import { TeamLinksScreen } from '../ui/team-links-screen.js';
 
 export const CAPTURE_STEPS = ['title', 'town', 'menu', 'battle'];
 
@@ -47,6 +53,7 @@ export async function runCaptureStep(step, { scenes, getOverworld, startGame }) 
   if (PREVIEW_STEPS.includes(step)) return runPreviewStep(step, { scenes, startGame });
   if (TRAINER_STEPS.includes(step)) return runTrainerStep(step, { scenes, startGame });
   if (Object.hasOwn(MOVE_STEPS, step)) return runMoveStep(step, { scenes, startGame });
+  if (LINK_STEPS.includes(step)) return runLinkStep(step, { scenes, startGame });
   throw new Error(`Unknown capture step: ${step}`);
 }
 
@@ -189,4 +196,50 @@ async function pressA() {
   window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyX' }));
   await wait(0.1);
   window.dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyX' }));
+}
+
+// Link screens (npm run screenshots -- --links), written to docs/design/liens-rendus/ to compare
+// with the mockups of docs/design/LIENS.md.
+export const LINK_STEPS = ['links-page', 'links-detail', 'links-team', 'links-holders', 'links-choice', 'links-preview'];
+
+/** Party of the mockups: Galtza and two partners sharing some of its links. */
+function linkState() {
+  const rng = createRng(12);
+  const state = createGameState({ player: { name: 'Elio', gender: 'boy' }, flags: { has_bestiary: true } });
+  const team = {
+    galtza: [['physical_power', 7, 35], ['physical_defense', 3], ['element_resistance_feu', 1], ['element_affinity_toxique', 2], ['regeneration', 4], ['speed', 1], ['element_resistance_eau', 10]],
+    farfadet: [['element_resistance_feu', 4], ['physical_power', 2], ['regeneration', 1], ['evasion', 2], ['accuracy', 1], ['life_steal', 1], ['dot_damage', 1]],
+    tarasquin: [['element_resistance_feu', 10], ['element_resistance_eau', 3], ['critical_chance', 1], ['healing_received', 1], ['pp_recovery', 1], ['status_resistance', 1], ['max_health', 1]],
+  };
+  for (const [species, links] of Object.entries(team)) {
+    const creature = createCreature(species, 24, rng);
+    creature.links = links.map(([id, level, xp = 0]) => ({ id, level, xp }));
+    addCreature(state, creature, rng);
+  }
+  return state;
+}
+
+async function runLinkStep(step, { scenes, startGame }) {
+  while (scenes.size > 1) scenes.pop();
+  const state = linkState();
+  startGame(state, { map: 'cendrelune', x: 3, y: 9, facing: 'down' });
+  await wait(0.5);
+  const [lead] = state.party;
+  if (step === 'links-page' || step === 'links-detail') {
+    const summary = new SummaryScreen(state.party, 0, { party: state.party });
+    summary.page = LINKS_PAGE;
+    if (step === 'links-detail') summary.linkCursor = 2;
+    scenes.push(summary);
+  } else if (step === 'links-team' || step === 'links-holders') {
+    const screen = new TeamLinksScreen(state.party);
+    screen.detail = step === 'links-holders';
+    scenes.push(screen);
+  } else if (step === 'links-choice') {
+    lead.links[1].level = 10;
+    scenes.push(new LinkChoiceScreen(state.party, lead, ITEMS_BY_ID.ruban_tresse));
+  } else {
+    scenes.push(new LinkPreviewScene(lead.links[0], ITEMS_BY_ID.ruban_tresse.use.params.amount));
+    askYesNo(scenes, getText('bag_link_ask'), { choiceBox: LINK_CHOICE_BOX });
+  }
+  return wait(1.2);
 }

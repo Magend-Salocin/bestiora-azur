@@ -43,12 +43,14 @@ export class DialogScene {
   /**
    * hold: the text stays on screen without waiting for A; the caller closes it with close().
    * frame: draws the windows, (ctx, x, y, width, height); the battle passes the frame of its style.
+   * choiceBox: { x, y } of the OUI/NON window, when the default place would hide useful content.
    */
   constructor(text, {
-    context = {}, question = false, hold = false, speed = textSpeed, frame = drawWindowFrame,
+    context = {}, question = false, hold = false, speed = textSpeed, frame = drawWindowFrame, choiceBox = null,
   } = {}) {
     this.pages = layoutText(applyVariables(text, context));
     this.drawFrame = frame;
+    this.choiceBox = { ...CHOICE_BOX, ...choiceBox };
     this.question = question;
     this.hold = hold;
     this.charactersPerSecond = TEXT_SPEEDS[speed];
@@ -140,7 +142,7 @@ export class DialogScene {
   }
 
   renderChoices(ctx) {
-    const { x, y, width, height } = CHOICE_BOX;
+    const { x, y, width, height } = this.choiceBox;
     this.drawFrame(ctx, x, y, width, height);
     CHOICES.forEach((label, index) => {
       const lineY = y + TILE + index * 16;

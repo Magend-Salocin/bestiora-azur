@@ -1,9 +1,11 @@
-// Party from the Start menu: RÉSUMÉ, ORDRE (swap two positions), CERF-VOLANT (when usable),
-// ANNULER. Resolves with { action } when a map action (flying) must run after closing.
+// Party from the Start menu: RÉSUMÉ, LIENS (links shared in the team), ORDRE (swap two positions),
+// CERF-VOLANT (when usable), ANNULER. Resolves with { action } when a map action (flying) must
+// run after closing.
 import { ListMenu } from './components/list-menu.js';
 import { moveCursor } from './menu-cursor.js';
 import { PartyScreen } from './party-screen.js';
 import { showSummary } from './summary-screen.js';
+import { showTeamLinks } from './team-links-screen.js';
 
 export class PartyMenuScene extends PartyScreen {
   /** field: { canFly(), fly() } */
@@ -51,12 +53,13 @@ export class PartyMenuScene extends PartyScreen {
 
   async openActions(index) {
     this.busy = true;
-    const actions = ['RÉSUMÉ', 'ORDRE'];
+    const actions = ['RÉSUMÉ', 'LIENS', 'ORDRE'];
     if (this.field.canFly?.()) actions.push('CERF-VOLANT');
     actions.push('ANNULER');
     const choice = await this.runSub(new ListMenu(actions.map((label) => ({ label })), { x: 48, y: 56, width: 112, rows: actions.length, rowHeight: 12 }));
     const action = actions[choice];
-    if (action === 'RÉSUMÉ') await showSummary(this.manager, this.party, index);
+    if (action === 'RÉSUMÉ') await showSummary(this.manager, this.party, index, { party: this.party });
+    else if (action === 'LIENS') await showTeamLinks(this.manager, this.party);
     else if (action === 'ORDRE') {
       this.swapFrom = index;
       this.message = 'Échanger avec ?';

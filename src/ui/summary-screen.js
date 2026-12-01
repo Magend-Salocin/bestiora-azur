@@ -1,6 +1,6 @@
-// Creature summary, 4 pages: (1) identity and XP, (2) description, (3) stats, (4) moves.
-// Left/right: page. Up/down: previous/next creature. On page 4, A selects a move to read its
-// description (up/down then browse the moves, B goes back). B closes.
+// Creature summary, 5 pages: (1) identity and XP, (2) description, (3) stats, (4) moves, (5) links.
+// Left/right: page. Up/down: previous/next creature. On pages 4 and 5, A selects a move or a link
+// to read its details (up/down then browse them, B goes back). B closes.
 import { SCREEN_HEIGHT, SCREEN_WIDTH } from '../engine/constants.js';
 import { CREATURES_BY_ID } from '../data/creatures.js';
 import { expForLevel } from '../data/formulas.js';
@@ -9,21 +9,28 @@ import { drawSprite } from '../gfx/draw.js';
 import { drawText } from '../gfx/font.js';
 import { getColor } from '../gfx/palette.js';
 import { creatureName, drawHpBar, drawLevel, drawStatus, hpText } from './creature-widgets.js';
+import {
+  ACTIVE_MARK, LINK_ROW_HEIGHT, activeLinksOf, drawLinkRow, linkDetailLines,
+} from './link-widgets.js';
 import { PromiseScene } from './menu-cursor.js';
 import { wrapParagraph } from './text-layout.js';
 import { drawWindowFrame } from './window-frame.js';
 
-const PAGES = 4;
+const PAGES = 5;
 const MOVES_PAGE = 3;
+export const LINKS_PAGE = 4;
 const STATS = [['atk', 'ATTAQUE'], ['def', 'DÉFENSE'], ['spa', 'ATT. SPÉ.'], ['spd', 'DÉF. SPÉ.'], ['spe', 'VITESSE']];
 
 export class SummaryScreen extends PromiseScene {
-  constructor(creatures, index = 0) {
+  /** options: { party } — the player's party, to show which links are active (none in a box). */
+  constructor(creatures, index = 0, { party = [] } = {}) {
     super();
     this.creatures = creatures;
     this.index = index;
+    this.party = party;
     this.page = 0;
     this.moveCursor = null;
+    this.linkCursor = null;
   }
 
   get creature() {
@@ -31,6 +38,13 @@ export class SummaryScreen extends PromiseScene {
   }
 
   update(dt, input) {
+    if (this.linkCursor !== null) {
+      const count = this.creature.links?.length ?? 0;
+      if (input.repeat('up')) this.linkCursor = (this.linkCursor + count - 1) % count;
+      if (input.repeat('down')) this.linkCursor = (this.linkCursor + 1) % count;
+      if (input.justPressed('b')) this.linkCursor = null;
+      return;
+    }
     if (this.moveCursor !== null) {
       const count = this.creature.moves.length;
       if (input.repeat('up')) this.moveCursor = (this.moveCursor + count - 1) % count;
@@ -43,6 +57,7 @@ export class SummaryScreen extends PromiseScene {
     if (input.repeat('up')) this.index = (this.index + this.creatures.length - 1) % this.creatures.length;
     if (input.repeat('down')) this.index = (this.index + 1) % this.creatures.length;
     if (input.justPressed('a') && this.page === MOVES_PAGE) this.moveCursor = 0;
+    if (input.justPressed('a') && this.page === LINKS_PAGE && this.creature.links?.length) this.linkCursor = 0;
     if (input.justPressed('b')) this.done(null);
   }
 
@@ -55,7 +70,25 @@ export class SummaryScreen extends PromiseScene {
     if (this.page === 0) this.renderIdentity(ctx, creature, species);
     else if (this.page === 1) this.renderDescription(ctx, creature, species);
     else if (this.page === 2) this.renderStats(ctx, creature);
-    else this.renderMoves(ctx, creature);
+    else if (this.page === MOVES_PAGE) this.renderMoves(ctx, creature);
+    else if (this.linkCursor === null) this.renderLinks(ctx, creature);
+    else this.renderLinkDetail(ctx, creature);
+  }
+
+  renderLinks(ctx, creature) {
+    drawText(ctx, creatureName(creature), 0, 0);
+    const active = activeLinksOf(this.party, creature);
+    (creature.links ?? []).forEach((link, index) => {
+      drawLinkRow(ctx, link, LINK_ROW_HEIGHT * (index + 1), { active: active.includes(link.id) });
+    });
+    drawText(ctx, `${ACTIVE_MARK} actif  A : détails`, 0, 128);
+  }
+
+  renderLinkDetail(ctx, creature) {
+    const link = creature.links[this.linkCursor];
+    drawWindowFrame(ctx, 0, 8, SCREEN_WIDTH, 136);
+    const active = activeLinksOf(this.party, creature).includes(link.id);
+    linkDetailLines(link, active).forEach((line, index) => drawText(ctx, line, 8, 16 + index * LINK_ROW_HEIGHT));
   }
 
   renderIdentity(ctx, creature, species) {
@@ -113,6 +146,6 @@ export class SummaryScreen extends PromiseScene {
   }
 }
 
-export function showSummary(manager, creatures, index) {
-  return manager.push(new SummaryScreen(creatures, index)).promise;
+export function showSummary(manager, creatures, index, options) {
+  return manager.push(new SummaryScreen(creatures, index, options)).promise;
 }

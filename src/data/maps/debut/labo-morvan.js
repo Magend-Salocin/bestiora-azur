@@ -10,6 +10,7 @@ export const STARTER_EVENT = [
   { cmd: 'say', text: 'labo_morvan_starter_2' },
   { cmd: 'choose_starter' },
   { cmd: 'set_flag', flag: 'got_starter' },
+  { cmd: 'say', text: 'labo_morvan_liens' },
   { cmd: 'say', text: 'labo_rival_choix' },
   { cmd: 'say', text: 'labo_morvan_rival' },
   { cmd: 'say', text: 'rival_1_intro' },

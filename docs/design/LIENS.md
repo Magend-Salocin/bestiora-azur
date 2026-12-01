@@ -12,7 +12,7 @@ Document de référence du système de liens de Bestiora Azur. Il adapte le [cah
 | 3 | Résolution d'équipe, modificateurs, intégration combat | Fait : `resolveTeamLinks`, `linkModifiers`, `side.links`, stats, PV max, critique, précision, éléments, altérations, DOT |
 | 4 | Régénération, vol de vie, dégâts critiques, PP, soins reçus | Fait : mécaniques, `npm run balance -- --links N`, rapport ci-dessous |
 | 5 | XP de combat, objets d'XP | Fait : `addLinkXp`, `battleLinkXp`, événement `link_level_up`, Rubans et emplacements. Utilisation depuis le sac au lot 6 |
-| 6 | Interface | À faire |
+| 6 | Interface | Fait : page 5/5 de la fiche, LIENS dans le menu de l'équipe, Rubans depuis le sac, glyphe `◆`, icônes, réplique de la Pr Morvan. Captures dans [liens-rendus/](liens-rendus/) |
 | 7 | Documentation, vérification finale | À faire |
 
 ## Décisions
@@ -333,7 +333,7 @@ Galtza          5/5
  SRenouveau◆N 4  +8%
  ACélérité  N 1  +5%
  REau      ◆N10 +20%
-◆ actif   A : détail
+◆ actif  A : détails
 ```
 
 Le bonus affiché est celui du niveau actuel, actif ou non. L'activation est calculée sur `state.party`. Une bestiole de la boîte n'a pas de marque `◆`.
@@ -351,12 +351,12 @@ Après A sur la page 5. Haut/bas parcourt les 7 liens, B revient à la page.
 │attaques Feu      │
 │reçues.           │
 │N 1  bonus     +5%│
-│XP           0/20 │
+│XP            0/20│
 │Niveau suiv.   +6%│
 └──────────────────┘
 ```
 
-Au niveau 10 : `XP           MAX` et `Niveau maximal`.
+Au niveau 10 : `XP             MAX` et `Niveau maximal`.
 
 ### Liens de l'équipe
 
@@ -388,7 +388,7 @@ Tarasquin  N10 +20%
 B retour
 ```
 
-Sans lien actif : « Aucun lien actif. » puis, en dialogue : « Un lien s’active quand un autre membre de l’équipe le possède. »
+Sans lien actif : « Aucun lien actif. » puis, sur le même écran : « Un lien s’active quand un autre membre de l’équipe le possède. »
 
 ### Progression par le sac
 
@@ -408,7 +408,7 @@ Quel lien ?
 Ruban Tressé +100 XP
 ```
 
-4. Aperçu en haut, confirmation dans la boîte de dialogue standard en bas : « Utiliser Ruban Tressé sur Force ? » OUI / NON.
+4. Aperçu en haut, confirmation dans la boîte de dialogue en bas : « Utiliser ? », avec la fenêtre OUI / NON placée dans la boîte de dialogue (option `choiceBox`). À sa place habituelle, elle cachait les valeurs « Après ». Si l'XP dépasse le niveau 10, la ligne XP « Après » indique `MAX (70 perdus)`.
 
 ```
 ┌──────────────────┐
@@ -420,7 +420,11 @@ Ruban Tressé +100 XP
 └──────────────────┘
 ```
 
-5. Résultat en dialogue : « Le lien Force de {CREATURE} passe au niveau 8 ! », ou « Le lien Force de {CREATURE} gagne 30 XP. » sans changement de niveau. Ces textes demandent une nouvelle variable `{LINK}` dans `TEXT_VARIABLES` et `worstCaseVariables` (nom complet le plus long, 18 caractères).
+5. Résultat en dialogue : « Le lien Force de {CREATURE} passe au niveau 8 ! », ou « Le lien Force de {CREATURE} gagne 30 XP. » sans changement de niveau. Ces textes utilisent la variable `{LINK}` (nom complet).
+
+### Rendu réel (lot 6)
+
+`npm run screenshots -- --links` écrit les six écrans dans [liens-rendus/](liens-rendus/) : [page Liens](liens-rendus/links-page.png), [détail](liens-rendus/links-detail.png), [liens de l'équipe](liens-rendus/links-team.png), [porteurs](liens-rendus/links-holders.png), [choix du lien](liens-rendus/links-choice.png), [aperçu et confirmation](liens-rendus/links-preview.png). Ils suivent les maquettes ; `N` y est le glyphe de niveau existant, qui s'affiche « Nv ». Les lignes des fenêtres sont vérifiées par `tests/links-ui.test.js` pour les 47 liens et les 10 niveaux.
 
 ### Combat
 

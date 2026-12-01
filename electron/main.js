@@ -20,6 +20,8 @@ const trainerArgument = process.argv.find((argument) => argument.startsWith('--t
 const previewTrainer = captureDirectory && trainerArgument ? trainerArgument.slice('--trainer='.length) : null;
 // --moves (with --capture): battle move menu steps, four moves at a time.
 const previewMoves = Boolean(captureDirectory) && process.argv.includes('--moves');
+// --links (with --capture): link screens (docs/design/LIENS.md, section 7).
+const previewLinks = Boolean(captureDirectory) && process.argv.includes('--links');
 const devTask = captureDirectory || measurePerf;
 
 const WINDOW_WIDTH = 640;
@@ -97,7 +99,7 @@ function createWindow() {
 async function runDevTask(win) {
   const { captureScreens, measurePerformance } = require('./dev-tasks.js');
   try {
-    if (captureDirectory) await captureScreens(win, captureDirectory, { preview: Boolean(previewSpecies), trainer: Boolean(previewTrainer), moves: previewMoves });
+    if (captureDirectory) await captureScreens(win, captureDirectory, { preview: Boolean(previewSpecies), trainer: Boolean(previewTrainer), moves: previewMoves, links: previewLinks });
     else await measurePerformance(win);
     app.exit(0);
   } catch (error) {

@@ -26,6 +26,9 @@ export default {
   bag_pp: 'Les PP de {CREATURE} sont restaurés.',
   bag_level: '{CREATURE} monte au niveau {NUMBER} !',
   bag_training: 'Les stats de {CREATURE} augmentent !',
+  bag_link_ask: 'Utiliser ?',
+  bag_link_level: 'Le lien {LINK} de {CREATURE} passe au niveau {NUMBER} !',
+  bag_link_xp: 'Le lien {LINK} de {CREATURE} gagne {NUMBER} XP.',
   bag_escape_no: 'Impossible de l’utiliser ici.',
   fly_none: 'Aucune ville visitée.',
 

@@ -57,6 +57,60 @@ export const TYPE_LABELS = {
   toxique: 'TOXI', terre: 'TERR', vent: 'VENT', arcane: 'ARCA', insecte: 'INSE', roche: 'ROCH', ombre: 'OMBR', metal: 'META',
 };
 
+/** Link category icons, 8 × 8 (docs/design/LIENS.md, section 2). */
+export const LINK_ICONS = {
+  attack: [
+    '......33',
+    '.....333',
+    '....333.',
+    '3..333..',
+    '.3333...',
+    '..33....',
+    '.3..3...',
+    '3.......',
+  ],
+  defense: [
+    '.333333.',
+    '3......3',
+    '3......3',
+    '3......3',
+    '.3....3.',
+    '.3....3.',
+    '..3..3..',
+    '...33...',
+  ],
+  care: [
+    '..3333..',
+    '..3113..',
+    '33311333',
+    '31111113',
+    '31111113',
+    '33311333',
+    '..3113..',
+    '..3333..',
+  ],
+  resistance: [
+    '.333333.',
+    '31111113',
+    '31111113',
+    '31111113',
+    '.311113.',
+    '.311113.',
+    '..3113..',
+    '...33...',
+  ],
+  affinity: [
+    '...3....',
+    '...3....',
+    '..333...',
+    '3333333.',
+    '..333...',
+    '...3....',
+    '...3....',
+    '........',
+  ],
+};
+
 const HP_WIDTH = 48;
 
 function barFrame(width, height) {
@@ -134,7 +188,7 @@ function silhouette(rows) {
   return rows.map((row) => row.replace(/[0-3]/g, '3'));
 }
 
-/** Atlas frames: "frame/<part>", "hp/<state>", "status/<id>", "type/<id>", "capsule/<state>", "badge/<type>", "icon/<species>/<n>", "logo/<word>", "title/vouivre". */
+/** Atlas frames: "frame/<part>", "hp/<state>", "status/<id>", "type/<id>", "capsule/<state>", "link/<category>", "badge/<type>", "icon/<species>/<n>", "logo/<word>", "title/vouivre". */
 export function buildUiFrames() {
   const frames = {};
   for (const [part, rows] of Object.entries(FRAME_TILES)) frames[`frame/${part}`] = rows;
@@ -145,6 +199,7 @@ export function buildUiFrames() {
   for (const [id, text] of Object.entries(STATUS_LABELS)) frames[`status/${id}`] = label(text, 16, { background: '3', ink: '0' });
   for (const [id, text] of Object.entries(TYPE_LABELS)) frames[`type/${id}`] = label(text, 20, { background: '0', ink: '3' });
   for (const [state, rows] of Object.entries(CAPSULE_ICONS)) frames[`capsule/${state}`] = rows;
+  for (const [category, rows] of Object.entries(LINK_ICONS)) frames[`link/${category}`] = rows;
   for (const type of Object.keys(BADGE_EMBLEMS)) frames[`badge/${type}`] = badge(type);
   // Species icons, 2 frames (the second one bounces 1 pixel).
   for (const [id, views] of Object.entries(HAND_DRAWN_CREATURES)) {

@@ -13,6 +13,10 @@ import { QuantityWindow } from './components/small-windows.js';
 import { creatureName, creatureVars } from './creature-widgets.js';
 import { playEvolution } from './evolution-scene.js';
 import { learnMoveOutsideBattle, sayBattle } from './learn-move.js';
+import { LINK_CHOICE_BOX, LinkPreviewScene, chooseLink } from './link-item-screens.js';
+import { askYesNo } from './dialog-box.js';
+import { getText } from '../data/texts/index.js';
+import { linkName } from './link-widgets.js';
 import { ask, say } from './messages.js';
 import { PromiseScene } from './menu-cursor.js';
 import { chooseMoveSlot } from './move-list-screen.js';
@@ -130,8 +134,7 @@ export class BagScene extends PromiseScene {
       return this.closeThen(() => this.field.escape());
     }
     if (fieldItemTarget(itemId) === 'none' || !['field', 'both'].includes(item.use.context)) return say(this.manager, 'bag_cannot_use');
-    // Link XP items need the link progression screen (lot 6 of docs/design/LIENS.md).
-    if (fieldItemTarget(itemId) === 'link') return say(this.manager, 'bag_cannot_use');
+    if (fieldItemTarget(itemId) === 'link') return this.useLinkItem(itemId);
     return this.useOnCreature(itemId);
   }
 
@@ -178,6 +181,35 @@ export class BagScene extends PromiseScene {
       for (const moveId of result.learnPrompts) await learnMoveOutsideBattle(this.manager, creature, moveId);
     }
     if (result.evolution) await playEvolution(this.manager, creature, result.evolution, { canCancel: false });
+  }
+
+  /** Link XP item: creature, link, preview and confirmation; consumed only when it works. */
+  async useLinkItem(itemId) {
+    const item = ITEMS_BY_ID[itemId];
+    const { party } = this.state;
+    const target = await choosePartyMember(this.manager, party, {
+      message: 'Sur qui ?',
+      canSelect: (creature) => (fieldItemProblem(itemId, creature) ? 'Aucun effet.' : null),
+    });
+    if (target === null) return;
+    const creature = party[target];
+    const linkIndex = await chooseLink(this.manager, party, creature, item);
+    if (linkIndex === null) return;
+    const link = creature.links[linkIndex];
+    const variables = { ITEM: item.name, LINK: linkName(link), CREATURE: creatureName(creature) };
+    const preview = new LinkPreviewScene(link, item.use.params.amount);
+    this.manager.push(preview);
+    const confirmed = await askYesNo(this.manager, getText('bag_link_ask'), { choiceBox: LINK_CHOICE_BOX });
+    preview.done(null);
+    if (!confirmed) return;
+    const result = useItemOnCreature(this.state, itemId, target, linkIndex);
+    if (result.problem) {
+      await say(this.manager, 'bag_no_effect');
+      return;
+    }
+    const { levels, after, before } = result.link;
+    if (levels > 0) await say(this.manager, 'bag_link_level', { ...variables, NUMBER: after.level });
+    else await say(this.manager, 'bag_link_xp', { ...variables, NUMBER: after.xp - before.xp });
   }
 
   render(ctx) {

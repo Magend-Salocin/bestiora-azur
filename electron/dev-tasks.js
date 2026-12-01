@@ -5,6 +5,7 @@
 //   --preview=<species>  with --capture: the bestiary V2 preview steps for that species.
 //   --trainer=<trainer>  with --capture: the battle portrait steps for that trainer.
 //   --moves          with --capture: the battle move menu, four moves at a time.
+//   --links          with --capture: the link screens.
 //   --perf           frame time measures of src/debug/perf-probe.js, printed as JSON on stdout.
 const fs = require('node:fs');
 const path = require('node:path');
@@ -14,6 +15,8 @@ const CAPTURE_STEPS = ['title', 'town', 'menu', 'battle'];
 const PREVIEW_STEPS = ['starter', 'bestiary', 'bestiary-2', 'party', 'battle-front', 'battle-back'];
 // Same list as TRAINER_STEPS in src/debug/capture-scenes.js.
 const TRAINER_STEPS = ['trainer-intro', 'trainer-defeated'];
+// Same list as LINK_STEPS in src/debug/capture-scenes.js.
+const LINK_STEPS = ['links-page', 'links-detail', 'links-team', 'links-holders', 'links-choice', 'links-preview'];
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -25,12 +28,12 @@ async function waitForDebugTools(win) {
   throw new Error('Debug tools are missing (is the game running with --dev?)');
 }
 
-async function captureScreens(win, directory, { preview = false, trainer = false, moves = false } = {}) {
+async function captureScreens(win, directory, { preview = false, trainer = false, moves = false, links = false } = {}) {
   fs.mkdirSync(directory, { recursive: true });
   await waitForDebugTools(win);
   // The move steps depend on the move data: the game window lists them.
   const steps = moves ? await win.webContents.executeJavaScript('window.debugMoveSteps()')
-    : trainer ? TRAINER_STEPS : preview ? PREVIEW_STEPS : CAPTURE_STEPS;
+    : links ? LINK_STEPS : trainer ? TRAINER_STEPS : preview ? PREVIEW_STEPS : CAPTURE_STEPS;
   for (const step of steps) {
     const dataUrl = await win.webContents.executeJavaScript(`window.debugCapture(${JSON.stringify(step)})`);
     fs.writeFileSync(path.join(directory, `${step}.png`), Buffer.from(dataUrl.split(',')[1], 'base64'));
