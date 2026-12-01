@@ -11,6 +11,7 @@ import { ListMenu } from './components/list-menu.js';
 import { openOptions } from './options-screen.js';
 import { hooks } from '../overworld/hooks.js';
 import { ask, say } from './messages.js';
+import { GAME_VERSION } from '../version.js';
 
 const SPRITE_SIZE = 48;
 const AZUREL = { x: 56, y: 41 }; // the Vouivre fills its 48 rows: it sits between the logo and the parade
@@ -26,6 +27,9 @@ const PARADE_SPEED = 16; // pixels per second
 const PARADE_SPECIES = CREATURES.filter((creature) => creature.habitat !== 'inconnu').map((creature) => creature.id);
 
 const PRESS_START = 'APPUYEZ SUR START';
+const VERSION_LABEL = `V${GAME_VERSION}`;
+/** Right of Azurel, under the logo: free space, above where the menu opens. */
+const VERSION_Y = 44;
 
 /** Rows of Azurel's colored sprite shown at `time` (0 = silhouette only). */
 export function azurelRevealRows(time) {
@@ -130,6 +134,7 @@ export class TitleScene {
     drawSprite(ctx, 'ui', 'logo/azur', 47, 24);
     this.renderParade(ctx);
     this.renderAzurel(ctx);
+    drawText(ctx, VERSION_LABEL, SCREEN_WIDTH - measureText(VERSION_LABEL) - 4, VERSION_Y, 2);
     if (this.menu) {
       this.menu.render(ctx);
     } else if (Math.floor(this.time * 2) % 2 === 0) {
