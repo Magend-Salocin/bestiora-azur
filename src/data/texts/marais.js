@@ -1,5 +1,5 @@
 // Texts of the zone « marais » (Route 8, Marais Gris).
-// Regional identity (docs/Pnj/PNJ_V2.md) : Nouvelle-Aquitaine (Marais poitevin, Venise verte).
+// Regional identity (docs/world-building/characters/PNJ_V2.md) : Nouvelle-Aquitaine (Marais poitevin, Venise verte).
 export default {
   route_8_guide_rocher: 'Cette petite salle est fermée par un rocher.\fAvec des Gants de Force, pousse-le : il ira au fond, et tu pourras passer.',
   route_8_marais: 'Plus bas, c’est le Marais Gris. Il faut une Bouée pour traverser la rivière.\fUn batelier en donne une, dit-on.',

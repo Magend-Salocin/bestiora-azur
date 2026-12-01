@@ -1,5 +1,5 @@
 // Texts of the zone « centrale » (Centrale abandonnée).
-// Regional identity (docs/Pnj/PNJ_V2.md) : Normandie, like Route 6.
+// Regional identity (docs/world-building/characters/PNJ_V2.md) : Normandie, like Route 6.
 export default {
   centrale_ingenieur: 'Cette centrale alimentait Vireval avant l’accident. Depuis, un orage s’y est installé.\fMa fé, les nuits d’orage, on entend des cors de chasse sonner dans les turbines.\fOn raconte qu’un grand chasseur d’éclairs y dort, tout au fond.',
   centrale_fulgorine_1: 'L’air crépite. Des arcs bleus courent sur les murs… Un éclair vivant se matérialise devant toi !',

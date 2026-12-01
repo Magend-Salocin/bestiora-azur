@@ -1,5 +1,5 @@
 // Texts of the zone « debut » (maps, NPCs, trainers, scripts).
-// Regional identity (docs/Pnj/PNJ_V2.md) : Hameau-de-Lys and Route 1 = Centre-Val de Loire,
+// Regional identity (docs/world-building/characters/PNJ_V2.md) : Hameau-de-Lys and Route 1 = Centre-Val de Loire,
 // Bourg-Sablon = Pays de la Loire.
 export default {
   // Hameau-de-Lys

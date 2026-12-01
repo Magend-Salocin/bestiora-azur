@@ -1,5 +1,5 @@
 // Texts of the zone « mer » (Routes 9 et 10, Ilots, Bibliothèque Engloutie).
-// Regional identity (docs/Pnj/PNJ_V2.md) : Corse (îles, maquis, corailleurs, tours génoises).
+// Regional identity (docs/world-building/characters/PNJ_V2.md) : Corse (îles, maquis, corailleurs, tours génoises).
 export default {
   route_9_marin: 'Les routes maritimes se parcourent avec la Bouée.\fAppuie sur A face à l’eau. Les nageurs te verront de loin !',
   sign_route_9: 'Route 9\fOuest : Ombrecourt.\fEst : Route 10, par la mer.',

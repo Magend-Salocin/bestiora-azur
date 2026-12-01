@@ -1,5 +1,5 @@
 // Texts of the zone « forge » (Forge-Ardente, arène Feu, Cœur de la Forge).
-// Regional identity (docs/Pnj/PNJ_V2.md) : Occitanie (forges catalanes des Pyrénées,
+// Regional identity (docs/world-building/characters/PNJ_V2.md) : Occitanie (forges catalanes des Pyrénées,
 // orpailleurs, brèche de Roland).
 export default {
   forge_gamin: 'Boudu, quel cagnard près de la fonderie ! Le sol est chaud, même à travers les semelles.\fOn dit que Draguignan dort sous nos pieds.',

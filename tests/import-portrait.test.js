@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { figureColumns, gridCell, outlineLightEdges, quantize, removeIsolated, removeStrayIslands } from '../tools/import-portrait.js';
+import { figureColumns, gridCell, outlineLightEdges, quantize, removeIsolated, removeStrayIslands, voteGrid } from '../tools/import-portrait.js';
 
 const cells = (rows) => rows.map((row) => [...row]);
 const text = (grid) => grid.map((row) => row.join(''));
@@ -18,6 +18,16 @@ test('removeIsolated replaces a lone pixel by the tone of its neighbours', () =>
 test('outlineLightEdges darkens light pixels on the silhouette edge, softer on the lit side', () => {
   assert.deepEqual(text(outlineLightEdges(cells(['....', '.00.', '.00.', '....']))), ['....', '.12.', '.22.', '....']);
   assert.deepEqual(text(outlineLightEdges(cells(['333', '303', '333']))), ['333', '303', '333']);
+});
+
+test('voteGrid keeps the majority tone of a cell where the mean would give a middle tone', () => {
+  // One 6 × 6 cell: two thirds black, one third white. Mean luminance 85, between the centers.
+  const data = Buffer.alloc(6 * 6 * 4);
+  for (let i = 0; i < 36; i += 1) data.fill(i % 6 < 4 ? 0 : 255, i * 4, i * 4 + 3);
+  const image = { width: 6, height: 6, data };
+  const centers = [0, 85, 170, 255];
+  assert.deepEqual(voteGrid(image, { left: 0, top: 0, size: 6 }, [[85]], centers), [[0]]);
+  assert.deepEqual(voteGrid(image, { left: 0, top: 0, size: 6 }, [[null]], centers), [[null]]);
 });
 
 test('removeStrayIslands clears the small islands away from the figure', () => {

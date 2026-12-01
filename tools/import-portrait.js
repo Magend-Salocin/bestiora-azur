@@ -1,11 +1,13 @@
-// Converts a reference image (docs/Pnj/references/) into the base of a portrait design module:
-// square crop, area downscale, background made transparent, 4 tones by clustering the figure's
-// luminance, isolated pixels removed. The module is then retouched by hand and exported with
-// npm run trainer-design. Docs: docs/Pnj/references-portraits.md.
+// Converts a reference image (docs/world-building/characters/references/) into the base of a
+// portrait design module: square crop, downscale by majority tone, background made transparent,
+// 4 tones by clustering the figure's luminance, isolated pixels removed. The module is then
+// retouched by hand and exported with npm run trainer-design.
+// Docs: docs/world-building/characters/references-portraits.md.
 //
-// Usage: npm run trainer-import -- <image> --id <id> [--panel <i>/<n> [--grid <C>x<R>]] [--size 48] [--force]
+// Usage: npm run trainer-import -- <image> --id <id> [--panel <i>/<n> [--grid <C>x<R>]] [--size 48] [--mean] [--force]
 //   --panel i/n  the image is a vertical strip of n portraits; take the i-th (1 = top).
 //   --grid CxR   with --panel: the n portraits are a grid of C columns and R rows (reading order).
+//   --mean       downscale by mean luminance (lots 1 and 2) instead of majority tone.
 //   --force      overwrite an existing design module (hand retouches are lost).
 import fs from 'node:fs';
 import path from 'node:path';
@@ -281,29 +283,56 @@ export function removeStrayIslands(cells, minShare = 0.25) {
   return result;
 }
 
-/** Luminance grid of a panel: a cell of a grid, a panel of a strip, or the whole image. */
-function panelGrid(image, panel, size) {
+/**
+ * Re-samples each figure cell by majority tone: every source pixel of the cell, its outer sixth
+ * left out, votes for the nearest tone center. The mean blurs thin outlines and eyes into a
+ * middle tone; the vote keeps them as drawn in the reference.
+ */
+export function voteGrid(image, box, grid, centers) {
+  const size = grid.length;
+  return grid.map((row, gy) => row.map((value, gx) => {
+    if (value === null) return null;
+    const x0 = box.left + Math.floor((gx * box.size) / size);
+    const x1 = box.left + Math.floor(((gx + 1) * box.size) / size);
+    const y0 = box.top + Math.floor((gy * box.size) / size);
+    const y1 = box.top + Math.floor(((gy + 1) * box.size) / size);
+    const [marginX, marginY] = [Math.floor((x1 - x0) / 6), Math.floor((y1 - y0) / 6)];
+    const votes = centers.map(() => 0);
+    for (let y = y0 + marginY; y < y1 - marginY; y += 1) {
+      for (let x = x0 + marginX; x < x1 - marginX; x += 1) {
+        const o = (y * image.width + x) * 4;
+        votes[nearest(centers, 0.299 * image.data[o] + 0.587 * image.data[o + 1] + 0.114 * image.data[o + 2])] += 1;
+      }
+    }
+    return centers[votes.indexOf(Math.max(...votes))];
+  }));
+}
+
+/** Source image and square crop of a panel: a cell of a grid, a panel of a strip, or the whole image. */
+function panelSource(image, panel) {
   if (panel?.columns > 1) {
     const cell = gridCell(image, panel);
-    return sampleGrid(cell, cropBox(cell), size);
+    return { image: cell, box: cropBox(cell) };
   }
-  return sampleGrid(image, cropBox(image, panel), size);
+  return { image, box: cropBox(image, panel) };
 }
 
 /**
  * In a strip or a grid, the four tones come from all its panels together, so that skin, cloth
- * and hair get the same tones from one portrait to the next.
+ * and hair get the same tones from one portrait to the next. `sampling: 'vote'` (default) keeps
+ * the reference's lines; 'mean' is the averaging of lots 1 and 2.
  */
-export function importPortrait(image, { size = 48, panel = null } = {}) {
-  let centers;
-  if (panel) {
-    const values = [];
-    for (let index = 1; index <= panel.count; index += 1) {
-      for (const v of panelGrid(image, { ...panel, index }, size).flat()) if (v !== null) values.push(v);
-    }
-    centers = toneCenters(values);
+export function importPortrait(image, { size = 48, panel = null, sampling = 'vote' } = {}) {
+  const panels = panel ? Array.from({ length: panel.count }, (_, i) => ({ ...panel, index: i + 1 })) : [null];
+  const values = [];
+  for (const each of panels) {
+    const source = panelSource(image, each);
+    for (const v of sampleGrid(source.image, source.box, size).flat()) if (v !== null) values.push(v);
   }
-  let cells = quantize(panelGrid(image, panel, size), centers);
+  const centers = toneCenters(values);
+  const source = panelSource(image, panel);
+  const grid = sampleGrid(source.image, source.box, size);
+  let cells = quantize(sampling === 'vote' ? voteGrid(source.image, source.box, grid, centers) : grid, centers);
   if (panel?.columns > 1) cells = removeStrayIslands(cells);
   return outlineLightEdges(removeIsolated(cells)).map((row) => row.join(''));
 }
@@ -324,7 +353,7 @@ function option(args, name) {
 function main(args) {
   const file = args[0];
   const id = option(args, '--id');
-  if (!file || !id) throw new Error('Usage: npm run trainer-import -- <image> --id <id> [--panel i/n [--grid CxR]] [--size 48] [--force]');
+  if (!file || !id) throw new Error('Usage: npm run trainer-import -- <image> --id <id> [--panel i/n [--grid CxR]] [--size 48] [--mean] [--force]');
   const panelArgument = option(args, '--panel');
   const gridArgument = option(args, '--grid');
   const panel = panelArgument ? {
@@ -335,7 +364,7 @@ function main(args) {
   const size = Number(option(args, '--size') ?? 48);
   const target = path.join(DESIGNS, `${id}.js`);
   if (fs.existsSync(target) && !args.includes('--force')) throw new Error(`${path.relative(ROOT, target)} existe déjà (--force pour l'écraser)`);
-  const rows = importPortrait(PNG.sync.read(fs.readFileSync(file)), { size, panel });
+  const rows = importPortrait(PNG.sync.read(fs.readFileSync(file)), { size, panel, sampling: args.includes('--mean') ? 'mean' : 'vote' });
   const reference = path.relative(ROOT, path.resolve(file)).replace(/\\/g, '/');
   fs.writeFileSync(target, designSource(id, rows, reference, panel));
   process.stdout.write(`${path.relative(ROOT, target)} ← ${reference}\n`);

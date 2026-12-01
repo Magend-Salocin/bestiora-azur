@@ -1,5 +1,5 @@
 // Texts of the zone « bois » (maps, NPCs, trainers, scripts).
-// Regional identity (docs/Pnj/PNJ_V2.md) : Bretagne intérieure, pays gallo (Brocéliande).
+// Regional identity (docs/world-building/characters/PNJ_V2.md) : Bretagne intérieure, pays gallo (Brocéliande).
 export default {
   // Signs
   sign_route_2: 'Route 2\nOuest : Bourg-Sablon. Est : Bois Murmurant.',

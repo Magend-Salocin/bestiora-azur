@@ -691,3 +691,18 @@ Suite (même jour)
 - Option B de D5 : la régénération soigne tous les deux tours (`LINK_CONFIG.regenerationInterval = 2`). Ligue avec liens : 72 % au niveau 5, 71 % au niveau 10 (77 % avant).
 - Cibles de `balance-check` élargies : revanches 55-85 % (catégorie `revanche`), Ligue 45-75 %. Toutes dans la cible sans liens et au niveau 5 ; au niveau 10, seule la revanche de Lazare dépasse (89 %).
 - Essai en jeu des écrans et des Rubans par Nicolas.
+
+### 2026-12-01 : PNJ, prompt 2, 14 portraits depuis les grilles des lots 3 à 5
+
+Fait
+- Les grilles `docs/world-building/characters/references/lot-3.png`, `lot-4.png` et `lot-5.png` (24 visages de métiers, hors prompts) sont attribuées aux classes les plus proches : Goémonier (refait en v3), Pêcheur, Marin, Ouvrier, Corailleur, Cheminot, Mineur, Forgeron, Maraîchine, Mystique, Danseuse, Jardinier, Jardinière, Miquelot. Correspondance et écarts : `TODO-portraits.md`.
+- Cheminot, Mineur, Forgeron, Corailleur, Maraîchine, Jardinier, Jardinière et Miquelot ont leur propre cadre (ils empruntaient celui d'une classe générique).
+- `npm run trainer-import` réduit par vote de teinte (chaque pixel de la référence vote pour sa teinte) au lieu de la moyenne, qui fondait yeux et contours dans une teinte moyenne. `--mean` garde l'ancienne réduction des lots 1 et 2.
+- `npm run planche` et `npm run screenshots` écrivent dans `docs/world-building/characters/renders/` (ils visaient encore `docs/Pnj/rendus/`).
+
+Vérifié
+- `npm run atlas`, `npm run validate`, `npm test`, planches 0, 3 et 4 dans les 6 palettes, captures d'apparition et de défaite des 14 portraits.
+
+Reste
+- 10 visages des grilles sans classe ; Motard, Maraîchin, Horloger, Cataphile, classes de ville, Syndicat Opale, intrigue, champions, Gardiens et vues de dos sans référence.
+- Lots 1 et 2 importés par moyenne : à réimporter par vote si l'on veut une série homogène.

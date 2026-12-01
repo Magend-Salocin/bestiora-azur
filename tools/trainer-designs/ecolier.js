@@ -1,4 +1,4 @@
-// ecolier: imported by npm run trainer-import from docs/Pnj/references/lot-1-vert.png (panel 3/7, grid 4x2), then retouched by hand.
+// ecolier: imported by npm run trainer-import from docs/world-building/characters/references/lot-1-vert.png (panel 3/7, grid 4x2), then retouched by hand.
 // Edit the rows directly ('0'-'3' = tone, '.' = transparent), then npm run trainer-design.
 export const portraits = [{
   id: 'ecolier',

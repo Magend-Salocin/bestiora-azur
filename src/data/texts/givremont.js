@@ -1,5 +1,5 @@
 // Texts of the zone « givremont » (Givremont, arène Arcane).
-// Regional identity (docs/Pnj/PNJ_V2.md) : Auvergne-Rhône-Alpes (Savoie, cristalliers,
+// Regional identity (docs/world-building/characters/PNJ_V2.md) : Auvergne-Rhône-Alpes (Savoie, cristalliers,
 // alpages, veillées d'hiver).
 export default {
   givremont_gamin: 'La neige ne fond jamais ici ! Même en été, mes doigts sont bleus. Vivement la vogue, il y aura du vin chaud pour les grands.',

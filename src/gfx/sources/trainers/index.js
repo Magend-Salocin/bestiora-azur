@@ -3,15 +3,28 @@ import brune from './brune.js';
 import campeur from './campeur.js';
 import campeuse from './campeuse.js';
 import carrier from './carrier.js';
+import cheminot from './cheminot.js';
+import corailleur from './corailleur.js';
+import danseuse from './danseuse.js';
 import ecolier from './ecolier.js';
 import fillette from './fillette.js';
+import forgeron from './forgeron.js';
 import fruitier from './fruitier.js';
 import gamin from './gamin.js';
 import gardian from './gardian.js';
 import goemonier from './goemonier.js';
+import jardinier from './jardinier.js';
+import jardiniere from './jardiniere.js';
+import maraichine from './maraichine.js';
+import marin from './marin.js';
+import mineur from './mineur.js';
+import miquelot from './miquelot.js';
 import montagnard from './montagnard.js';
+import mystique from './mystique.js';
 import nageur from './nageur.js';
 import nageuse from './nageuse.js';
+import ouvrier from './ouvrier.js';
+import pecheur from './pecheur.js';
 import randonneur from './randonneur.js';
 import randonneuse from './randonneuse.js';
 import sonneur from './sonneur.js';
@@ -20,7 +33,7 @@ import sonneuse from './sonneuse.js';
 // Hand-drawn portraits (prompt 2, tools/trainer-designs/): they replace the assembled ones below.
 // Each file exports { portrait } or { back } as 48 × 48 text rows.
 export const HAND_DRAWN_PORTRAITS = {
-  brune, campeur, campeuse, carrier, ecolier, fillette, fruitier, gamin, gardian, goemonier, montagnard, nageur, nageuse, randonneur, randonneuse, sonneur, sonneuse,
+  brune, campeur, campeuse, carrier, cheminot, corailleur, danseuse, ecolier, fillette, forgeron, fruitier, gamin, gardian, goemonier, jardinier, jardiniere, maraichine, marin, mineur, miquelot, montagnard, mystique, nageur, nageuse, ouvrier, pecheur, randonneur, randonneuse, sonneur, sonneuse,
 };
 
 // One portrait per trainer class (ids reused by src/data/trainer-classes.js), plus story characters.

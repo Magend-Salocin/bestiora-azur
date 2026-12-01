@@ -37,6 +37,12 @@
       "h": 48
     },
     "portrait/carrier": {
+      "x": 294,
+      "y": 0,
+      "w": 48,
+      "h": 48
+    },
+    "portrait/cheminot": {
       "x": 0,
       "y": 49,
       "w": 48,
@@ -48,26 +54,32 @@
       "w": 48,
       "h": 48
     },
-    "portrait/corvin": {
+    "portrait/corailleur": {
       "x": 98,
       "y": 49,
       "w": 48,
       "h": 48
     },
-    "portrait/dame": {
+    "portrait/corvin": {
       "x": 147,
       "y": 49,
       "w": 48,
       "h": 48
     },
-    "portrait/danseuse": {
+    "portrait/dame": {
       "x": 196,
       "y": 49,
       "w": 48,
       "h": 48
     },
-    "portrait/dresseur": {
+    "portrait/danseuse": {
       "x": 245,
+      "y": 49,
+      "w": 48,
+      "h": 48
+    },
+    "portrait/dresseur": {
+      "x": 294,
       "y": 49,
       "w": 48,
       "h": 48
@@ -90,20 +102,26 @@
       "w": 48,
       "h": 48
     },
-    "portrait/fruitier": {
+    "portrait/forgeron": {
       "x": 147,
       "y": 98,
       "w": 48,
       "h": 48
     },
-    "portrait/gamin": {
+    "portrait/fruitier": {
       "x": 196,
       "y": 98,
       "w": 48,
       "h": 48
     },
-    "portrait/garance": {
+    "portrait/gamin": {
       "x": 245,
+      "y": 98,
+      "w": 48,
+      "h": 48
+    },
+    "portrait/garance": {
+      "x": 294,
       "y": 98,
       "w": 48,
       "h": 48
@@ -145,139 +163,169 @@
       "h": 48
     },
     "portrait/goemonier": {
+      "x": 294,
+      "y": 147,
+      "w": 48,
+      "h": 48
+    },
+    "portrait/jardinier": {
       "x": 0,
+      "y": 196,
+      "w": 48,
+      "h": 48
+    },
+    "portrait/jardiniere": {
+      "x": 49,
       "y": 196,
       "w": 48,
       "h": 48
     },
     "portrait/lazare": {
-      "x": 49,
+      "x": 98,
       "y": 196,
       "w": 48,
       "h": 48
     },
     "portrait/mael": {
-      "x": 98,
+      "x": 147,
+      "y": 196,
+      "w": 48,
+      "h": 48
+    },
+    "portrait/maraichine": {
+      "x": 196,
       "y": 196,
       "w": 48,
       "h": 48
     },
     "portrait/marin": {
-      "x": 147,
-      "y": 196,
-      "w": 48,
-      "h": 48
-    },
-    "portrait/montagnard": {
-      "x": 196,
-      "y": 196,
-      "w": 48,
-      "h": 48
-    },
-    "portrait/motard": {
       "x": 245,
       "y": 196,
       "w": 48,
       "h": 48
     },
-    "portrait/mystique": {
+    "portrait/mineur": {
+      "x": 294,
+      "y": 196,
+      "w": 48,
+      "h": 48
+    },
+    "portrait/miquelot": {
       "x": 0,
+      "y": 245,
+      "w": 48,
+      "h": 48
+    },
+    "portrait/montagnard": {
+      "x": 49,
+      "y": 245,
+      "w": 48,
+      "h": 48
+    },
+    "portrait/motard": {
+      "x": 98,
+      "y": 245,
+      "w": 48,
+      "h": 48
+    },
+    "portrait/mystique": {
+      "x": 147,
       "y": 245,
       "w": 48,
       "h": 48
     },
     "portrait/nageur": {
-      "x": 49,
+      "x": 196,
       "y": 245,
       "w": 48,
       "h": 48
     },
     "portrait/nageuse": {
-      "x": 98,
+      "x": 245,
       "y": 245,
       "w": 48,
       "h": 48
     },
     "portrait/oswin": {
-      "x": 147,
+      "x": 294,
       "y": 245,
       "w": 48,
       "h": 48
     },
     "portrait/ouvrier": {
-      "x": 196,
-      "y": 245,
+      "x": 0,
+      "y": 294,
       "w": 48,
       "h": 48
     },
     "portrait/pecheur": {
-      "x": 245,
-      "y": 245,
+      "x": 49,
+      "y": 294,
       "w": 48,
       "h": 48
     },
     "portrait/professeure": {
-      "x": 0,
+      "x": 98,
       "y": 294,
       "w": 48,
       "h": 48
     },
     "portrait/randonneur": {
-      "x": 49,
+      "x": 147,
       "y": 294,
       "w": 48,
       "h": 48
     },
     "portrait/randonneuse": {
-      "x": 98,
+      "x": 196,
       "y": 294,
       "w": 48,
       "h": 48
     },
     "portrait/rival": {
-      "x": 147,
-      "y": 294,
-      "w": 48,
-      "h": 48
-    },
-    "portrait/sbire_opale": {
-      "x": 196,
-      "y": 294,
-      "w": 48,
-      "h": 48
-    },
-    "portrait/sbire_opale_f": {
       "x": 245,
       "y": 294,
       "w": 48,
       "h": 48
     },
-    "portrait/scientifique": {
+    "portrait/sbire_opale": {
+      "x": 294,
+      "y": 294,
+      "w": 48,
+      "h": 48
+    },
+    "portrait/sbire_opale_f": {
       "x": 0,
       "y": 343,
       "w": 48,
       "h": 48
     },
-    "portrait/selene": {
+    "portrait/scientifique": {
       "x": 49,
       "y": 343,
       "w": 48,
       "h": 48
     },
-    "portrait/sonneur": {
+    "portrait/selene": {
       "x": 98,
       "y": 343,
       "w": 48,
       "h": 48
     },
-    "portrait/sonneuse": {
+    "portrait/sonneur": {
       "x": 147,
       "y": 343,
       "w": 48,
       "h": 48
     },
-    "portrait/ysolde": {
+    "portrait/sonneuse": {
       "x": 196,
+      "y": 343,
+      "w": 48,
+      "h": 48
+    },
+    "portrait/ysolde": {
+      "x": 245,
       "y": 343,
       "w": 48,
       "h": 48
@@ -287,7 +335,7 @@
     "version": 1,
     "image": "trainers.png",
     "size": {
-      "w": 336,
+      "w": 368,
       "h": 391
     },
     "levels": [
@@ -296,6 +344,6 @@
       "#555555",
       "#000000"
     ],
-    "pngHash": "d39fd7277c39bac99882e30219f071c28186dcdcdc0aed1c9b55603c8da2a224"
+    "pngHash": "2297a585f6a660118cbbb9ddf2baf6a6a12f2cbe0e46839f043fa494ac823bed"
   }
 }

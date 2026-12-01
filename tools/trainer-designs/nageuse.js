@@ -1,4 +1,4 @@
-// nageuse: imported by npm run trainer-import from docs/Pnj/references/lot-2.png (panel 5/8, grid 4x2), then retouched by hand.
+// nageuse: imported by npm run trainer-import from docs/world-building/characters/references/lot-2.png (panel 5/8, grid 4x2), then retouched by hand.
 // Edit the rows directly ('0'-'3' = tone, '.' = transparent), then npm run trainer-design.
 export const portraits = [{
   id: 'nageuse',

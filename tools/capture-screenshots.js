@@ -30,7 +30,7 @@ if (previewArgument !== null && !previewSpecies) {
 export const trainerPortrait = (trainer) => (trainer.portrait ?? TRAINER_CLASSES_BY_ID[trainer.class]?.portrait ?? '').replace('portrait/', '');
 
 // --trainer <trainer id | portrait id>: battle portrait captures (start and defeat) in
-// docs/Pnj/rendus/<portrait id>/. A portrait id picks the first trainer that shows it.
+// docs/world-building/characters/renders/<portrait id>/. A portrait id picks the first trainer that shows it.
 const trainerIndex = process.argv.indexOf('--trainer');
 const trainerArgument = trainerIndex >= 0 ? process.argv[trainerIndex + 1] : null;
 const previewTrainer = trainerArgument === null ? null
@@ -43,7 +43,7 @@ if (trainerArgument !== null && !previewTrainer) {
 
 let OUTPUT_DIR = path.join(ROOT, 'docs', 'screenshots');
 if (previewSpecies) OUTPUT_DIR = path.join(ROOT, 'docs', 'bestiaire-folklorique', 'rendus', previewFolder(previewSpecies));
-if (previewTrainer) OUTPUT_DIR = path.join(ROOT, 'docs', 'Pnj', 'rendus', trainerPortrait(previewTrainer));
+if (previewTrainer) OUTPUT_DIR = path.join(ROOT, 'docs', 'world-building', 'characters', 'renders', trainerPortrait(previewTrainer));
 // --moves: battle move menu captures, four moves at a time, in docs/attaques/rendus/.
 const previewMoves = process.argv.includes('--moves');
 if (previewMoves) OUTPUT_DIR = path.join(ROOT, 'docs', 'attaques', 'rendus');

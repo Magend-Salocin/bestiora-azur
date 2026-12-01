@@ -1,5 +1,5 @@
 // Texts of the zone « bise » (Route 7, Falaises de Bise, Haute-Bise).
-// Regional identity (docs/Pnj/PNJ_V2.md) : Bourgogne-Franche-Comté (bise du Jura, fruitières,
+// Regional identity (docs/world-building/characters/PNJ_V2.md) : Bourgogne-Franche-Comté (bise du Jura, fruitières,
 // horlogers, Vouivre).
 export default {
   route_7_guide: 'Les Falaises de Bise sont plus à l’est.\fLà-bas, la bise décoiffe… et fait tomber les dresseurs distraits !',

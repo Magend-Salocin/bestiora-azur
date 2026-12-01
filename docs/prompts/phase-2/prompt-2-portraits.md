@@ -1,6 +1,6 @@
 # Prompt 2 : portraits de combat dessinés
 
-**Statut : en cours ; lots 0 à 2 réalisés en version 48 × 48.**
+**Statut : en cours ; lots 1 et 2 réalisés en 48 × 48, 14 portraits des lots 0, 3 et 4 importés des grilles `lot-3.png` à `lot-5.png`.**
 **Suivi détaillé :** [TODO-portraits.md](../../world-building/characters/TODO-portraits.md)
 **Référence générale :** [references-portraits.md](../../world-building/characters/references-portraits.md)
 
@@ -109,11 +109,18 @@ Historique : une v1 dessinée aux formes (têtes trop grosses, aspect jouet), pu
 
 Conversion (`tools/import-portrait.js`) :
 - découpe des panneaux d'une bande sur ses traits de séparation, carré centré ;
-- réduction par moyenne, fond rendu transparent seulement s'il touche le bord (une joue claire reste opaque) ;
+- réduction par moyenne (lots 1 et 2, `--mean`), puis par vote de teinte depuis les grilles `lot-3.png` à `lot-5.png` : chaque pixel de la référence vote pour sa teinte, ce qui garde les yeux et les contours fins ;
+- fond rendu transparent seulement s'il touche le bord (une joue claire reste opaque) ;
 - 4 teintes par regroupement des luminosités de toute la bande, pixels isolés retirés ;
 - pixels clairs du bord de silhouette passés en teinte 1 (côté lumière) ou 2 (côté ombre), sinon ils se fondent dans le fond du combat.
 
 Combat : un portrait de 48 px occupe exactement l'emplacement adverse. Un ancien portrait de 64 px garde le bord droit de l'emplacement adverse et le haut de l'écran ; une vue de dos de 64 px garde le bas de l'emplacement du joueur (`portraitPosition` dans `battle-hud.js`). À la défaite du dresseur, le cadre de PV du joueur s'efface : le combat est fini, et le portrait le recouvrirait.
+
+## Grilles `lot-3.png` à `lot-5.png` (fait)
+
+Ces trois grilles de 24 visages de métiers ne suivent pas les prompts : chaque visage a été attribué à la classe la plus proche (table et écarts dans [TODO-portraits.md](../../world-building/characters/TODO-portraits.md)). 14 portraits : Goémonier (refait en v3), Pêcheur, Marin, Ouvrier, Corailleur, Cheminot, Mineur, Forgeron, Maraîchine, Mystique, Danseuse, Jardinier, Jardinière, Miquelot. Les 8 classes régionales concernées ont désormais leur propre cadre. 10 visages restent sans classe.
+
+Planches : [planche-portraits-0.png](../../world-building/characters/renders/planche-portraits-0.png), [planche-portraits-3.png](../../world-building/characters/renders/planche-portraits-3.png), [planche-portraits-4.png](../../world-building/characters/renders/planche-portraits-4.png).
 
 ## Contrôles
 

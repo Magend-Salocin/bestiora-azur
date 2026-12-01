@@ -1,5 +1,5 @@
 // Texts of the zone « cendrelune » (maps, NPCs, trainers, scripts).
-// Regional identity (docs/Pnj/PNJ_V2.md) : Normandie (vergers, cidre, abbayes, pèlerins du Mont).
+// Regional identity (docs/world-building/characters/PNJ_V2.md) : Normandie (vergers, cidre, abbayes, pèlerins du Mont).
 export default {
   // Route 6
   sign_route_6: 'Route 6\fNord : Tunnel Obscur, puis Cendrelune.\fSud : Vireval.',

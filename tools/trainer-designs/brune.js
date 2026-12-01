@@ -2,7 +2,7 @@ import { capsule, ellipse, minus, paint, poly, px, rect, stamp, toRows, union } 
 
 // Brune, Championne Feu de Forge-Ardente (Occitanie): a broad smith of the Catalan forges,
 // beret, thick braid, linen shirt with rolled sleeves, dark leather apron over a taillole
-// (flannel sash), sledgehammer resting on her shoulder. Docs: docs/Pnj/PNJ_V2.md, section 3.11.
+// (flannel sash), sledgehammer resting on her shoulder. Docs: docs/world-building/characters/PNJ_V2.md, section 3.11.
 
 const B = {
   body: poly([12, 29], [30, 29], [38, 31], [43.5, 37], [45.5, 48], [1.5, 48], [3.5, 37], [7, 31]),

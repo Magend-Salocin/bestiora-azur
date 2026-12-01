@@ -2,7 +2,7 @@
 // (Classique, Azur, Sépia, Gris, Nuit, Contraste), on the light background of the battle screen.
 // Usage: npm run planche -- --portraits <lot> <id> [<id> ...]
 //   <id> is a portrait id (portrait/<id>) or back/<id> for a player back view.
-// Output: docs/Pnj/rendus/planche-portraits-<lot>.png
+// Output: docs/world-building/characters/renders/planche-portraits-<lot>.png
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -12,7 +12,7 @@ import { PALETTES } from '../src/gfx/palette.js';
 import { buildTrainerFrames } from '../src/gfx/sources/trainers/index.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const OUTPUT_DIR = path.join(ROOT, 'docs', 'Pnj', 'rendus');
+const OUTPUT_DIR = path.join(ROOT, 'docs', 'world-building', 'characters', 'renders');
 const SCALE = 3;
 const GAP = 6;
 const hex = (color) => [1, 3, 5].map((index) => parseInt(color.slice(index, index + 2), 16));

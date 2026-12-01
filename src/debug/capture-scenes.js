@@ -115,7 +115,7 @@ async function runPreviewStep(step, { scenes, startGame }) {
 }
 
 // Battle portrait preview (npm run screenshots -- --trainer <trainer>): the trainer's portrait when
-// the battle starts and when it is defeated, written to docs/Pnj/rendus/.
+// the battle starts and when it is defeated, written to docs/world-building/characters/renders/.
 export const TRAINER_STEPS = ['trainer-intro', 'trainer-defeated'];
 
 // Strong lead whose only attack wins in one hit.

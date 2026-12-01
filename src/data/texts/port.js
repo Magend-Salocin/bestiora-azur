@@ -1,5 +1,5 @@
 // Texts of the zone « port » (maps, NPCs, trainers, scripts).
-// Regional identity (docs/Pnj/PNJ_V2.md) : Port-Ondine and Routes 4-5 = Bretagne littorale,
+// Regional identity (docs/world-building/characters/PNJ_V2.md) : Port-Ondine and Routes 4-5 = Bretagne littorale,
 // Vireval and the Opale factory = Nord-Est industriel.
 export default {
   // Port-Ondine

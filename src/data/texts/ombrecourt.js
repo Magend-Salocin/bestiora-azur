@@ -1,5 +1,5 @@
 // Texts of the zone « ombrecourt » (Ombrecourt, casino, arène Ombre, QG Opale).
-// Regional identity (docs/Pnj/PNJ_V2.md) : Île-de-France (pavés, guinguettes, catacombes,
+// Regional identity (docs/world-building/characters/PNJ_V2.md) : Île-de-France (pavés, guinguettes, catacombes,
 // gouaille parisienne).
 export default {
   ombrecourt_garde_port: 'Le port est fermé. Ordre du Syndicat Opale.\fPersonne ne sort, personne n’entre. Allez voir ailleurs.',
