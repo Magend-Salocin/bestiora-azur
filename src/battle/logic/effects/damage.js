@@ -3,7 +3,7 @@
 import { activeOf } from '../battle-state.js';
 import { getEffectiveness } from '../../../data/types.js';
 import { typesOf } from '../damage.js';
-import { dealDamage, fraction, heal } from '../status.js';
+import { dealDamage, fraction, heal, lifeStealOf } from '../status.js';
 
 /** Fixed amount, but a type immunity still blocks it. */
 function fixedHit(ctx, amount) {
@@ -71,17 +71,22 @@ export default {
     },
   },
 
+  // Draining moves add the life steal link to their own fraction (one heal).
   drain: {
+    drains: true,
     after(ctx) {
       if (ctx.totalDamage <= 0) return;
-      heal(ctx.state, ctx.side, Math.max(1, Math.floor(ctx.totalDamage * ctx.move.effectParams.fraction)), ctx.events, 'drain');
+      const part = ctx.move.effectParams.fraction + lifeStealOf(ctx.state, ctx.side);
+      heal(ctx.state, ctx.side, Math.max(1, Math.floor(ctx.totalDamage * part)), ctx.events, 'drain');
     },
   },
 
   dream_drain: {
+    drains: true,
     check: (ctx) => (activeOf(ctx.state, ctx.target).status?.id === 'som' ? null : 'target_awake'),
     after(ctx) {
-      if (ctx.totalDamage > 0) heal(ctx.state, ctx.side, Math.max(1, Math.floor(ctx.totalDamage / 2)), ctx.events, 'drain');
+      const part = 1 / 2 + lifeStealOf(ctx.state, ctx.side);
+      if (ctx.totalDamage > 0) heal(ctx.state, ctx.side, Math.max(1, Math.floor(ctx.totalDamage * part)), ctx.events, 'drain');
     },
   },
 

@@ -271,3 +271,85 @@ test('inactive links leave a battle strictly identical', () => {
   };
   assert.deepEqual(play(true), play(false));
 });
+
+// ---- Lot 4: new mechanics --------------------------------------------------------------------
+
+/** Player creature with the given link modifiers; the enemy only uses a failing heal. hpLoss: share of max HP lost. */
+function duel(mods, { species = 'poulpiquet', moves = ['egratignure'], hpLoss = 0, foe = 'galtza' } = {}) {
+  const state = makeBattle([makeCreature(species, 30, moves)], [makeCreature(foe, 30, ['pansement'])]);
+  state.sides[0].links[0].mods = { resistance: {}, affinity: {}, ...mods };
+  player(state).hp -= Math.floor(player(state).stats.hp * hpLoss);
+  return state;
+}
+
+const heals = (events, source) => events.filter((event) => event.type === 'heal' && event.source === source);
+const moveDamage = (events) => events.find((event) => event.type === 'damage' && event.source === 'move').amount;
+
+test('critical damage: the ×1.5 multiplier grows with the link', () => {
+  const crit = (mods) => computeDamage(MOVES_BY_ID.torche, fighter('galtza', mods), fighter('poulpiquet'), { critical: true }).damage;
+  const ratio = crit({ critDamage: 0.2 }) / crit({});
+  assert.ok(Math.abs(ratio - 1.2) < 0.05, String(ratio));
+  assert.equal(computeDamage(MOVES_BY_ID.torche, fighter('galtza', { critDamage: 0.2 }), fighter('poulpiquet')).damage, damageOf('torche', fighter('galtza'), fighter('poulpiquet')));
+});
+
+test('healing received: moves and items in battle, not revival', () => {
+  const healed = duel({ healing: 0.2 }, { moves: ['pansement'], hpLoss: 0.6 });
+  const max = player(healed).stats.hp;
+  const { events } = turn(healed, move(0), move(0));
+  assert.equal(heals(events, 'move')[0].amount, Math.min(Math.floor(max * 0.6), Math.floor(Math.floor(max / 2) * 1.2)));
+
+  const potion = duel({ healing: 0.2 }, { hpLoss: 0.5 });
+  const result = turn(potion, { type: 'item', itemId: 'potion', target: 0 });
+  assert.equal(heals(result.events, 'item')[0].amount, 24);
+  assert.equal(heals(turn(duel({}, { hpLoss: 0.5 }), { type: 'item', itemId: 'potion', target: 0 }).events, 'item')[0].amount, 20);
+});
+
+test('regeneration: end of turn, after damage over time, boosted by healing received', () => {
+  const state = duel({ regeneration: 0.1, healing: 0.2 }, { hpLoss: 0.5 });
+  player(state).status = { id: 'brl' };
+  const max = player(state).stats.hp;
+  const { events } = turn(state, move(0), move(0));
+  const regen = heals(events, 'regeneration');
+  assert.equal(regen.length, 1);
+  assert.equal(regen[0].amount, Math.floor(Math.floor(max * 0.1) * 1.2));
+  assert.ok(events.indexOf(regen[0]) > events.findIndex((event) => event.type === 'status_damage'));
+
+  assert.equal(heals(turn(duel({ regeneration: 0.1 }), move(0), move(0)).events, 'regeneration').length, 0, 'full HP');
+  const dying = duel({ regeneration: 0.2 }, { hpLoss: 0 });
+  player(dying).hp = 1;
+  player(dying).status = { id: 'brl' };
+  assert.equal(heals(turn(dying, move(0), move(0)).events, 'regeneration').length, 0, 'fainted by the burn');
+});
+
+test('life steal: direct damage only, added to a draining move, never on recoil or DOT', () => {
+  const plain = turn(duel({ lifeSteal: 0.2 }, { hpLoss: 0.5 }), move(0), move(0)).events;
+  assert.equal(heals(plain, 'life_steal')[0].amount, Math.max(1, Math.floor(moveDamage(plain) * 0.2)));
+
+  const drain = turn(duel({ lifeSteal: 0.2 }, { species: 'korrigan', moves: ['seve_volee'], hpLoss: 0.6, foe: 'poulpiquet' }), move(0), move(0)).events;
+  assert.equal(heals(drain, 'life_steal').length, 0);
+  assert.equal(heals(drain, 'drain')[0].amount, Math.floor(moveDamage(drain) * 0.7));
+
+  const recoil = turn(duel({ lifeSteal: 0.2 }, { species: 'galtza', moves: ['ruee_brasier'], hpLoss: 0.5, foe: 'poulpiquet' }), move(0), move(0)).events;
+  assert.ok(recoil.some((event) => event.source === 'recoil'));
+  assert.equal(heals(recoil, 'life_steal')[0].amount, Math.max(1, Math.floor(moveDamage(recoil) * 0.2)));
+
+  const boom = turn(duel({ lifeSteal: 0.2 }, { moves: ['implosion'] }), move(0), move(0)).events;
+  assert.equal(heals(boom, 'life_steal').length, 0, 'the user fainted');
+
+  const dot = duel({ lifeSteal: 0.2 }, { moves: ['pansement'] });
+  enemy(dot).status = { id: 'brl' };
+  assert.equal(heals(turn(dot, move(0), move(0)).events, 'life_steal').length, 0);
+});
+
+test('PP recovery: chance to keep the PP, never below 0, no roll without the link', () => {
+  const pp = (state) => player(state).moves[0].pp;
+  const saved = duel({ ppRecovery: 0.15 });
+  player(saved).moves[0].pp = 1;
+  assert.equal(pp(turn(saved, move(0), move(0), constantRng(0.1)).state), 1);
+  const spent = duel({ ppRecovery: 0.15 });
+  player(spent).moves[0].pp = 1;
+  assert.equal(pp(turn(spent, move(0), move(0), constantRng(0.5)).state), 0);
+  const plain = duel({});
+  player(plain).moves[0].pp = 1;
+  assert.equal(pp(turn(plain, move(0), move(0), constantRng(0.1)).state), 0);
+});

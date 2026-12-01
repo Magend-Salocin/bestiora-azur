@@ -3,7 +3,7 @@
 import { MOVES_BY_ID } from '../../data/moves.js';
 import { chooseReplacement } from './ai.js';
 import {
-  ENEMY, PLAYER, activeMods, activeOf, createBattleState, markParticipant, opponentOf, resetOnSwitch,
+  ENEMY, PLAYER, activeMods, activeOf, createBattleState, markParticipant, modsOf, opponentOf, resetOnSwitch,
 } from './battle-state.js';
 import { attemptCapture } from './capture.js';
 import {
@@ -15,7 +15,9 @@ import {
 } from './experience.js';
 import { applyItem, getBattleItem, itemProblem } from './items.js';
 import { applyMaxHpBonus } from './links.js';
-import { CONFUSION_POWER, applyConfusion, canAct, cureStatus, dealDamage, endOfTurnSide } from './status.js';
+import {
+  CONFUSION_POWER, applyConfusion, boostedHealing, canAct, cureStatus, dealDamage, endOfTurnSide, heal, lifeStealOf, regenerate,
+} from './status.js';
 
 export const STRUGGLE_MOVE = 'baroud';
 const ACTION_FIRST = 10;
@@ -182,6 +184,12 @@ function resolveMoveChoice(s, side, action) {
   return { move: MOVES_BY_ID[activeOf(s, side).moves[action.index].id], moveIndex: action.index, continuing: false };
 }
 
+/** PP recovery link: chance not to spend the PP. Rolls only when the creature has the link. */
+function savesPp(s, side, rng) {
+  const chance = activeMods(s, side).ppRecovery ?? 0;
+  return chance > 0 && rng.next() < chance;
+}
+
 function useMove(s, side, action, rng, events) {
   const target = opponentOf(side);
   const { volatile } = s.sides[side];
@@ -197,7 +205,7 @@ function useMove(s, side, action, rng, events) {
   if (!choice) return;
   const { move, moveIndex, continuing } = choice;
   const creature = activeOf(s, side);
-  if (!continuing && moveIndex >= 0) creature.moves[moveIndex].pp = Math.max(0, creature.moves[moveIndex].pp - 1);
+  if (!continuing && moveIndex >= 0 && !savesPp(s, side, rng)) creature.moves[moveIndex].pp = Math.max(0, creature.moves[moveIndex].pp - 1);
   if (move.effect !== 'protect') volatile.protectChain = 0;
   events.push({ type: 'move_used', side, move: move.id });
 
@@ -283,6 +291,14 @@ function performMove(s, side, target, move, moveIndex, handler, rng, events) {
     if ((handler.affects === 'self' || targetAlive) && rollChance(move.effectChance, rng)) handler.apply(ctx);
   }
   handler.after?.(ctx);
+  applyLifeSteal(ctx, handler);
+}
+
+/** Life steal link on the direct damage of the move (draining moves already include it). */
+function applyLifeSteal(ctx, handler) {
+  const rate = lifeStealOf(ctx.state, ctx.side);
+  if (rate <= 0 || handler.drains || ctx.totalDamage <= 0 || activeOf(ctx.state, ctx.side).hp <= 0) return;
+  heal(ctx.state, ctx.side, Math.max(1, Math.floor(ctx.totalDamage * rate)), ctx.events, 'life_steal');
 }
 
 // ---- Items, capture, running ----------------------------------------------
@@ -306,7 +322,7 @@ function useItem(s, side, action, rng, events) {
   }
   s.sides[side].potionsUsed += 1;
   events.push({ type: 'item_used', side, item: item.id, target: action.target });
-  events.push(...applyItem(item, creature, side, action.target, action.moveIndex));
+  events.push(...applyItem(item, creature, side, action.target, action.moveIndex, (amount) => boostedHealing(amount, modsOf(s, side, action.target))));
 }
 
 function throwCapsule(s, item, rng, events) {
@@ -407,6 +423,7 @@ function finish(s, outcome, events) {
 function endOfTurn(s, events) {
   for (const side of [PLAYER, ENEMY]) {
     endOfTurnSide(s, side, events);
+    regenerate(s, side, events);
     handleFaints(s, events);
     if (s.outcome) return;
   }

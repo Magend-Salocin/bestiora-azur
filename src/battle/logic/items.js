@@ -29,12 +29,15 @@ export function itemProblem(item, creature, moveIndex) {
   return 'unusable';
 }
 
-/** Applies a non-capture item to a party creature; returns the events. */
-export function applyItem(item, creature, side, index, moveIndex) {
+/**
+ * Applies a non-capture item to a party creature; returns the events. `boostHealing(amount)`:
+ * healing link of the creature in battle (none outside battle).
+ */
+export function applyItem(item, creature, side, index, moveIndex, boostHealing = (amount) => amount) {
   const { effect, params } = item.use;
   const events = [];
   if (effect === 'heal_hp') {
-    const amount = params.amount === 'full' ? creature.stats.hp : params.amount;
+    const amount = params.amount === 'full' ? creature.stats.hp : boostHealing(params.amount);
     const restored = Math.min(creature.stats.hp - creature.hp, amount);
     creature.hp += restored;
     events.push({ type: 'heal', side, index, amount: restored, hp: creature.hp, maxHp: creature.stats.hp, source: 'item' });

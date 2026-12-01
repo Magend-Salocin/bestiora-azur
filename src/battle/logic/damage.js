@@ -84,7 +84,7 @@ export function computeDamage(move, attacker, defender, { critical = false, rand
 
   let multiplier = typesOf(attacker.creature).includes(move.type) ? STAB : 1;
   multiplier *= effectiveness;
-  if (critical) multiplier *= CRITICAL_MULTIPLIER;
+  if (critical) multiplier *= CRITICAL_MULTIPLIER * (1 + (attacker.mods?.critDamage ?? 0));
   if (physical && attacker.creature.status?.id === 'brl') multiplier *= BURN_MULTIPLIER;
   if (!critical && defender.screens?.[move.category] > 0) multiplier *= SCREEN_MULTIPLIER;
   multiplier *= elementalLinkFactor(move.type, effectiveness, attacker.mods, defender.mods);

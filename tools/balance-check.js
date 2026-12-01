@@ -1,17 +1,21 @@
-// npm run balance [-- --runs 200 --seed 1 --only garance]
+// npm run balance [-- --runs 200 --seed 1 --only garance --links 5]
 // Simulates each champion and rival battle against an "expected player" team (starter + 2 captures
 // of the zones visited before, at the typical level) and prints the player's win rate.
 // Targets: champions 55-75 %, rivals 60-80 %, champion rematches 55-75 %. The League is simulated as
 // one run (4 Guardians then the Master, no Halte) with an expected team of 6 at level 55: between
 // rooms the player heals and revives with items bought at the Citadelle, but PP are never restored
 // (no Halte, Elixirs not modelled). Target 45-65 % of full runs won.
+// --links N: every player creature gets 7 random links at level N (own seeded draw, so the
+// battle RNG is the same as without links); default: no links (docs/design/LIENS.md).
 // Exit code 1 when a battle is out of its target.
 import { CREATURES_BY_ID } from '../src/data/creatures.js';
 import { TRAINERS_BY_ID, trainerParty } from '../src/data/trainers.js';
 import { TRAINER_CLASSES_BY_ID } from '../src/data/trainer-classes.js';
 import { chooseAction, chooseReplacement } from '../src/battle/logic/ai.js';
 import { createCreature } from '../src/battle/logic/creature.js';
+import { partyAfterBattle } from '../src/battle/logic/battle-state.js';
 import { answerLearnMove, chooseSwitch, createBattle, currentPending, resolveTurn } from '../src/battle/logic/engine.js';
+import { drawLinks } from '../src/battle/logic/links.js';
 import { pathToFileURL } from 'node:url';
 import { createRng } from '../src/engine/rng.js';
 
@@ -57,9 +61,9 @@ export const LEAGUE_RUN = {
 };
 
 function parseArgs(argv) {
-  const args = { runs: 200, seed: 1, only: null };
+  const args = { runs: 200, seed: 1, only: null, links: 0 };
   for (let i = 0; i < argv.length; i += 2) args[argv[i].replace(/^--/, '')] = argv[i + 1];
-  return { runs: Number(args.runs), seed: Number(args.seed), only: args.only };
+  return { runs: Number(args.runs), seed: Number(args.seed), only: args.only, links: Number(args.links) };
 }
 
 /** Species reached by level-up evolutions at `level`. */
@@ -73,13 +77,18 @@ export function speciesAtLevel(speciesId, level) {
   }
 }
 
-function playerTeam(matchup, starter, rng) {
+/** links: { level, rng } or null. Links are drawn with their own RNG. */
+function playerTeam(matchup, starter, rng, links) {
   const specs = [`${starter}:${matchup.starterLevel}`, ...matchup.captures];
   return specs.map((spec) => {
     const [species, level] = spec.split(':');
-    return createCreature(speciesAtLevel(species, Number(level)), Number(level), rng);
+    const creature = createCreature(speciesAtLevel(species, Number(level)), Number(level), rng);
+    if (links) creature.links = drawLinks(links.rng).map((entry) => ({ ...entry, level: links.level }));
+    return creature;
   });
 }
+
+const linkSetup = (level, seed) => (level > 0 ? { level, rng: createRng(seed + 7919) } : null);
 
 /** One battle; returns the final battle state (player party in state.sides[0].party). */
 function battle(trainer, starter, playerParty, matchup, rng) {
@@ -100,19 +109,19 @@ function battle(trainer, starter, playerParty, matchup, rng) {
 }
 
 /** One battle; returns true when the player wins. */
-export function simulate(trainer, starter, matchup, rng) {
-  return battle(trainer, starter, playerTeam(matchup, starter, rng), matchup, rng).outcome === 'win';
+export function simulate(trainer, starter, matchup, rng, links = null) {
+  return battle(trainer, starter, playerTeam(matchup, starter, rng, links), matchup, rng).outcome === 'win';
 }
 
 /** Whole League run; returns the number of battles won before the first loss (5 = champion). */
-export function simulateLeague(starter, rng) {
-  let party = playerTeam(LEAGUE_RUN, starter, rng);
+export function simulateLeague(starter, rng, links = null) {
+  let party = playerTeam(LEAGUE_RUN, starter, rng, links);
   let won = 0;
   for (const id of LEAGUE_RUN.trainers) {
     const state = battle(TRAINERS_BY_ID[id], starter, party, LEAGUE_RUN, rng);
     if (state.outcome !== 'win') break;
     won += 1;
-    party = useItemsBetweenRooms(state.sides[0].party);
+    party = useItemsBetweenRooms(partyAfterBattle(state));
   }
   return won;
 }
@@ -126,11 +135,12 @@ function useItemsBetweenRooms(party) {
   return party;
 }
 
-function runLeague({ runs, seed }) {
+function runLeague({ runs, seed, links }) {
   const rng = createRng(seed);
+  const linkRng = linkSetup(links, seed);
   const reached = STARTERS.map((starter) => {
     const counts = Array(LEAGUE_RUN.trainers.length + 1).fill(0);
-    for (let i = 0; i < runs; i += 1) counts[simulateLeague(starter, rng)] += 1;
+    for (let i = 0; i < runs; i += 1) counts[simulateLeague(starter, rng, linkRng)] += 1;
     return counts;
   });
   const rates = reached.map((counts) => Math.round((counts.at(-1) * 100) / runs));
@@ -152,7 +162,7 @@ function category(trainer) {
   return trainer.class === 'rival' ? 'rival' : 'champion';
 }
 
-function run({ runs, seed, only }) {
+function run({ runs, seed, only, links }) {
   let failures = 0;
   for (const matchup of MATCHUPS) {
     if (only && matchup.trainer !== only) continue;
@@ -162,9 +172,10 @@ function run({ runs, seed, only }) {
       continue;
     }
     const rng = createRng(seed);
+    const linkRng = linkSetup(links, seed);
     const rates = STARTERS.map((starter) => {
       let wins = 0;
-      for (let i = 0; i < runs; i += 1) if (simulate(trainer, starter, matchup, rng)) wins += 1;
+      for (let i = 0; i < runs; i += 1) if (simulate(trainer, starter, matchup, rng, linkRng)) wins += 1;
       return Math.round((wins * 100) / runs);
     });
     const average = Math.round(rates.reduce((sum, rate) => sum + rate, 0) / rates.length);

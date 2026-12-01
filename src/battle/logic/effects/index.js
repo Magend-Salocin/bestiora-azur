@@ -10,6 +10,7 @@
 //   after(ctx)  → always runs after a damaging move hits (recoil, drain, recharge…).
 //   onMiss(ctx) → runs when the move misses.
 //   charge      → true for two-turn moves.
+//   drains      → true when after() heals from the damage (it then includes the life steal link).
 // ctx = { state, rng, events, side, target, move, moveIndex, totalDamage, standardHit() }
 import damage from './damage.js';
 import stats from './stats.js';

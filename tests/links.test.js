@@ -166,8 +166,9 @@ test('migration v2 → v3: loading the same old save twice gives the same links'
 test('save v3: loading never draws links again, levels and XP are kept', () => {
   const { state } = parseSave(JSON.stringify(versionTwoSave()));
   state.party[0].links[0] = { ...state.party[0].links[0], level: 4, xp: 17 };
-  const text = serializeSave(state);
+  const now = new Date('2026-12-01T10:00:00Z');
+  const text = serializeSave(state, { now });
   const reloaded = parseSave(text).state;
   assert.deepEqual(allCreatures(reloaded).map((creature) => creature.links), allCreatures(state).map((creature) => creature.links));
-  assert.equal(serializeSave(reloaded), text);
+  assert.equal(serializeSave(reloaded, { now }), text);
 });

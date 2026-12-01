@@ -10,7 +10,7 @@ Document de référence du système de liens de Bestiora Azur. Il adapte le [cah
 | 1 | Bibliothèque, paramètres, générateur, validation | Fait : `src/data/links.js`, `drawLinks`, `tools/validators/links.js`, `tests/links.test.js` |
 | 2 | Attribution, sauvegarde v3, migration | Fait : `ensureLinks`, `addCreature(state, creature, rng)`, `tradeCreature`, `migrations[2]` |
 | 3 | Résolution d'équipe, modificateurs, intégration combat | Fait : `resolveTeamLinks`, `linkModifiers`, `side.links`, stats, PV max, critique, précision, éléments, altérations, DOT |
-| 4 | Régénération, vol de vie, dégâts critiques, PP, soins reçus | À faire |
+| 4 | Régénération, vol de vie, dégâts critiques, PP, soins reçus | Fait : mécaniques, `npm run balance -- --links N`, rapport ci-dessous |
 | 5 | XP de combat, objets d'XP | À faire |
 | 6 | Interface | À faire |
 | 7 | Documentation, vérification finale | À faire |
@@ -421,6 +421,43 @@ Aucun ajout d'affichage des liens (D11). Seuls les messages existants servent (s
 ### Explication au joueur (D12)
 
 Une réplique de la Pr Morvan après le choix du starter : « Chaque bestiole a 7 liens. Un lien s’active quand une autre bestiole de ton équipe a le même. » Texte vérifié par `check-text` au lot 6.
+
+## Rapport d'équilibrage (lot 4)
+
+Mesuré le 2026-12-01 avec `npm run balance` (200 combats par starter, graine 1). `--links N` donne à chaque bestiole simulée du joueur 7 liens tirés au hasard, tous au niveau N, sans forcer les liens communs. Le tirage utilise son propre RNG : les combats sont les mêmes qu'avec les liens désactivés, aux bonus près. Sans `--links`, la sortie est identique à celle d'avant le lot 3. Aucune correction d'équilibrage n'a été faite.
+
+Taux de victoire moyen des trois starters :
+
+| Combat | Équipe | Sans liens | Niveau 5 | Niveau 10 | Cible |
+|---|---|---|---|---|---|
+| rival_1 | 1 | 66 | 66 | 66 | 60-80 |
+| garance | 3 | 76 | 80 | 78 | 55-75 |
+| rival_2 | 3 | 75 | 79 | 78 | 60-80 |
+| mael | 3 | 71 | 73 | 76 | 55-75 |
+| selene | 3 | 77 | 77 | 81 | 55-75 |
+| aubin | 3 | 69 | 72 | 76 | 55-75 |
+| rival_3 | 3 | 77 | 82 | 81 | 60-80 |
+| rival_4 | 3 | 61 | 64 | 64 | 60-80 |
+| ysolde | 3 | 74 | 76 | 80 | 55-75 |
+| rival_5 | 3 | 70 | 72 | 73 | 60-80 |
+| lazare | 3 | 67 | 71 | 70 | 55-75 |
+| corvin_qg | 3 | 59 | 66 | 65 | 55-75 |
+| brune | 3 | 67 | 70 | 70 | 55-75 |
+| corvin_forge | 3 | 61 | 68 | 71 | 55-75 |
+| oswin | 3 | 75 | 77 | 76 | 55-75 |
+| rival_6 | 3 | 74 | 74 | 76 | 60-80 |
+| Revanches (8) | 6 | 67 en moyenne | 75 | 79 | 55-75 |
+| Ligue complète | 6 | 61 | 72 | 77 | 45-65 |
+
+Hors cible : garance et selene l'étaient déjà sans liens. Avec des liens au niveau 5 s'ajoutent rival_3, ysolde, oswin, 4 revanches et la Ligue. Au niveau 10, c'est la majorité des champions, les revanches et la Ligue.
+
+Constats :
+
+- Avec 3 bestioles, l'effet reste modéré : +3 points en moyenne au niveau 5, +4 au niveau 10. Environ 28 % des liens sont actifs (section 2).
+- Avec 6 bestioles, l'effet double : +8 à +11 points au niveau 5, +12 à +16 au niveau 10. Environ 55 % des liens sont actifs.
+- Régénération (D5), mesurée sur la Ligue en neutralisant seulement son effet, tirage inchangé : 72 % avec, 67 % sans au niveau 5 ; 77 % avec, 68 % sans au niveau 10. Elle représente à elle seule environ la moitié du gain de la Ligue.
+
+Pistes, à décider, rien n'est appliqué : option B ou C de D5 pour la régénération, ou relever les cibles des revanches et de la Ligue, que l'équipe du joueur atteint avec des liens au niveau 7 ou 8 selon la section 4.
 
 ## Tests prévus
 

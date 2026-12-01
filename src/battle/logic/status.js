@@ -93,10 +93,19 @@ export function dealDamage(state, side, amount, events, source, extra = {}) {
   return removed;
 }
 
-/** Restores HP (clamped) and emits a heal event. Returns the HP restored. */
+/** Amount after the healing link of a creature (mods: its link modifiers). */
+export function boostedHealing(amount, mods) {
+  const bonus = mods.healing ?? 0;
+  return bonus > 0 ? Math.floor(amount * (1 + bonus)) : amount;
+}
+
+/**
+ * Restores HP (clamped) and emits a heal event. Returns the HP restored. Every heal in battle goes
+ * through the healing link of the receiver.
+ */
 export function heal(state, side, amount, events, source) {
   const creature = activeOf(state, side);
-  const restored = Math.min(creature.stats.hp - creature.hp, Math.max(0, amount));
+  const restored = Math.min(creature.stats.hp - creature.hp, Math.max(0, boostedHealing(amount, activeMods(state, side))));
   if (restored <= 0) return 0;
   creature.hp += restored;
   events.push({ type: 'heal', side, amount: restored, hp: creature.hp, maxHp: creature.stats.hp, source });
@@ -200,3 +209,14 @@ export function endOfTurnSide(state, side, events) {
     if (activeOf(state, opponent).hp > 0) heal(state, opponent, drained, events, 'leech');
   }
 }
+
+/** Regeneration link: heals max HP × v at the end of the turn, after the side's damage over time. */
+export function regenerate(state, side, events) {
+  const creature = activeOf(state, side);
+  const rate = activeMods(state, side).regeneration ?? 0;
+  if (rate <= 0 || creature.hp <= 0 || creature.hp >= creature.stats.hp) return;
+  heal(state, side, Math.max(1, Math.floor(creature.stats.hp * rate)), events, 'regeneration');
+}
+
+/** Life steal link of the active creature of `side` (fraction of direct damage, 0 without it). */
+export const lifeStealOf = (state, side) => activeMods(state, side).lifeSteal ?? 0;
