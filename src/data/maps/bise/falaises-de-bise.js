@@ -118,6 +118,7 @@ export default {
   hiddenItems: [
     { x: 27, y: 9, item: 'pierre_lunaire', flag: 'hidden_falaises_1' },
     { x: 17, y: 18, item: 'potion_totale', flag: 'hidden_falaises_2' },
+    { x: 14, y: 7, item: 'ruban_tresse', flag: 'hidden_falaises_3' },
   ],
   triggers: [{ x: 18, y: 7, w: 2, h: 1, script: [{ cmd: 'call', script: 'rival_4' }] }],
   connections: { west: 'route_7', east: 'haute_bise' },

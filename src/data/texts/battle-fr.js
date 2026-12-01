@@ -1,7 +1,7 @@
 // Battle texts, one key per event (or variant). Variables: {CREATURE} (who acts, with
 // « ennemi(e) » or « sauvage » when needed; agreement markers such as {CREATURE:Un|Une},
 // see src/data/grammar.js), {TARGET}, {MOVE}, {TRAINER}, {ITEM}, {NUMBER},
-// {PLAYER}, {STAT}. '\f' = new page.
+// {PLAYER}, {STAT}, {LINK} (full link name). '\f' = new page.
 
 export const BATTLE_TEXTS = {
   wild_appears: '{CREATURE:Un|Une} {CREATURE} sauvage apparaît !',
@@ -89,6 +89,7 @@ export const BATTLE_TEXTS = {
 
   exp_gain: '{CREATURE} gagne {NUMBER} points d’XP !',
   level_up: '{CREATURE} monte au niveau {NUMBER} !',
+  link_level_up: 'Lien {LINK} de {CREATURE} : niveau {NUMBER} !',
   move_learned: '{CREATURE} apprend {MOVE} !',
   learn_move_wants: '{CREATURE} veut apprendre {MOVE}.\fMais {CREATURE} connaît déjà 4 attaques.',
   learn_move_ask: 'Oublier une attaque pour {MOVE} ?',

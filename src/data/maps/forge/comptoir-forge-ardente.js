@@ -38,6 +38,8 @@ export default {
               { item: 'degivrant' },
               { item: 'baume_froid' },
               { item: 'repulsif_max' },
+              { item: 'ruban_simple' },
+              { item: 'ruban_tresse' },
             ],
           },
         },

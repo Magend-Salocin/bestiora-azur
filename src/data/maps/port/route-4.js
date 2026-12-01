@@ -66,6 +66,7 @@ export default {
     { x: 28, y: 3, item: 'super_capsule', flag: 'item_route_4_1' },
     { x: 2, y: 13, item: 'potion_forte', flag: 'item_route_4_2' },
     { x: 11, y: 2, item: 'repulsif', flag: 'item_route_4_3' },
+    { x: 2, y: 2, item: 'ruban_simple', flag: 'item_route_4_4' },
   ],
   hiddenItems: [
     { x: 29, y: 2, item: 'plume_vive', flag: 'hidden_route_4_1' },

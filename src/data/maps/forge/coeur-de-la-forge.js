@@ -157,6 +157,7 @@ export default {
   hiddenItems: [
     { x: 3, y: 13, item: 'ranimant_max', flag: 'hidden_coeur_1' },
     { x: 12, y: 5, item: 'hyper_capsule', flag: 'hidden_coeur_2' },
+    { x: 20, y: 14, item: 'ruban_azur', flag: 'hidden_coeur_3' },
   ],
   triggers: [
     { x: 3, y: 15, w: 22, h: 1, script: [{ cmd: 'call', script: 'corvin_forge' }] },

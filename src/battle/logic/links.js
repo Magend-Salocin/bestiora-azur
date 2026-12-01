@@ -107,3 +107,29 @@ export function removeMaxHpBonus(creature, entry) {
   creature.stats.hp -= bonus;
   if (creature.hp > 0) creature.hp = Math.max(1, Math.min(creature.stats.hp, creature.hp - bonus));
 }
+
+// ---- Progression (docs/design/LIENS.md, section 4) ------------------------------------------
+
+/**
+ * Adds XP to a link entry { id, level, xp }, levelling up as many times as needed. XP stays at 0
+ * at the max level; the rest is lost. Returns { levels, lost }.
+ */
+export function addLinkXp(link, amount) {
+  const { maxLevel, xpToNext } = LINK_CONFIG;
+  let xp = link.xp + amount;
+  let levels = 0;
+  while (link.level < maxLevel && xp >= xpToNext[link.level - 1]) {
+    xp -= xpToNext[link.level - 1];
+    link.level += 1;
+    levels += 1;
+  }
+  link.xp = link.level >= maxLevel ? 0 : xp;
+  return { levels, lost: link.level >= maxLevel ? xp : 0 };
+}
+
+/** Link XP a participant earns for a K.O.: none when the foe is more than levelGap levels below. */
+export function battleLinkXp(participant, defeated, isTrainer) {
+  const { wild, trainer, levelGap } = LINK_CONFIG.battleXp;
+  if (defeated.level < participant.level - levelGap) return 0;
+  return isTrainer ? trainer : wild;
+}

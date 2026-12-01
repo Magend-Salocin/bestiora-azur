@@ -39,6 +39,8 @@ export default {
               { item: 'panacee' },
               { item: 'repulsif_fort' },
               { item: 'sucre_dorge' },
+              { item: 'ruban_simple' },
+              { item: 'ruban_tresse' },
             ],
           },
         },

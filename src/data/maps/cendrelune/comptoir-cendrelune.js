@@ -16,6 +16,7 @@ export default comptoir({
     { item: 'degivrant' },
     { item: 'repulsif' },
     { item: 'repulsif_fort' },
+    { item: 'ruban_simple' },
   ],
   npcs: [
     { id: 'dame', sprite: 'vieille_dame', x: 4, y: 4, facing: 'left', movement: 'static', script: [{ cmd: 'say', text: 'comptoir_cendrelune_dame' }] },

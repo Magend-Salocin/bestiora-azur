@@ -5,15 +5,18 @@ import { MAX_LEVEL, expForLevel } from '../data/formulas.js';
 import { getSpecies, recalculateStats } from '../battle/logic/creature.js';
 import { gainExperience } from '../battle/logic/experience.js';
 import { applyItem, itemProblem } from '../battle/logic/items.js';
-import { removeItem } from './game-state.js';
+import { addLinkXp } from '../battle/logic/links.js';
+import { LINK_CONFIG } from '../data/links.js';
+import { hasItem, removeItem } from './game-state.js';
 
 export const VITAMIN_LIMIT = 100;
 const CREATURE_EFFECTS = ['heal_hp', 'revive', 'cure_status', 'restore_pp', 'level_up', 'evolve', 'add_training'];
 
-/** What the item needs: 'creature', 'move' (creature then move), or 'none'. */
+/** What the item needs: 'creature', 'move' (creature then move), 'link' (creature then link), or 'none'. */
 export function fieldItemTarget(itemId) {
   const { effect, params } = ITEMS_BY_ID[itemId].use;
   if (effect === 'restore_pp' && !params.allMoves) return 'move';
+  if (effect === 'link_xp') return 'link';
   return CREATURE_EFFECTS.includes(effect) ? 'creature' : 'none';
 }
 
@@ -24,7 +27,19 @@ export function stoneEvolution(creature, itemId) {
   return list.find((evolution) => evolution.method === 'item' && evolution.value === itemId)?.to ?? null;
 }
 
-/** Why the item cannot be used on this creature (null = usable). */
+/**
+ * Link XP item: without `linkIndex`, whether any link of the creature can still progress;
+ * with it, whether that link exists and is below the max level.
+ */
+function linkXpProblem(creature, linkIndex) {
+  const links = creature.links ?? [];
+  if (linkIndex === undefined) return links.some((link) => link.level < LINK_CONFIG.maxLevel) ? null : 'max_level';
+  const link = links[linkIndex];
+  if (!link) return 'no_target';
+  return link.level >= LINK_CONFIG.maxLevel ? 'max_level' : null;
+}
+
+/** Why the item cannot be used on this creature (null = usable). `moveIndex`: move, or link for a link XP item. */
 export function fieldItemProblem(itemId, creature, moveIndex) {
   const item = ITEMS_BY_ID[itemId];
   const { effect, params } = item.use;
@@ -34,17 +49,21 @@ export function fieldItemProblem(itemId, creature, moveIndex) {
   if (effect === 'level_up') return creature.level >= MAX_LEVEL ? 'max_level' : null;
   if (effect === 'evolve') return stoneEvolution(creature, itemId) ? null : 'no_effect';
   if (effect === 'add_training') return creature.training[params.stat] >= VITAMIN_LIMIT ? 'no_effect' : null;
+  if (effect === 'link_xp') return linkXpProblem(creature, moveIndex);
   return null;
 }
 
 /**
  * Uses a creature item: consumes it and returns
- * { events, evolution (species id or null), learnPrompts (move ids), leveledUp }.
+ * { events, evolution (species id or null), learnPrompts (move ids), leveledUp, link }.
+ * `moveIndex` is the link index for a link XP item (required). The item is only consumed on success.
  */
 export function useItemOnCreature(state, itemId, partyIndex, moveIndex) {
   const item = ITEMS_BY_ID[itemId];
   const creature = state.party[partyIndex];
-  const problem = fieldItemProblem(itemId, creature, moveIndex);
+  if (!hasItem(state, itemId)) return { problem: 'no_item' };
+  const needsSlot = fieldItemTarget(itemId) === 'link' && moveIndex === undefined;
+  const problem = needsSlot ? 'no_target' : fieldItemProblem(itemId, creature, moveIndex);
   if (problem) return { problem };
   removeItem(state, itemId);
   const { effect, params } = item.use;
@@ -58,6 +77,11 @@ export function useItemOnCreature(state, itemId, partyIndex, moveIndex) {
     result.leveledUp = true;
   } else if (effect === 'evolve') {
     result.evolution = stoneEvolution(creature, itemId);
+  } else if (effect === 'link_xp') {
+    const link = creature.links[moveIndex];
+    const before = { level: link.level, xp: link.xp };
+    const { levels, lost } = addLinkXp(link, params.amount);
+    result.link = { id: link.id, before, after: { level: link.level, xp: link.xp }, levels, lost };
   } else if (effect === 'add_training') {
     creature.training[params.stat] = Math.min(VITAMIN_LIMIT, creature.training[params.stat] + params.points);
     recalculateStats(creature);

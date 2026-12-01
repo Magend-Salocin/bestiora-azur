@@ -38,6 +38,8 @@ export default {
               { item: 'panacee' },
               { item: 'repulsif_max' },
               { item: 'sel_eveil' },
+              { item: 'ruban_simple' },
+              { item: 'ruban_tresse' },
             ],
           },
         },

@@ -86,6 +86,7 @@ export default {
     { x: 17, y: 9, item: 'potion_forte', flag: 'item_route_6_1' },
     { x: 4, y: 23, item: 'super_capsule', flag: 'item_route_6_2' },
     { x: 17, y: 20, item: 'ranimant', flag: 'item_route_6_3' },
+    { x: 13, y: 16, item: 'ruban_simple', flag: 'item_route_6_4' },
   ],
   hiddenItems: [
     { x: 17, y: 3, item: 'sel_eveil', flag: 'hidden_route_6_1' },

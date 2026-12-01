@@ -38,6 +38,8 @@ export default {
               { item: 'repulsif_max' },
               { item: 'sel_eveil' },
               { item: 'degivrant' },
+              { item: 'ruban_simple' },
+              { item: 'ruban_tresse' },
             ],
           },
         },

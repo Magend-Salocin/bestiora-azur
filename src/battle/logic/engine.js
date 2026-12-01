@@ -14,7 +14,7 @@ import {
   addTrainingYield, experienceYield, gainExperience, learnMove, pendingEvolution,
 } from './experience.js';
 import { applyItem, getBattleItem, itemProblem } from './items.js';
-import { applyMaxHpBonus } from './links.js';
+import { addLinkXp, applyMaxHpBonus, battleLinkXp } from './links.js';
 import {
   CONFUSION_POWER, applyConfusion, boostedHealing, canAct, cureStatus, dealDamage, endOfTurnSide, heal, lifeStealOf, regenerate,
 } from './status.js';
@@ -391,15 +391,44 @@ function distributeExperience(s, defeated, enemyIndex, events) {
     const creature = party[index];
     addTrainingYield(creature, defeated);
     const result = gainExperience(creature, amount, index);
-    // recalculateStats dropped the battle-only max HP bonus: apply it again on the new max HP.
-    if (result.levels > 0) applyMaxHpBonus(creature, s.sides[PLAYER].links[index]);
+    if (result.levels > 0) keepMaxHpBonus(creature, s.sides[PLAYER].links[index], result.events);
     events.push(...result.events);
+    events.push(...gainLinkXp(s, creature, index, battleLinkXp(creature, defeated, s.kind === 'trainer')));
     if (result.levels > 0 && !s.leveledUp.includes(index)) s.leveledUp.push(index);
     for (const prompt of result.prompts) {
       events.push({ type: 'learn_move_prompt', side: PLAYER, index: prompt.index, move: prompt.move });
       s.pending.push({ type: 'learn_move', index: prompt.index, move: prompt.move });
     }
   }
+}
+
+/**
+ * recalculateStats dropped the battle-only max HP bonus: apply it again on the new max HP and show
+ * it in the level_up events (the first previousStats already had it).
+ */
+function keepMaxHpBonus(creature, entry, levelEvents) {
+  applyMaxHpBonus(creature, entry);
+  const rate = entry.mods.maxHp ?? 0;
+  if (rate <= 0) return;
+  const boosted = (hp) => hp + Math.floor(hp * rate);
+  levelEvents.filter((event) => event.type === 'level_up').forEach((event, order) => {
+    event.stats = { ...event.stats, hp: boosted(event.stats.hp) };
+    if (order > 0) event.previousStats = { ...event.previousStats, hp: boosted(event.previousStats.hp) };
+  });
+}
+
+/** Battle XP for the active links of a participant; one link_level_up event per level gained. */
+function gainLinkXp(s, creature, index, amount) {
+  if (amount <= 0) return [];
+  const events = [];
+  for (const id of s.sides[PLAYER].links[index].active) {
+    const link = creature.links.find((entry) => entry.id === id);
+    const { levels } = addLinkXp(link, amount);
+    for (let level = link.level - levels + 1; level <= link.level; level += 1) {
+      events.push({ type: 'link_level_up', side: PLAYER, index, link: id, level });
+    }
+  }
+  return events;
 }
 
 function finish(s, outcome, events) {

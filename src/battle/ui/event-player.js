@@ -3,6 +3,7 @@
 import { CREATURES_BY_ID } from '../../data/creatures.js';
 import { expForLevel } from '../../data/formulas.js';
 import { ITEMS_BY_ID } from '../../data/items.js';
+import { LINKS_BY_ID } from '../../data/links.js';
 import { MOVES_BY_ID } from '../../data/moves.js';
 import { STAT_LABELS } from '../../data/texts/battle-fr.js';
 import { hooks } from '../../overworld/hooks.js';
@@ -308,6 +309,10 @@ export class EventPlayer {
     await this.say('level_up', { ...creatureVars(this.creatureAt(0, event.index)), NUMBER: event.level });
     await scene.showStatGains(event.previousStats, event.stats);
     if (shownCreature) await this.fillExpBar(event.index);
+  }
+
+  link_level_up(event) {
+    return this.say('link_level_up', { ...creatureVars(this.creatureAt(0, event.index)), LINK: LINKS_BY_ID[event.link].name, NUMBER: event.level });
   }
 
   move_learned(event) {

@@ -60,7 +60,10 @@ export default {
     { x: 2, y: 2, item: 'super_capsule', flag: 'item_tunnel_obscur_1' },
     { x: 28, y: 13, item: 'fil_dariane', flag: 'item_tunnel_obscur_2' },
   ],
-  hiddenItems: [{ x: 15, y: 1, item: 'potion_forte', flag: 'hidden_tunnel_obscur_1' }],
+  hiddenItems: [
+    { x: 15, y: 1, item: 'potion_forte', flag: 'hidden_tunnel_obscur_1' },
+    { x: 18, y: 7, item: 'ruban_simple', flag: 'hidden_tunnel_obscur_2' },
+  ],
   triggers: [],
   connections: {},
 };

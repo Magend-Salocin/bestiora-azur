@@ -17,6 +17,7 @@ export default comptoir({
     { item: 'repulsif' },
     { item: 'repulsif_fort' },
     { item: 'fil_dariane' },
+    { item: 'ruban_simple' },
   ],
   npcs: [
     { id: 'cliente', sprite: 'dresseuse', x: 5, y: 3, facing: 'left', movement: 'static', script: [{ cmd: 'say', text: 'comptoir_vireval_cliente' }] },

@@ -43,6 +43,7 @@ export function worstCaseVariables(data) {
     NUMBER: '999999',
     STAT: longest(Object.values(STAT_LABELS)),
     TYPE: longest(Object.values(data.types).map((type) => type.name)),
+    LINK: longest(data.links.map((link) => link.name)),
   };
 }
 

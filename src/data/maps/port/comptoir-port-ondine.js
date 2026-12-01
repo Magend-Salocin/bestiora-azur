@@ -1,4 +1,4 @@
-// Comptoir de Port-Ondine: Super Capsule in stock, Potion Forte once the Eau badge is won.
+// Comptoir de Port-Ondine: Super Capsule in stock, Potion Forte and Ruban Simple once the Eau badge is won.
 import { comptoir } from '../interiors.js';
 
 export default comptoir({
@@ -14,6 +14,7 @@ export default comptoir({
     { item: 'sel_eveil' },
     { item: 'liniment' },
     { item: 'repulsif' },
+    { item: 'ruban_simple', badge: 'eau' },
   ],
   npcs: [
     { id: 'client', sprite: 'pecheur', x: 4, y: 4, facing: 'up', movement: 'static', script: [{ cmd: 'say', text: 'comptoir_port_ondine_client' }] },

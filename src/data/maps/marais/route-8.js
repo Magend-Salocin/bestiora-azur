@@ -127,6 +127,7 @@ export default {
     { x: 20, y: 9, item: 'ranimant_max', flag: 'item_route_8_boulder' },
     { x: 5, y: 12, item: 'grande_potion', flag: 'item_route_8_1' },
     { x: 12, y: 30, item: 'hyper_capsule', flag: 'item_route_8_2' },
+    { x: 13, y: 2, item: 'ruban_simple', flag: 'item_route_8_3' },
   ],
   hiddenItems: [
     { x: 19, y: 20, item: 'repulsif_fort', flag: 'hidden_route_8_1' },

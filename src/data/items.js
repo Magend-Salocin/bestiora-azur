@@ -10,6 +10,7 @@ export const ITEM_EFFECTS = {
   cure_status: 'Soigne params.status (brl, psn, par, som, gel ou all).',
   restore_pp: 'Rend params.amount PP à une attaque, ou à toutes si params.allMoves.',
   level_up: 'Fait gagner un niveau.',
+  link_xp: 'Donne params.amount XP à un lien d’une bestiole (docs/design/LIENS.md).',
   evolve: 'Fait évoluer les bestioles compatibles (évolution par objet).',
   add_training: 'Ajoute params.points points d’entraînement à params.stat (plafond 100 par vitamine).',
   repel: 'Évite les rencontres sauvages de niveau inférieur pendant params.steps pas.',
@@ -54,6 +55,9 @@ export const ITEMS = [
 
   // Progression
   item('sucre_dorge', 'Sucre d’Orge', 'items', 4800, 'Fait monter une bestiole d’un niveau.', { context: 'field', effect: 'level_up', params: null }),
+  item('ruban_simple', 'Ruban Simple', 'items', 1000, 'Donne 30 XP à un lien d’une bestiole.', { context: 'field', effect: 'link_xp', params: { amount: 30 } }),
+  item('ruban_tresse', 'Ruban Tressé', 'items', 4000, 'Donne 100 XP à un lien d’une bestiole.', { context: 'field', effect: 'link_xp', params: { amount: 100 } }),
+  item('ruban_azur', 'Ruban d’Azur', 'items', 0, 'Donne 300 XP à un lien d’une bestiole.', { context: 'field', effect: 'link_xp', params: { amount: 300 } }),
   item('pierre_solaire', 'Pierre Solaire', 'items', 2100, 'Pierre chaude. Fait évoluer des bestioles.', stone),
   item('pierre_marine', 'Pierre Marine', 'items', 2100, 'Pierre bleue. Fait évoluer des bestioles.', stone),
   item('pierre_orage', 'Pierre Orage', 'items', 2100, 'Pierre crépitante. Fait évoluer des bestioles.', stone),

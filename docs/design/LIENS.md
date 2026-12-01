@@ -11,7 +11,7 @@ Document de référence du système de liens de Bestiora Azur. Il adapte le [cah
 | 2 | Attribution, sauvegarde v3, migration | Fait : `ensureLinks`, `addCreature(state, creature, rng)`, `tradeCreature`, `migrations[2]` |
 | 3 | Résolution d'équipe, modificateurs, intégration combat | Fait : `resolveTeamLinks`, `linkModifiers`, `side.links`, stats, PV max, critique, précision, éléments, altérations, DOT |
 | 4 | Régénération, vol de vie, dégâts critiques, PP, soins reçus | Fait : mécaniques, `npm run balance -- --links N`, rapport ci-dessous |
-| 5 | XP de combat, objets d'XP | À faire |
+| 5 | XP de combat, objets d'XP | Fait : `addLinkXp`, `battleLinkXp`, événement `link_level_up`, Rubans et emplacements. Utilisation depuis le sac au lot 6 |
 | 6 | Interface | À faire |
 | 7 | Documentation, vérification finale | À faire |
 
@@ -233,7 +233,7 @@ Précisions :
 
 Estimation : environ 680 bestioles de dresseurs dans le jeu, post-jeu compris. Une bestiole de l'équipe principale fait de l'ordre de 80 à 100 K.O. de dresseurs, soit 350 à 450 XP par lien actif. Ses liens actifs atteignent donc le niveau 7 ou 8 vers la Ligue sans objets. Estimation à vérifier en jeu.
 
-Message (D10) : en fin de combat, un message par niveau gagné, après les messages d'XP : « Lien Force de {CREATURE} : niveau 8 ! ».
+Message (D10) : un message par niveau gagné, juste après les messages d'XP du K.O. qui l'a donné : « Lien Force de {CREATURE} : niveau 8 ! ». Les bonus du combat en cours ne changent pas : les modificateurs sont calculés au début du combat.
 
 ### Objets d'XP
 
@@ -241,11 +241,19 @@ Nouvel effet d'objet `link_xp` (`params.amount`), utilisable sur le terrain seul
 
 | id | Nom | XP | Prix | Description | Sources proposées |
 |---|---|---|---|---|---|
-| `ruban_simple` | Ruban Simple | 30 | 1 000 | Donne 30 XP à un lien d’une bestiole. | Comptoirs dès le badge 2, 4 objets au sol |
+| `ruban_simple` | Ruban Simple | 30 | 1 000 | Donne 30 XP à un lien d’une bestiole. | Comptoirs dès le badge 2, 3 objets au sol, 1 caché |
 | `ruban_tresse` | Ruban Tressé | 100 | 4 000 | Donne 100 XP à un lien d’une bestiole. | Comptoir de Haute-Bise et suivants, 3 objets cachés |
-| `ruban_azur` | Ruban d’Azur | 300 | 0 | Donne 300 XP à un lien d’une bestiole. | Bibliothèque Engloutie, Cœur de la Forge, Col des Échos, dresseurs revanche post-jeu |
+| `ruban_azur` | Ruban d’Azur | 300 | 0 | Donne 300 XP à un lien d’une bestiole. | Bibliothèque Engloutie, Cœur de la Forge, Col des Échos |
 
-Le placement exact sur les cartes est fait au lot 5 et vérifié par `check-obtainability`.
+Emplacements (lot 5) :
+
+| Objet | Vente | Au sol | Caché |
+|---|---|---|---|
+| Ruban Simple | Port-Ondine (badge Eau), Vireval, Cendrelune, Haute-Bise, Ombrecourt, Forge-Ardente, Givremont | Route 4 (2,2), Route 6 (13,16), Route 8 (13,2) | Tunnel Obscur (18,7) |
+| Ruban Tressé | Haute-Bise, Ombrecourt, Forge-Ardente, Givremont | | Falaises de Bise (14,7), Marais Gris (16,25), Îlots (14,6) |
+| Ruban d’Azur | | Bibliothèque Engloutie (6,1) | Cœur de la Forge (20,14), Col des Échos (13,14) |
+
+Les objets au sol sont dans des impasses atteignables, pour ne bloquer aucun passage. Les objets cachés sont sur des obstacles bordant un chemin. Le Comptoir de la Citadelle ne vend pas de Ruban : la Ligue simulée par `npm run balance` reste comparable. Les dresseurs revanche ne donnent pas de Ruban (scripts inchangés).
 
 Contrôles (§10.2) : l'objet est dans le sac, la bestiole existe, le lien appartient à la bestiole, le lien n'est pas au niveau 10. L'objet n'est retiré qu'après la confirmation et l'ajout d'XP. L'XP au-delà du niveau 10 est perdue ; l'aperçu l'indique.
 

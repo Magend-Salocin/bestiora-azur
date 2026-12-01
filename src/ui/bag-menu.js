@@ -130,6 +130,8 @@ export class BagScene extends PromiseScene {
       return this.closeThen(() => this.field.escape());
     }
     if (fieldItemTarget(itemId) === 'none' || !['field', 'both'].includes(item.use.context)) return say(this.manager, 'bag_cannot_use');
+    // Link XP items need the link progression screen (lot 6 of docs/design/LIENS.md).
+    if (fieldItemTarget(itemId) === 'link') return say(this.manager, 'bag_cannot_use');
     return this.useOnCreature(itemId);
   }
 

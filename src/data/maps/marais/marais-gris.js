@@ -120,6 +120,7 @@ export default {
   hiddenItems: [
     { x: 18, y: 6, item: 'sucre_dorge', flag: 'hidden_marais_gris_1' },
     { x: 3, y: 38, item: 'pierre_marine', flag: 'hidden_marais_gris_2' },
+    { x: 16, y: 25, item: 'ruban_tresse', flag: 'hidden_marais_gris_3' },
   ],
   triggers: [],
   connections: { north: 'route_8', south: 'ombrecourt' },

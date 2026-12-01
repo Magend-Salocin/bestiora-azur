@@ -278,6 +278,7 @@ export default {
   hiddenItems: [
     { x: 5, y: 28, item: 'ranimant_max', flag: 'hidden_col_1' },
     { x: 17, y: 19, item: 'pierre_lunaire', flag: 'hidden_col_2' },
+    { x: 13, y: 14, item: 'ruban_azur', flag: 'hidden_col_3' },
   ],
   triggers: [
     { x: 10, y: 34, w: 2, h: 1, script: [{ cmd: 'call', script: 'garde_roche' }] },

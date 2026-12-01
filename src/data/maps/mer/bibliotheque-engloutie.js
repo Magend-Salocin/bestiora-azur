@@ -74,7 +74,7 @@ export default {
     },
   ],
   signs: [],
-  items: [],
+  items: [{ x: 6, y: 1, item: 'ruban_azur', flag: 'item_bibliotheque_1' }],
   hiddenItems: [],
   triggers: [],
   connections: {  },
