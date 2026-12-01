@@ -705,4 +705,11 @@ Vérifié
 
 Reste
 - 10 visages des grilles sans classe ; Motard, Maraîchin, Horloger, Cataphile, classes de ville, Syndicat Opale, intrigue, champions, Gardiens et vues de dos sans référence.
-- Lots 1 et 2 importés par moyenne : à réimporter par vote si l'on veut une série homogène.
+
+### 2026-12-01 : PNJ, prompt 2, lots 1 et 2 réimportés par vote de teinte
+
+Fait
+- Les 15 portraits des lots 1 et 2 sont réimportés par vote de teinte depuis `lot-1-vert.png` et `lot-2.png`, comme les lots 3 à 5 : toute la série a les mêmes traits nets. Aucun ne portait de retouche à la main (un réimport par moyenne redonnait les fichiers à l'identique).
+
+Vérifié
+- `npm run atlas`, `npm run validate`, `npm test`, planches 1 et 2 dans les 6 palettes, captures d'apparition et de défaite des 15 portraits.

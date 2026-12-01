@@ -109,7 +109,7 @@ Historique : une v1 dessinée aux formes (têtes trop grosses, aspect jouet), pu
 
 Conversion (`tools/import-portrait.js`) :
 - découpe des panneaux d'une bande sur ses traits de séparation, carré centré ;
-- réduction par moyenne (lots 1 et 2, `--mean`), puis par vote de teinte depuis les grilles `lot-3.png` à `lot-5.png` : chaque pixel de la référence vote pour sa teinte, ce qui garde les yeux et les contours fins ;
+- réduction par vote de teinte : chaque pixel de la référence vote pour sa teinte, ce qui garde les yeux et les contours fins (`--mean` pour l'ancienne réduction par moyenne) ;
 - fond rendu transparent seulement s'il touche le bord (une joue claire reste opaque) ;
 - 4 teintes par regroupement des luminosités de toute la bande, pixels isolés retirés ;
 - pixels clairs du bord de silhouette passés en teinte 1 (côté lumière) ou 2 (côté ombre), sinon ils se fondent dans le fond du combat.

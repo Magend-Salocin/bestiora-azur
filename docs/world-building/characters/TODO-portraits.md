@@ -39,7 +39,7 @@ Trois grilles de 8 visages de métiers ruraux, générées sans suivre les promp
 
 Visages non utilisés : `lot-3.png` 4 (bûcheron à la hache), 5 (laitière au bidon), 8 (archère) ; `lot-4.png` 2 (bergère à la houlette), 3 (moine au livre), 6 (boulangère) ; `lot-5.png` 2 (glaneuse au blé), 4 (matelote), 6 (paysanne à la coiffe et au panier), 7 (archer).
 
-Ces grilles sont importées par vote de teinte (traits plus nets) ; les lots 1 et 2 l'ont été par moyenne (`--mean`).
+Tous les portraits importés, lots 1 et 2 compris (réimportés le 2026-12-01), le sont par vote de teinte, qui garde les traits fins.
 
 ## Lot 0 : pilotes à refaire en v3
 
