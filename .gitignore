@@ -5,3 +5,4 @@ out/
 *.local.pem
 prive/
 _site/
+docs/atlas/
