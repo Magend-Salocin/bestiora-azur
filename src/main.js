@@ -102,15 +102,24 @@ function startGame(state, start, respawn = HOME_RESPAWN) {
 
 const SAVE_NOTICES = { backup: 'save_loaded_backup', corrupt: 'save_corrupt' };
 
+/** The automatic save is offered only when it is more recent than the manual one. */
+function newerAutosave(save, autosave) {
+  if (!autosave) return null;
+  return !save || (autosave.savedAt ?? '') > (save.savedAt ?? '') ? autosave : null;
+}
+
 async function showTitle() {
-  const result = await readGameSave();
+  const [result, autoResult] = await Promise.all([readGameSave('manual'), readGameSave('auto')]);
   const save = result.save ?? null;
+  const autosave = newerAutosave(save, autoResult.save ?? null);
   titleTime ??= performance.now();
   scenes.replace(new TitleScene({
     hasSave: Boolean(save),
+    hasAutosave: Boolean(autosave),
     notice: SAVE_NOTICES[result.status] ?? null,
     onChoice: (choice) => {
       if (choice === 'continue') continueGame(save);
+      else if (choice === 'autosave') continueGame(autosave);
       else if (choice === 'reset') resetEverything();
       else startNewGame();
     },

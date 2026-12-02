@@ -4,6 +4,12 @@
 const defaults = {
   playSfx() {},
   playMusic() {},
+  /** Stops the music; resolves when silent. */
+  stopMusic: async () => {},
+  /** Id of the music playing (or waiting for the audio to start), or null. */
+  currentMusic: () => null,
+  /** Notes playing right now, for the jukebox animations (see src/audio/sequencer.js activity). */
+  musicActivity: () => null,
   /** Trainer battle. Resolves 'win' or 'lose'. Default: provisional screen, see overworld-scene. */
   startBattle: null,
   /** Wild battle. Resolves 'win' | 'lose' | 'caught' | 'fled'. */
@@ -17,7 +23,10 @@ const defaults = {
   healParty() {},
   /** Volumes of the options, 0 to 1. */
   setVolumes() {},
-  /** Saves the game; resolves true on success. main.js plugs in src/save/save-system.js. */
+  /**
+   * Saves the game; resolves true on success. Options: { slot: 'manual' | 'auto' }, 'manual' by default.
+   * main.js plugs in src/save/save-system.js.
+   */
   saveGame: async () => false,
 };
 

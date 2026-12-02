@@ -1,6 +1,6 @@
 // Exploration scene: player input, NPCs, trainers, warps, connections, field actions,
 // event scripts and wild encounters. Rendering lives in world-renderer.js.
-import { METATILE, SCREEN_WIDTH } from '../engine/constants.js';
+import { METATILE, SCREEN_HEIGHT, SCREEN_WIDTH } from '../engine/constants.js';
 import { createRng } from '../engine/rng.js';
 import { createCreature } from '../battle/logic/creature.js';
 import { createScheduler } from '../engine/timer.js';
@@ -54,6 +54,9 @@ const BUMP_RECOIL_TIME = 0.1;
 const BANNER_SLIDE = 0.25;
 const BANNER_TIME = 2.5;
 const GLYPH = 8;
+// Automatic save: a small window in the bottom right corner while it is written.
+const AUTOSAVE_LABEL = 'SAUVEGARDE…';
+const AUTOSAVE_INDICATOR_TIME = 1;
 
 export class OverworldScene {
   transparent = false;
@@ -81,6 +84,8 @@ export class OverworldScene {
     this.ambience = new Ambience();
     this.banner = null;
     this.bannerName = null;
+    this.autosavePending = false;
+    this.autosaveIndicator = 0;
     this.scheduler = createScheduler();
     this.rng = createRng(Date.now());
     this.actors = [];
@@ -95,6 +100,7 @@ export class OverworldScene {
   enter(manager) {
     this.manager = manager;
     this.onMapEntered();
+    this.autosavePending = false; // the game was just loaded or started: nothing new to save
     manager.fadeIn({ color: 'black' });
   }
 
@@ -107,6 +113,7 @@ export class OverworldScene {
     this.spawnActors();
     this.updatePlayerSprite();
     this.savePosition();
+    this.autosavePending = true;
     hooks.playMusic(this.map.music);
   }
 
@@ -207,6 +214,7 @@ export class OverworldScene {
     this.animationTime += dt;
     this.bumpCooldown = Math.max(0, this.bumpCooldown - dt);
     this.shakeTime = Math.max(0, this.shakeTime - dt);
+    this.autosaveIndicator = Math.max(0, this.autosaveIndicator - dt);
     this.scheduler.update(dt);
     this.updateAmbience(dt);
 
@@ -220,8 +228,21 @@ export class OverworldScene {
     }
 
     if (this.busy) return;
+    this.flushAutosave();
     for (const actor of this.actors) updateNpc(actor, this.brains.get(actor), dt, this.rng, (a, d) => this.canStep(a, d));
     this.handlePlayerInput(input);
+  }
+
+  /**
+   * Automatic save after a map change, once the player is free again: never during a warp,
+   * a script, a battle or a slide, so the saved state is always a stable one.
+   */
+  flushAutosave() {
+    if (!this.autosavePending || isMoving(this.player) || this.sliding || this.current) return;
+    this.autosavePending = false;
+    if (!getOptions().autosave || this.map.league) return;
+    this.autosaveIndicator = AUTOSAVE_INDICATOR_TIME;
+    hooks.saveGame(this.state, { slot: 'auto' });
   }
 
   updateAmbience(dt) {
@@ -826,6 +847,17 @@ export class OverworldScene {
       shake: this.shakeTime > 0 ? (Math.floor(this.animationTime * 30) % 2 === 0 ? 2 : -2) : 0,
     });
     this.drawBanner(ctx);
+    this.drawAutosaveIndicator(ctx);
+  }
+
+  drawAutosaveIndicator(ctx) {
+    if (this.autosaveIndicator <= 0) return;
+    const width = (Array.from(AUTOSAVE_LABEL).length + 2) * GLYPH;
+    const height = 3 * GLYPH;
+    const x = SCREEN_WIDTH - width;
+    const y = SCREEN_HEIGHT - height;
+    drawWindowFrame(ctx, x, y, width, height);
+    drawText(ctx, AUTOSAVE_LABEL, x + GLYPH, y + GLYPH);
   }
 
   drawBanner(ctx) {

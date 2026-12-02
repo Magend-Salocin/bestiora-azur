@@ -2,8 +2,8 @@ const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('bestiora', {
   isDev: ipcRenderer.sendSync('app:is-dev'),
-  save: (json) => ipcRenderer.invoke('save:write', json),
-  load: () => ipcRenderer.invoke('save:read'),
+  save: (json, slot) => ipcRenderer.invoke('save:write', json, slot),
+  load: (slot) => ipcRenderer.invoke('save:read', slot),
   logError: (report) => ipcRenderer.send('log:error', String(report)),
   reload: () => ipcRenderer.send('window:reload'),
   clearAllData: () => ipcRenderer.invoke('data:clear'),

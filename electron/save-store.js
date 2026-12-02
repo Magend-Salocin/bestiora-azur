@@ -1,11 +1,22 @@
-// Save files on disk (main process): save.json, its backup save.bak.json, atomic writes.
+// Save files on disk (main process): one file and its backup per slot (manual: save.json and
+// save.bak.json, automatic: autosave.json and autosave.bak.json), atomic writes.
 // Only raw text goes through here; parsing, migration and the choice of file are in
 // src/save/save-format.js (renderer).
 const fs = require('node:fs');
 const path = require('node:path');
 
-const MAIN_FILE = 'save.json';
-const BACKUP_FILE = 'save.bak.json';
+const SLOTS = {
+  manual: { main: 'save.json', backup: 'save.bak.json' },
+  auto: { main: 'autosave.json', backup: 'autosave.bak.json' },
+};
+const MAIN_FILE = SLOTS.manual.main;
+const BACKUP_FILE = SLOTS.manual.backup;
+
+function slotFiles(slot = 'manual') {
+  const files = SLOTS[slot];
+  if (!files) throw new Error(`Unknown save slot: ${slot}`);
+  return files;
+}
 
 function readText(file) {
   try {
@@ -40,31 +51,36 @@ function writeAtomic(file, text, { beforeRename } = {}) {
 }
 
 /**
- * Writes a save. The current save.json becomes save.bak.json first, unless it is unreadable
- * (a good backup is never replaced by a broken file). `beforeRename` exists for crash tests.
+ * Writes a save in `slot` ('manual' or 'auto'). The slot's current file becomes its backup first,
+ * unless it is unreadable (a good backup is never replaced by a broken file).
+ * `beforeRename` exists for crash tests.
  */
-function writeSave(directory, json, { beforeRename } = {}) {
+function writeSave(directory, json, { beforeRename, slot } = {}) {
+  const files = slotFiles(slot);
   if (!isJson(json)) throw new Error('Save content is not JSON');
   fs.mkdirSync(directory, { recursive: true });
-  const main = path.join(directory, MAIN_FILE);
+  const main = path.join(directory, files.main);
   const current = readText(main);
-  if (current !== null && isJson(current)) writeAtomic(path.join(directory, BACKUP_FILE), current);
+  if (current !== null && isJson(current)) writeAtomic(path.join(directory, files.backup), current);
   writeAtomic(main, json, { beforeRename });
 }
 
-/** Deletes the save, its backup and their temporary files (TOUT EFFACER). */
+/** Deletes every slot, the backups and their temporary files (TOUT EFFACER). */
 function deleteSave(directory) {
-  for (const name of [MAIN_FILE, BACKUP_FILE]) {
-    for (const file of [name, `${name}.tmp`]) fs.rmSync(path.join(directory, file), { force: true });
+  for (const files of Object.values(SLOTS)) {
+    for (const name of [files.main, files.backup]) {
+      for (const file of [name, `${name}.tmp`]) fs.rmSync(path.join(directory, file), { force: true });
+    }
   }
 }
 
-/** Raw texts of both files, null when a file does not exist. */
-function readSave(directory) {
+/** Raw texts of the slot's file and backup, null when a file does not exist. */
+function readSave(directory, slot) {
+  const files = slotFiles(slot);
   return {
-    main: readText(path.join(directory, MAIN_FILE)),
-    backup: readText(path.join(directory, BACKUP_FILE)),
+    main: readText(path.join(directory, files.main)),
+    backup: readText(path.join(directory, files.backup)),
   };
 }
 
-module.exports = { MAIN_FILE, BACKUP_FILE, writeSave, readSave, writeAtomic, deleteSave };
+module.exports = { MAIN_FILE, BACKUP_FILE, SLOTS, writeSave, readSave, writeAtomic, deleteSave };

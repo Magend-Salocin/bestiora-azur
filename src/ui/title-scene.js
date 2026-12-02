@@ -1,6 +1,7 @@
 // Title screen: logo, Azurel floating as a silhouette and revealing its colors every few
 // seconds, a parade of random bestioles along the bottom, « APPUYEZ SUR START » blinking.
-// Then CONTINUER (when a save exists), NOUVELLE PARTIE, OPTIONS.
+// Then CONTINUER (when a save exists), REPRISE AUTO (when the automatic save is the most recent),
+// NOUVELLE PARTIE, OPTIONS, TOUT EFFACER.
 import { SCREEN_HEIGHT, SCREEN_WIDTH } from '../engine/constants.js';
 import { createRng } from '../engine/rng.js';
 import { CREATURES } from '../data/creatures.js';
@@ -45,12 +46,13 @@ export class TitleScene {
   blocksInput = true;
 
   /**
-   * onChoice(choice) is called with 'continue', 'new' or 'reset' (TOUT EFFACER, confirmed twice).
-   * hasSave tells whether CONTINUER is shown.
+   * onChoice(choice) is called with 'continue', 'autosave', 'new' or 'reset' (TOUT EFFACER, confirmed twice).
+   * hasSave tells whether CONTINUER is shown, hasAutosave whether REPRISE AUTO is.
    * notice: text id shown once when the title appears (save loaded from its backup, unreadable save).
    */
-  constructor({ hasSave = false, notice = null, onChoice }) {
+  constructor({ hasSave = false, hasAutosave = false, notice = null, onChoice }) {
     this.hasSave = hasSave;
+    this.hasAutosave = hasAutosave;
     this.notice = notice;
     this.onChoice = onChoice;
     this.time = 0;
@@ -91,7 +93,13 @@ export class TitleScene {
   }
 
   get entries() {
-    return [...(this.hasSave ? [{ id: 'continue', label: 'CONTINUER' }] : []), { id: 'new', label: 'NOUVELLE PARTIE' }, { id: 'options', label: 'OPTIONS' }, { id: 'reset', label: 'TOUT EFFACER' }];
+    return [
+      ...(this.hasSave ? [{ id: 'continue', label: 'CONTINUER' }] : []),
+      ...(this.hasAutosave ? [{ id: 'autosave', label: 'REPRISE AUTO' }] : []),
+      { id: 'new', label: 'NOUVELLE PARTIE' },
+      { id: 'options', label: 'OPTIONS' },
+      { id: 'reset', label: 'TOUT EFFACER' },
+    ];
   }
 
   async select(id) {

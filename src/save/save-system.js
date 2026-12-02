@@ -1,25 +1,29 @@
 // Renderer side of the save: sends the serialized save to the main process (atomic file write)
-// and reads it back. Without the Electron bridge (tests in a browser), uses localStorage.
+// and reads it back. Two slots: 'manual' (SAUVER) and 'auto' (automatic save on map change).
+// Without the Electron bridge (tests in a browser), uses localStorage.
 import { getOptions } from '../state/options.js';
 import { chooseSave, serializeSave } from './save-format.js';
 
-/** Key of the interim save (before prompt 12), still imported once as a version 1 save. */
-const LEGACY_STORAGE_KEY = 'bestiora-save';
+/**
+ * Browser storage keys. The manual one is also the interim save (before prompt 12), still
+ * imported once as a version 1 save.
+ */
+const STORAGE_KEYS = { manual: 'bestiora-save', auto: 'bestiora-autosave' };
 
-function readLegacySave() {
+function readStoredSave(slot) {
   try {
-    return localStorage.getItem(LEGACY_STORAGE_KEY);
+    return localStorage.getItem(STORAGE_KEYS[slot]);
   } catch {
     return null;
   }
 }
 
-/** Writes the game. Resolves true on success. */
-export async function writeGameSave(state) {
+/** Writes the game in `slot` ('manual' or 'auto'). Resolves true on success. */
+export async function writeGameSave(state, { slot = 'manual' } = {}) {
   const json = serializeSave(state, { options: getOptions() });
   try {
-    if (window.bestiora?.save) return (await window.bestiora.save(json)).ok === true;
-    localStorage.setItem(LEGACY_STORAGE_KEY, json);
+    if (window.bestiora?.save) return (await window.bestiora.save(json, slot)).ok === true;
+    localStorage.setItem(STORAGE_KEYS[slot], json);
     return true;
   } catch {
     return false;
@@ -51,14 +55,14 @@ export async function clearAllData() {
   }
 }
 
-/** Reads the save: { status: 'none' | 'ok' | 'backup' | 'corrupt', save?, error? } (see chooseSave). */
-export async function readGameSave() {
+/** Reads a slot: { status: 'none' | 'ok' | 'backup' | 'corrupt', save?, error? } (see chooseSave). */
+export async function readGameSave(slot = 'manual') {
   let files = { main: null, backup: null };
   try {
-    if (window.bestiora?.load) files = (await window.bestiora.load()) ?? files;
+    if (window.bestiora?.load) files = (await window.bestiora.load(slot)) ?? files;
   } catch {
-    // Treated as no save file; the legacy save may still exist.
+    // Treated as no save file; the browser save may still exist.
   }
-  if (files.main === null && files.backup === null) files = { main: readLegacySave(), backup: null };
+  if (files.main === null && files.backup === null) files = { main: readStoredSave(slot), backup: null };
   return chooseSave(files);
 }

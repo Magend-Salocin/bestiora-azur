@@ -147,10 +147,10 @@ function registerIpc() {
     }
   });
 
-  ipcMain.handle('save:write', (event, json) => {
+  ipcMain.handle('save:write', (event, json, slot = 'manual') => {
     try {
       const beforeRename = simulateSaveCrash ? () => process.kill(process.pid, 'SIGKILL') : undefined;
-      writeSave(userData(), json, { beforeRename });
+      writeSave(userData(), json, { beforeRename, slot });
       return { ok: true };
     } catch (error) {
       writeErrorLog(`save:write ${error.stack ?? error.message}`);
@@ -171,9 +171,9 @@ function registerIpc() {
     }
   });
 
-  ipcMain.handle('save:read', () => {
+  ipcMain.handle('save:read', (event, slot = 'manual') => {
     try {
-      return readSave(userData());
+      return readSave(userData(), slot);
     } catch (error) {
       writeErrorLog(`save:read ${error.stack ?? error.message}`);
       return { main: null, backup: null };

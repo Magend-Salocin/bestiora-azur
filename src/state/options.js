@@ -23,6 +23,7 @@ export const DEFAULT_OPTIONS = {
   gamepadBindings: null, // { button: [gamepad button index] }, null = defaults
   reduceFlashes: false, // battle blinks become a small shift, no flashing transition
   touchControls: 'auto',
+  autosave: true, // saves in the automatic slot after each map change
 };
 
 let current = { ...DEFAULT_OPTIONS };
@@ -47,6 +48,7 @@ export function normalizeOptions(raw = {}) {
   if (raw.gamepadBindings && typeof raw.gamepadBindings === 'object') options.gamepadBindings = raw.gamepadBindings;
   if (typeof raw.reduceFlashes === 'boolean') options.reduceFlashes = raw.reduceFlashes;
   if (TOUCH_MODES.includes(raw.touchControls)) options.touchControls = raw.touchControls;
+  if (typeof raw.autosave === 'boolean') options.autosave = raw.autosave;
   return options;
 }
 
