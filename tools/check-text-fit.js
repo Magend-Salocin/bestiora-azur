@@ -76,7 +76,7 @@ export function checkTextFit(data) {
   for (const map of Object.values(data.worldMaps)) {
     if (!map.flyPoint && !FALLBACK_PLACES.includes(map.id)) continue;
     checkLine(`carte ${map.id} (bandeau des crédits)`, map.name, 'creditsPlace', errors);
-    checkLine(`carte ${map.id} (liste du Cerf-volant)`, map.name, 'flyList', errors);
+    checkLine(`carte ${map.id} (carte du Cerf-volant)`, map.name, 'flyList', errors);
   }
   checkLine('menu START (nom du joueur)', variables.PLAYER, 'startMenu', errors);
   for (const label of ['BESTIAIRE', 'BESTIOLES', 'OPTIONS']) checkLine(`menu START (${label})`, label, 'startMenu', errors);

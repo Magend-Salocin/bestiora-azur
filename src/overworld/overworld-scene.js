@@ -37,8 +37,7 @@ import { computeCamera, createWorld, edgeOf, toNeighborCoordinates } from './wor
 import { renderWorld } from './world-renderer.js';
 import { ENCOUNTER_MUSIC } from '../data/music.js';
 import { daycareStep } from '../state/daycare.js';
-import { ListMenu } from '../ui/components/list-menu.js';
-import { withMenuLayer } from '../ui/components/menu-layer.js';
+import { openRegionMap } from '../ui/region-map-screen.js';
 import { say } from '../ui/messages.js';
 import { runTrade } from '../ui/services.js';
 import { openStartMenu } from '../ui/start-menu.js';
@@ -792,6 +791,7 @@ export class OverworldScene {
       canSave: () => !this.map.league,
       canFly: () => this.fieldStatus('fly') === 'ok' && !this.isDungeon() && this.state.visitedTowns.length > 0,
       fly: () => this.chooseFlyDestination(),
+      flyTo: (townId) => this.flyTo(townId),
       // No Fil d'Ariane inside the League: once the door is passed, there is no way back.
       canEscape: () => this.isDungeon() && !this.map.league && Boolean(this.state.escapePoint),
       escape: async () => {
@@ -808,17 +808,18 @@ export class OverworldScene {
   }
 
   async chooseFlyDestination() {
-    const towns = this.state.visitedTowns.map((id) => getMapDefinition(id));
-    if (towns.length === 0) {
+    if (this.state.visitedTowns.length === 0) {
       await say(this.manager, 'fly_none');
       return;
     }
-    const index = await withMenuLayer(this.manager, (layer) =>
-      layer.open(new ListMenu(towns.map((town) => ({ label: town.name })), { x: 0, y: 0, width: 160, rows: Math.min(6, towns.length) })));
-    if (index === null) return;
-    const town = towns[index];
+    const town = await openRegionMap(this.manager, this.state, { canTravel: true });
+    if (town) await this.flyTo(town);
+  }
+
+  async flyTo(townId) {
+    const { flyPoint } = getMapDefinition(townId);
     hooks.playSfx('fly');
-    await this.doWarp(town.id, town.flyPoint.x, town.flyPoint.y, 'down');
+    await this.doWarp(townId, flyPoint.x, flyPoint.y, 'down');
   }
 
   // ---- Render ------------------------------------------------------------

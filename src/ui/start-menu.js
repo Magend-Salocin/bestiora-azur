@@ -1,4 +1,4 @@
-// Start menu (window on the right): BESTIAIRE (once obtained), BESTIOLES, SAC, {PLAYER},
+// Start menu (window on the right): BESTIAIRE (once obtained), BESTIOLES, SAC, CARTE, {PLAYER},
 // SAUVER, OPTIONS, FERMER. Hidden entries are not shown. `field` gives the map actions.
 import { hasFlag } from '../state/game-state.js';
 import { openBag } from './bag-menu.js';
@@ -9,6 +9,7 @@ import { openOptions } from './options-screen.js';
 import { openPartyMenu } from './party-menu.js';
 import { openTrainerCard } from './trainer-card.js';
 import { runSaveMenu } from './save-menu.js';
+import { openRegionMap } from './region-map-screen.js';
 
 export const BESTIARY_FLAG = 'has_bestiary';
 /** Wide enough for a player name of NAME_MAX_LENGTH letters (checked by tools/check-text-fit.js). */
@@ -18,13 +19,13 @@ export function startMenuEntries(state) {
   const entries = [];
   if (hasFlag(state, BESTIARY_FLAG)) entries.push({ id: 'bestiary', label: 'BESTIAIRE' });
   if (state.party.length > 0) entries.push({ id: 'party', label: 'BESTIOLES' });
-  entries.push({ id: 'bag', label: 'SAC' }, { id: 'card', label: state.player.name.toUpperCase() });
+  entries.push({ id: 'bag', label: 'SAC' }, { id: 'map', label: 'CARTE' }, { id: 'card', label: state.player.name.toUpperCase() });
   entries.push({ id: 'save', label: 'SAUVER' }, { id: 'options', label: 'OPTIONS' }, { id: 'close', label: 'FERMER' });
   return entries;
 }
 
 /**
- * field: { save(), canSave(), fly(), canFly(), escape(), canEscape() }.
+ * field: { save(), canSave(), fly(), canFly(), flyTo(mapId), escape(), canEscape() }.
  * Resolves with a map action to run after the menu closed (fly, escape), or null.
  */
 export function openStartMenu(manager, state, field) {
@@ -42,6 +43,10 @@ export function openStartMenu(manager, state, field) {
       else if (id === 'card') await openTrainerCard(manager, state);
       else if (id === 'options') await openOptions(manager);
       else if (id === 'save') await runSaveMenu(manager, layer, state, field);
+      else if (id === 'map') {
+        const town = await openRegionMap(manager, state, { canTravel: field.canFly() });
+        if (town) return () => field.flyTo(town);
+      }
       else {
         const result = id === 'party' ? await openPartyMenu(manager, state, field) : await openBag(manager, state, field);
         if (result?.action) return result.action;

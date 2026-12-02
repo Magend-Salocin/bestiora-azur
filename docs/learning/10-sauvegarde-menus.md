@@ -93,7 +93,8 @@ Les menus sont dans [src/ui/](../../src/ui/). Chaque écran est son propre fichi
 | `intro-scene.js` | l'introduction de la professeure, le choix du nom |
 | `name-entry.js` | le clavier à l'écran pour écrire un nom |
 | `starter-choice.js` | le choix de la première bestiole |
-| `start-menu.js` | le menu START : BESTIAIRE, BESTIOLES, SAC, ton nom, SAUVER, OPTIONS |
+| `start-menu.js` | le menu START : BESTIAIRE, BESTIOLES, SAC, CARTE, ton nom, SAUVER, OPTIONS |
+| `region-map-screen.js` | la carte de Brumeval ; avec le Cerf-Volant et le badge Ombre, A sur une ville visitée y emmène |
 | `party-screen.js`, `party-menu.js` | ton équipe |
 | `summary-screen.js` | la fiche détaillée d'une bestiole |
 | `bag-menu.js` | le sac |

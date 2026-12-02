@@ -4,11 +4,12 @@
 import { SCREEN_HEIGHT, SCREEN_WIDTH } from '../engine/constants.js';
 import { CREATURES } from '../data/creatures.js';
 import { ALL_MAPS } from '../data/maps/index.js';
-import { LAND, REGION_SIZE, ZONES, zonesOfSpecies } from '../data/region.js';
+import { REGION_SIZE, placeLinks, regionPlaces, zonesOfSpecies } from '../data/region.js';
 import { drawSprite } from '../gfx/draw.js';
 import { drawText } from '../gfx/font.js';
 import { getColor } from '../gfx/palette.js';
 import { PromiseScene, moveCursor, scrollOffset } from './menu-cursor.js';
+import { drawRegionBackground, fillMarker } from './region-drawing.js';
 import { wrapParagraph } from './text-layout.js';
 import { drawWindowFrame } from './window-frame.js';
 import { hooks } from '../overworld/hooks.js';
@@ -16,6 +17,8 @@ import { hooks } from '../overworld/hooks.js';
 const VISIBLE_ROWS = 7;
 const DESCRIPTION_LINES = 3;
 const REGION_ORIGIN = { x: 0, y: 16 };
+const PLACES = regionPlaces(ALL_MAPS);
+const LINKS = placeLinks(PLACES, ALL_MAPS);
 
 export function bestiaryCounts(bestiary) {
   return { seen: Object.keys(bestiary.seen).length, caught: Object.keys(bestiary.caught).length };
@@ -114,21 +117,14 @@ export class BestiaryScreen extends PromiseScene {
   }
 
   renderZones(ctx) {
-    const { cell } = REGION_SIZE;
     const { x: ox, y: oy } = REGION_ORIGIN;
     drawText(ctx, `ZONES : ${this.species.name}`, 0, 2);
-    ctx.fillStyle = getColor(1);
-    ctx.fillRect(ox, oy, REGION_SIZE.columns * cell, REGION_SIZE.rows * cell);
-    ctx.fillStyle = getColor(0);
-    for (const land of LAND) ctx.fillRect(ox + land.x * cell, oy + land.y * cell, land.w * cell, land.h * cell);
-    ctx.fillStyle = getColor(2);
-    for (const zone of ZONES) ctx.fillRect(ox + zone.x * cell + 2, oy + zone.y * cell + 2, zone.w * cell - 4, zone.h * cell - 4);
-    const zones = zonesOfSpecies(this.species.id, ALL_MAPS);
-    if (Math.floor(this.time * 3) % 2 === 0) {
-      ctx.fillStyle = getColor(3);
-      for (const zone of zones) ctx.fillRect(ox + zone.x * cell, oy + zone.y * cell, zone.w * cell, zone.h * cell);
-    }
-    drawText(ctx, zones.length === 0 ? 'Zone inconnue.' : zones[0].name, 0, 132);
+    drawRegionBackground(ctx, REGION_SIZE, LINKS, PLACES, ox, oy);
+    for (const place of PLACES) fillMarker(ctx, place, 2, ox, oy);
+    const names = new Set(zonesOfSpecies(this.species.id, ALL_MAPS).map((zone) => zone.name));
+    const places = PLACES.filter((place) => names.has(place.name));
+    if (Math.floor(this.time * 3) % 2 === 0) for (const place of places) fillMarker(ctx, place, 3, ox, oy, 1);
+    drawText(ctx, places.length === 0 ? 'Zone inconnue.' : places[0].name, 0, 132);
   }
 }
 
