@@ -101,7 +101,8 @@ Les menus sont dans [src/ui/](../../src/ui/). Chaque écran est son propre fichi
 | `storage-menu.js` | le stockage des Haltes |
 | `shop-menu.js` | la boutique des Comptoirs |
 | `trainer-card.js` | ta carte de dresseur, avec tes badges |
-| `options-screen.js` | les options |
+| `options-screen.js` | les options, en onglets JEU, SON, ÉCRAN, TOUCHES |
+| `jukebox-scene.js` | le jukebox (onglet SON) : liste des musiques et animations en rythme |
 | `evolution-scene.js` | l'animation d'évolution |
 | `ending-screens.js` | le Panthéon, les crédits et le diplôme |
 | `error-scene.js` | l'écran affiché si le jeu plante |

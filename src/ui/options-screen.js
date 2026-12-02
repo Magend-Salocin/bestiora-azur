@@ -1,5 +1,7 @@
-// Options screen: left/right change a value, A on TOUCHES / MANETTE remaps the keyboard or the
-// gamepad (one press per button, in the order of BUTTONS), B saves and closes.
+// Options screen in four tabs (JEU, SON, ÉCRAN, TOUCHES). On the tab bar, left/right change the
+// tab; SELECT changes it from anywhere. On a row, left/right change the value, A on CLAVIER /
+// MANETTE remaps the keyboard or the gamepad (one press per button, in the order of BUTTONS),
+// A on JUKEBOX opens the jukebox. B saves and closes.
 import { SCREEN_HEIGHT, SCREEN_WIDTH } from '../engine/constants.js';
 import { BUTTONS } from '../engine/constants.js';
 import { drawText } from '../gfx/font.js';
@@ -9,25 +11,33 @@ import {
 } from '../state/options.js';
 import { setTouchControlsMode } from './touch-controls.js';
 import { setTextSpeed } from './dialog-box.js';
+import { openJukebox } from './jukebox-scene.js';
 import { hooks } from '../overworld/hooks.js';
 import { PromiseScene, moveCursor } from './menu-cursor.js';
 import { drawWindowFrame } from './window-frame.js';
 
 const TEXT_SPEED_LABELS = { slow: 'LENT', medium: 'MOYEN', fast: 'RAPIDE', instant: 'INSTANT' };
 const BUTTON_LABELS = { up: 'HAUT', down: 'BAS', left: 'GAUCHE', right: 'DROITE', a: 'A', b: 'B', start: 'START', select: 'SELECT' };
-const ROWS = [
-  'textSpeed', 'battleAnimations', 'reduceFlashes', 'battleStyle', 'battleUi', 'musicVolume', 'sfxVolume', 'palette',
-  'windowScale', 'fullscreen', 'touchControls', 'keys', 'gamepad',
+/** Tab labels are sized so that the four tabs fill the screen width exactly. */
+export const TABS = [
+  { label: 'JEU', rows: ['textSpeed', 'battleAnimations', 'battleStyle', 'battleUi', 'autosave'] },
+  { label: 'SON', rows: ['musicVolume', 'sfxVolume', 'jukebox'] },
+  { label: 'ÉCRAN', rows: ['palette', 'windowScale', 'fullscreen', 'reduceFlashes', 'touchControls'] },
+  { label: 'TOUCHES', rows: ['keys', 'gamepad'] },
 ];
 const ROW_LABELS = {
   textSpeed: 'TEXTE', battleAnimations: 'ANIMATIONS', reduceFlashes: 'FLASHS RÉDUITS', battleStyle: 'STYLE', battleUi: 'COMBAT',
-  musicVolume: 'MUSIQUE', sfxVolume: 'EFFETS', palette: 'PALETTE', windowScale: 'TAILLE', fullscreen: 'PLEIN ÉCRAN',
-  touchControls: 'TACTILE', keys: 'TOUCHES', gamepad: 'MANETTE',
+  musicVolume: 'MUSIQUE', sfxVolume: 'EFFETS', jukebox: 'JUKEBOX', palette: 'PALETTE', windowScale: 'TAILLE',
+  fullscreen: 'PLEIN ÉCRAN', touchControls: 'TACTILE', autosave: 'SAUV. AUTO', keys: 'CLAVIER', gamepad: 'MANETTE',
 };
 const TOUCH_LABELS = { auto: 'AUTO', on: 'OUI', off: 'NON' };
 const BATTLE_UI_LABELS = { classique: 'CLASSIQUE', moderne: 'MODERNE', dynamique: 'DYNAMIQUE', epuree: 'ÉPURÉE' };
-const FIRST_ROW_Y = 6;
-const ROW_HEIGHT = 10;
+const TAB_PADDING = 2;
+/** Multiple of 8: the window under the tabs must have a height in whole tiles. */
+export const TAB_HEIGHT = 16;
+const FIRST_ROW_Y = TAB_HEIGHT + 12;
+const ROW_HEIGHT = 14;
+const TAB_HINT = 'SELECT : ONGLET';
 
 let targets = { input: null };
 
@@ -92,7 +102,10 @@ export class OptionsScene extends PromiseScene {
   constructor() {
     super();
     this.options = { ...getOptions() };
-    this.index = 0;
+    this.tab = 0;
+    this.index = 1; // 0 is the tab bar, then the rows of the tab
+    this.busy = false; // while the jukebox is open
+    this.time = 0;
     this.remapping = null; // index in BUTTONS while waiting for a key or a gamepad button
     this.remapDevice = null; // 'keys' | 'gamepad'
     this.onKey = null;
@@ -112,6 +125,7 @@ export class OptionsScene extends PromiseScene {
     else if (row === 'windowScale') o.windowScale = clampStep(o.windowScale, OPTION_LIMITS.windowScale, delta);
     else if (row === 'fullscreen') o.fullscreen = !o.fullscreen;
     else if (row === 'touchControls') o.touchControls = cycle(TOUCH_MODES, o.touchControls, delta);
+    else if (row === 'autosave') o.autosave = !o.autosave;
     else return;
     applyOptions(setOptions(o));
   }
@@ -159,19 +173,47 @@ export class OptionsScene extends PromiseScene {
     applyOptions(setOptions(this.options));
   }
 
+  get rows() {
+    return TABS[this.tab].rows;
+  }
+
+  /** Row under the cursor, or null on the tab bar. */
+  get row() {
+    return this.index === 0 ? null : this.rows[this.index - 1];
+  }
+
+  changeTab(delta) {
+    this.tab = (this.tab + delta + TABS.length) % TABS.length;
+    this.index = Math.min(this.index, this.rows.length);
+  }
+
+  async openJukebox() {
+    this.busy = true;
+    await openJukebox(this.manager);
+    this.busy = false;
+  }
+
   update(dt, input) {
+    this.time += dt;
     this.noGamepadTime = Math.max(0, (this.noGamepadTime ?? 0) - dt);
+    if (this.busy) return;
     if (this.remapping !== null) {
       if (this.remapDevice === 'gamepad') this.updateGamepadRemap();
       return;
     }
-    this.index = moveCursor(this.index, ROWS.length, input);
-    const row = ROWS[this.index];
+    if (input.justPressed('select')) this.changeTab(1);
+    this.index = moveCursor(this.index, this.rows.length + 1, input);
+    const { row } = this;
     const delta = (input.repeat('right') ? 1 : 0) - (input.repeat('left') ? 1 : 0);
-    if (delta) this.change(row, delta);
+    if (delta) {
+      if (row === null) this.changeTab(delta);
+      else this.change(row, delta);
+    }
     if (input.justPressed('a')) {
-      if (row === 'keys') this.startRemap();
+      if (row === null) this.changeTab(1);
+      else if (row === 'keys') this.startRemap();
       else if (row === 'gamepad') this.startGamepadRemap();
+      else if (row === 'jukebox') this.openJukebox();
       else this.change(row, 1);
     }
     if (input.justPressed('b')) {
@@ -194,6 +236,7 @@ export class OptionsScene extends PromiseScene {
       case 'windowScale': return `×${o.windowScale}`;
       case 'fullscreen': return o.fullscreen ? 'OUI' : 'NON';
       case 'touchControls': return TOUCH_LABELS[o.touchControls];
+      case 'autosave': return o.autosave ? 'OUI' : 'NON';
       default: return '';
     }
   }
@@ -201,10 +244,12 @@ export class OptionsScene extends PromiseScene {
   render(ctx) {
     ctx.fillStyle = getColor(0);
     ctx.fillRect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
-    drawWindowFrame(ctx, 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
-    ROWS.forEach((row, index) => {
+    this.renderTabs(ctx);
+    drawWindowFrame(ctx, 0, TAB_HEIGHT, SCREEN_WIDTH, SCREEN_HEIGHT - TAB_HEIGHT);
+    drawText(ctx, TAB_HINT, Math.floor((SCREEN_WIDTH - Array.from(TAB_HINT).length * 8) / 2), SCREEN_HEIGHT - 18, 2);
+    this.rows.forEach((row, index) => {
       const y = FIRST_ROW_Y + index * ROW_HEIGHT;
-      if (index === this.index) drawText(ctx, '▶', 8, y);
+      if (index + 1 === this.index) drawText(ctx, '▶', 8, y);
       drawText(ctx, ROW_LABELS[row], 16, y);
       const value = this.value(row);
       drawText(ctx, value, 152 - Array.from(value).length * 8, y);
@@ -217,6 +262,23 @@ export class OptionsScene extends PromiseScene {
       drawWindowFrame(ctx, 0, 104, SCREEN_WIDTH, 40);
       drawText(ctx, 'Aucune manette.', 8, 116);
     }
+  }
+
+  /** Active tab drawn dark, the others light; underlined when the cursor is on the tab bar. */
+  renderTabs(ctx) {
+    let x = 0;
+    TABS.forEach((tab, index) => {
+      const width = Array.from(tab.label).length * 8 + TAB_PADDING * 2;
+      const active = index === this.tab;
+      ctx.fillStyle = getColor(active ? 3 : 1);
+      ctx.fillRect(x, 0, width, TAB_HEIGHT);
+      drawText(ctx, tab.label, x + TAB_PADDING, 4, active ? 0 : 3);
+      if (active && this.index === 0 && Math.floor(this.time * 2.5) % 2 === 0) {
+        ctx.fillStyle = getColor(0);
+        ctx.fillRect(x + TAB_PADDING, TAB_HEIGHT - 3, width - TAB_PADDING * 2, 1);
+      }
+      x += width;
+    });
   }
 }
 

@@ -150,7 +150,15 @@ async function boot() {
     registerOptionTargets({ input });
     installTouchControls(input);
     audio = createAudioSystem();
-    setHooks({ playMusic: audio.playMusic, playSfx: audio.playSfx, setVolumes: audio.setVolumes, saveGame: writeGameSave });
+    setHooks({
+      playMusic: audio.playMusic,
+      stopMusic: audio.stopMusic,
+      currentMusic: () => audio.currentMusic,
+      musicActivity: audio.musicActivity,
+      playSfx: audio.playSfx,
+      setVolumes: audio.setVolumes,
+      saveGame: writeGameSave,
+    });
     hasOptionsFile = await loadAndApplyOptions();
     await loadAtlases((loaded, total) => loading.setProgress(loaded, total));
     installBattleHooks(scenes);

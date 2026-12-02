@@ -1,8 +1,12 @@
 // Music sequencer: schedules parsed tracks 100 ms ahead on the AudioContext clock (stable tempo
 // whatever the frame rate), loops, fades out, and reports the position for resuming later.
+import { TICKS_PER_QUARTER } from './track-parser.js';
+
 const LOOKAHEAD = 0.1;
 const TIMER_INTERVAL = 25;
 const START_DELAY = 0.05;
+/** Notes kept after their end for activity(), in seconds (the jukebox animations fade them out). */
+const ACTIVITY_MEMORY = 1;
 
 /** First event index at or after `tick` in each channel. */
 function firstIndexAt(events, tick) {
@@ -25,6 +29,7 @@ export function createSequencer(synth) {
   let current = null;
   let active = [];
   let timer = null;
+  let heard = []; // { channel, event, start, end } of the music notes, for activity()
 
   function startTrack(track, { startTick = 0, onEnd = null } = {}) {
     const startTime = ctx.currentTime + START_DELAY - startTick * track.secondsPerTick;
@@ -61,12 +66,15 @@ export function createSequencer(synth) {
         const time = startTime + cursor.offset + event.tick * spt;
         if (time >= horizon) break;
         if (time >= ctx.currentTime - 0.01) {
-          active.push(synth.scheduleNote(cursor.channel, event, time, time + event.ticks * spt, 'music'));
+          const end = time + event.ticks * spt;
+          active.push(synth.scheduleNote(cursor.channel, event, time, end, 'music'));
+          heard.push({ channel: cursor.channel, event, start: time, end });
         }
         cursor.index += 1;
       }
     }
     active = active.filter((note) => note.end > ctx.currentTime);
+    heard = heard.filter((note) => note.end > ctx.currentTime - ACTIVITY_MEMORY);
     const finished = !track.loop && ctx.currentTime >= startTime + track.duration;
     if (finished) {
       const { onEnd } = current;
@@ -85,10 +93,41 @@ export function createSequencer(synth) {
     return track.loopTick + ((elapsed - track.loopTick) % loopLength);
   }
 
+  /**
+   * What the music plays right now, for animations: { id, tempo, tick, ticksPerBeat, elapsed, notes },
+   * notes being the last started note of each channel { channel, midi, noise, volume, age, length },
+   * age and length in seconds. Null when no music plays.
+   */
+  function activity() {
+    if (!current) return null;
+    const now = ctx.currentTime;
+    const lastByChannel = new Map();
+    for (const note of heard) {
+      if (note.start <= now) lastByChannel.set(note.channel, note);
+    }
+    const notes = [...lastByChannel.values()].map(({ channel, event, start, end }) => ({
+      channel,
+      midi: event.midi ?? null,
+      noise: event.noise ?? null,
+      volume: event.volume,
+      age: now - start,
+      length: end - start,
+    }));
+    return {
+      id: current.track.id,
+      tempo: current.track.tempo,
+      tick: position(),
+      ticksPerBeat: TICKS_PER_QUARTER,
+      elapsed: Math.max(0, now - current.startTime),
+      notes,
+    };
+  }
+
   /** Stops right now (short ramp, no click) and forgets the track. */
   function stop() {
     synth.cut(active);
     active = [];
+    heard = [];
     current = null;
   }
 
@@ -125,6 +164,7 @@ export function createSequencer(synth) {
     stop,
     fadeOut,
     position,
+    activity,
     get currentId() {
       return current?.track.id ?? null;
     },

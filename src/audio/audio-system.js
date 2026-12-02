@@ -122,6 +122,8 @@ export function createAudioSystem() {
     stopMusic,
     playSfx,
     setVolumes,
+    /** See sequencer.activity(). */
+    musicActivity: () => sequencer?.activity() ?? null,
     get currentMusic() {
       return sequencer?.currentId ?? wanted;
     },
