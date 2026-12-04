@@ -24,6 +24,8 @@ const previewMoves = Boolean(captureDirectory) && process.argv.includes('--moves
 const previewLinks = Boolean(captureDirectory) && process.argv.includes('--links');
 // --luminas (with --capture): Lumina screens (docs/design/LUMINAS.md, section 8).
 const previewLuminas = Boolean(captureDirectory) && process.argv.includes('--luminas');
+// --ui (with --capture): every screen of the interface overhaul (docs/design/INTERFACE.md).
+const previewUi = Boolean(captureDirectory) && process.argv.includes('--ui');
 const devTask = captureDirectory || measurePerf;
 
 const WINDOW_WIDTH = 640;
@@ -101,7 +103,7 @@ function createWindow() {
 async function runDevTask(win) {
   const { captureScreens, measurePerformance } = require('./dev-tasks.js');
   try {
-    if (captureDirectory) await captureScreens(win, captureDirectory, { preview: Boolean(previewSpecies), trainer: Boolean(previewTrainer), moves: previewMoves, links: previewLinks, luminas: previewLuminas });
+    if (captureDirectory) await captureScreens(win, captureDirectory, { preview: Boolean(previewSpecies), trainer: Boolean(previewTrainer), moves: previewMoves, links: previewLinks, luminas: previewLuminas, ui: previewUi });
     else await measurePerformance(win);
     app.exit(0);
   } catch (error) {

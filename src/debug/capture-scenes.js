@@ -19,6 +19,7 @@ import { LINK_CHOICE_BOX, LinkChoiceScreen, LinkPreviewScene } from '../ui/link-
 import { LuminaCollectionScreen, LuminaEquipScreen } from '../ui/luminas-screen.js';
 import { LINKS_PAGE, LUMINAS_PAGE, SummaryScreen } from '../ui/summary-screen.js';
 import { TeamLinksScreen } from '../ui/team-links-screen.js';
+import { UI_STEPS, runUiStep } from './capture-ui.js';
 
 export const CAPTURE_STEPS = ['title', 'town', 'menu', 'battle'];
 
@@ -56,6 +57,7 @@ export async function runCaptureStep(step, { scenes, getOverworld, startGame }) 
   if (Object.hasOwn(MOVE_STEPS, step)) return runMoveStep(step, { scenes, startGame });
   if (LINK_STEPS.includes(step)) return runLinkStep(step, { scenes, startGame });
   if (LUMINA_STEPS.includes(step)) return runLuminaStep(step, { scenes, startGame });
+  if (UI_STEPS.includes(step)) return runUiStep(step, { scenes, getOverworld, startGame });
   throw new Error(`Unknown capture step: ${step}`);
 }
 

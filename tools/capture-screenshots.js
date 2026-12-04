@@ -53,6 +53,9 @@ if (previewLinks) OUTPUT_DIR = path.join(ROOT, 'docs', 'design', 'liens-rendus')
 // --luminas: Lumina screens, in docs/design/luminas-rendus/ (compared with the mockups of LUMINAS.md).
 const previewLuminas = process.argv.includes('--luminas');
 if (previewLuminas) OUTPUT_DIR = path.join(ROOT, 'docs', 'design', 'luminas-rendus');
+// --ui: every screen of the interface overhaul, in docs/design/interface-rendus/ (INTERFACE.md).
+const previewUi = process.argv.includes('--ui');
+if (previewUi) OUTPUT_DIR = path.join(ROOT, 'docs', 'design', 'interface-rendus');
 const SCALE = 4;
 
 /** Nearest neighbor enlargement of a PNG buffer. */
@@ -68,7 +71,7 @@ export function enlargePng(buffer, scale) {
   return PNG.sync.write(target);
 }
 
-const result = runElectron(['--dev', `--capture=${OUTPUT_DIR}`, ...(previewSpecies ? [`--preview=${previewSpecies.id}`] : []), ...(previewTrainer ? [`--trainer=${previewTrainer.id}`] : []), ...(previewMoves ? ['--moves'] : []), ...(previewLinks ? ['--links'] : []), ...(previewLuminas ? ['--luminas'] : [])], { timeout: previewMoves ? 600000 : undefined });
+const result = runElectron(['--dev', `--capture=${OUTPUT_DIR}`, ...(previewSpecies ? [`--preview=${previewSpecies.id}`] : []), ...(previewTrainer ? [`--trainer=${previewTrainer.id}`] : []), ...(previewMoves ? ['--moves'] : []), ...(previewLinks ? ['--links'] : []), ...(previewLuminas ? ['--luminas'] : []), ...(previewUi ? ['--ui'] : [])], { timeout: previewMoves ? 600000 : undefined });
 if (result.status !== 0) {
   process.stderr.write(`La capture a échoué (code ${result.status ?? result.signal}).\n`);
   process.exit(1);
