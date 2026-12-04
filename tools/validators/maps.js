@@ -95,7 +95,10 @@ function checkEntities(map, data, label) {
   const flags = new Set();
   for (const item of [...(map.items ?? []), ...(map.hiddenItems ?? [])]) {
     inside(item, 'objet');
-    if (!data.items.some((entry) => entry.id === item.item)) errors.push(`${label} : objet inconnu « ${item.item} »`);
+    if (item.lumina !== undefined) {
+      if (item.item !== undefined) errors.push(`${label} : objet ${at(item)} avec item et lumina`);
+      if (item.lumina !== 'draw' && !data.luminas.some((entry) => entry.id === item.lumina)) errors.push(`${label} : Lumina inconnue « ${item.lumina} »`);
+    } else if (!data.items.some((entry) => entry.id === item.item)) errors.push(`${label} : objet inconnu « ${item.item} »`);
     if (!item.flag) errors.push(`${label} : objet ${at(item)} sans drapeau`);
     if (flags.has(item.flag)) errors.push(`${label} : drapeau d’objet en double « ${item.flag} »`);
     flags.add(item.flag);

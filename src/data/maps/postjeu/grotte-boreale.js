@@ -119,7 +119,10 @@ export default {
     { x: 7, y: 2, item: 'potion_totale', flag: 'item_boreale_3' },
     { x: 14, y: 2, item: 'hyper_capsule', flag: 'item_boreale_4' },
   ],
-  hiddenItems: [{ x: 3, y: 21, item: 'pierre_lunaire', flag: 'hidden_boreale_1' }],
+  hiddenItems: [
+    { x: 3, y: 21, item: 'pierre_lunaire', flag: 'hidden_boreale_1' },
+    { x: 15, y: 1, item: 'prisme_lumina', flag: 'hidden_boreale_prisme' },
+  ],
   triggers: [{ x: 6, y: 3, w: 10, h: 1, script: [{ cmd: 'call', script: 'gaussier' }] }],
   connections: {  },
   scripts: {
@@ -142,8 +145,8 @@ export default {
                 creature: 'gaussier',
                 level: 60,
                 legendary: true,
-                won: [{ cmd: 'set_flag', flag: 'glacerne_ko' }, { cmd: 'say', text: 'glacerne_ko' }],
-                caught: [{ cmd: 'set_flag', flag: 'glacerne_capturee' }, { cmd: 'say', text: 'glacerne_capture' }],
+                won: [{ cmd: 'set_flag', flag: 'glacerne_ko' }, { cmd: 'say', text: 'glacerne_ko' }, { cmd: 'give_lumina', lumina: 'soif', flag: 'lumina_gaussier' }],
+                caught: [{ cmd: 'set_flag', flag: 'glacerne_capturee' }, { cmd: 'say', text: 'glacerne_capture' }, { cmd: 'give_lumina', lumina: 'soif', flag: 'lumina_gaussier' }],
               },
             ],
           },

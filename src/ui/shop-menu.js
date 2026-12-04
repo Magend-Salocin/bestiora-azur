@@ -1,5 +1,5 @@
 // Comptoir: ACHETER / VENDRE / QUITTER with quantity and money windows.
-// stock: [{ item, badge? }] defined by the map script (open_menu shop, params.stock).
+// stock: [{ item, badge?, flag? }] defined by the map script (open_menu shop, params.stock).
 import { ITEMS_BY_ID } from '../data/items.js';
 import {
   availableStock, buyItem, isSellable, maxBuyable, sellItem, sellPrice,

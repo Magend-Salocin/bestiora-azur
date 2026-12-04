@@ -3,6 +3,7 @@
 import { METATILE, SCREEN_HEIGHT, SCREEN_WIDTH } from '../engine/constants.js';
 import { createRng } from '../engine/rng.js';
 import { createCreature } from '../battle/logic/creature.js';
+import { obtainLumina, rewardTexts } from '../battle/logic/luminas.js';
 import { createScheduler } from '../engine/timer.js';
 import { CREATURES_BY_ID } from '../data/creatures.js';
 import { RUNNING_ITEM, fieldAbilityStatus } from '../data/field-abilities.js';
@@ -512,7 +513,16 @@ export class OverworldScene {
     await this.runScriptNow(actor.script);
   }
 
+  /** Ground or hidden entry: an item, or a Lumina (`lumina`: id or 'draw'). */
   async pickUp(entry, textId) {
+    if (entry.lumina) {
+      setFlag(this.state, entry.flag);
+      this.objects = this.objects.filter((object) => object !== entry);
+      hooks.playSfx('jingle_item');
+      const reward = obtainLumina(this.state, this.rng, entry.lumina);
+      for (const [key, variables] of rewardTexts(reward, this.state)) await this.say(key, variables);
+      return;
+    }
     addItem(this.state, entry.item);
     setFlag(this.state, entry.flag);
     this.objects = this.objects.filter((object) => object !== entry);

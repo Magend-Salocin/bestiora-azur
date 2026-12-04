@@ -16,7 +16,8 @@ import { ITEMS_BY_ID } from '../data/items.js';
 import { getText } from '../data/texts/index.js';
 import { askYesNo } from '../ui/dialog-box.js';
 import { LINK_CHOICE_BOX, LinkChoiceScreen, LinkPreviewScene } from '../ui/link-item-screens.js';
-import { LINKS_PAGE, SummaryScreen } from '../ui/summary-screen.js';
+import { LuminaCollectionScreen, LuminaEquipScreen } from '../ui/luminas-screen.js';
+import { LINKS_PAGE, LUMINAS_PAGE, SummaryScreen } from '../ui/summary-screen.js';
 import { TeamLinksScreen } from '../ui/team-links-screen.js';
 
 export const CAPTURE_STEPS = ['title', 'town', 'menu', 'battle'];
@@ -54,6 +55,7 @@ export async function runCaptureStep(step, { scenes, getOverworld, startGame }) 
   if (TRAINER_STEPS.includes(step)) return runTrainerStep(step, { scenes, startGame });
   if (Object.hasOwn(MOVE_STEPS, step)) return runMoveStep(step, { scenes, startGame });
   if (LINK_STEPS.includes(step)) return runLinkStep(step, { scenes, startGame });
+  if (LUMINA_STEPS.includes(step)) return runLuminaStep(step, { scenes, startGame });
   throw new Error(`Unknown capture step: ${step}`);
 }
 
@@ -240,6 +242,57 @@ async function runLinkStep(step, { scenes, startGame }) {
   } else {
     scenes.push(new LinkPreviewScene(lead.links[0], ITEMS_BY_ID.ruban_tresse.use.params.amount));
     askYesNo(scenes, getText('bag_link_ask'), { choiceBox: LINK_CHOICE_BOX });
+  }
+  return wait(1.2);
+}
+
+// Lumina screens (npm run screenshots -- --luminas), written to docs/design/luminas-rendus/ to
+// compare with the mockups of docs/design/LUMINAS.md, section 8.
+export const LUMINA_STEPS = ['luminas-collection', 'luminas-detail', 'luminas-equip', 'luminas-add', 'luminas-move', 'luminas-over', 'luminas-summary', 'luminas-summary-detail'];
+
+/** Galtza and Tarasquin with a few Luminas, mastered or not. */
+function luminaState() {
+  const rng = createRng(12);
+  const state = createGameState({
+    player: { name: 'Elio', gender: 'boy' },
+    flags: { has_bestiary: true },
+    luminas: {
+      bravoure: { mastered: true }, ecorce: { mastered: true }, seve_douce: { xp: 35 }, garde_feu: { mastered: true },
+      percant: { xp: 12 }, econome: { mastered: true }, solidite: { xp: 0 }, mire: { xp: 4 }, rouille: { mastered: true },
+    },
+  });
+  for (const species of ['galtza', 'tarasquin']) addCreature(state, createCreature(species, 24, rng), rng);
+  state.party[0].luminas = ['bravoure', 'seve_douce'];
+  state.party[1].luminas = ['percant', 'ecorce'];
+  return state;
+}
+
+async function runLuminaStep(step, { scenes, startGame }) {
+  while (scenes.size > 1) scenes.pop();
+  const state = luminaState();
+  startGame(state, { map: 'cendrelune', x: 3, y: 9, facing: 'down' });
+  await wait(0.5);
+  const [galtza] = state.party;
+  if (step === 'luminas-collection' || step === 'luminas-detail') {
+    const screen = new LuminaCollectionScreen(state);
+    screen.list.index = screen.list.ids.indexOf('seve_douce');
+    screen.detail = step === 'luminas-detail';
+    scenes.push(screen);
+  } else if (step === 'luminas-summary' || step === 'luminas-summary-detail') {
+    const summary = new SummaryScreen(state.party, 0, { party: state.party, state });
+    summary.page = LUMINAS_PAGE;
+    if (step === 'luminas-summary-detail') summary.luminaCursor = 1;
+    scenes.push(summary);
+  } else {
+    if (step === 'luminas-over') galtza.luminas.push('colosse', 'soif');
+    const screen = new LuminaEquipScreen(state, galtza);
+    screen.warned = true;
+    if (step !== 'luminas-equip' && step !== 'luminas-over') {
+      screen.update(0, { repeat: () => false, justPressed: (key) => key === 'right' });
+      if (step === 'luminas-move') screen.adding.index = screen.adding.ids.indexOf('percant');
+    }
+    scenes.push(screen);
+    if (step === 'luminas-move') askYesNo(scenes, getText('lumina_move_ask'), { context: { LUMINA: 'Perçant', CREATURE: 'Tarasquin' } });
   }
   return wait(1.2);
 }

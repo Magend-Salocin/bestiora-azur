@@ -1,4 +1,4 @@
-// npm run balance [-- --runs 200 --seed 1 --only garance --links 5]
+// npm run balance [-- --runs 200 --seed 1 --only garance --links 5 --luminas]
 // Simulates each champion and rival battle against an "expected player" team (starter + 2 captures
 // of the zones visited before, at the typical level) and prints the player's win rate.
 // Targets: champions 55-75 %, rivals 60-80 %, champion rematches 55-85 %. The League is simulated as
@@ -8,6 +8,9 @@
 // were widened so that teams with links stay in range (docs/design/LIENS.md).
 // --links N: every player creature gets 7 random links at level N (own seeded draw, so the
 // battle RNG is the same as without links); default: no links (docs/design/LIENS.md).
+// --luminas: every player creature fills its capacity from the expected collection (fixed rewards
+// of the earlier battles plus DRAWS_PER_BATTLE draws per earlier battle, all mastered). Own seeded
+// draw too (docs/design/LUMINAS.md, section 9).
 // Exit code 1 when a battle is out of its target.
 import { CREATURES_BY_ID } from '../src/data/creatures.js';
 import { TRAINERS_BY_ID, trainerParty } from '../src/data/trainers.js';
@@ -17,6 +20,7 @@ import { createCreature } from '../src/battle/logic/creature.js';
 import { partyAfterBattle } from '../src/battle/logic/battle-state.js';
 import { answerLearnMove, chooseSwitch, createBattle, currentPending, resolveTurn } from '../src/battle/logic/engine.js';
 import { drawLinks } from '../src/battle/logic/links.js';
+import { autoLoadout, drawLumina, giveLumina } from '../src/battle/logic/luminas.js';
 import { pathToFileURL } from 'node:url';
 import { createRng } from '../src/engine/rng.js';
 
@@ -62,11 +66,46 @@ export const LEAGUE_RUN = {
   captures: LEAGUE_TEAM,
 };
 
+/** Options with a value (--runs 200) or without (--luminas). */
 function parseArgs(argv) {
-  const args = { runs: 200, seed: 1, only: null, links: 0 };
-  for (let i = 0; i < argv.length; i += 2) args[argv[i].replace(/^--/, '')] = argv[i + 1];
-  return { runs: Number(args.runs), seed: Number(args.seed), only: args.only, links: Number(args.links) };
+  const args = { runs: 200, seed: 1, only: null, links: 0, luminas: false };
+  for (let i = 0; i < argv.length; i += 1) {
+    const key = argv[i].replace(/^--/, '');
+    const value = argv[i + 1];
+    if (value === undefined || value.startsWith('--')) {
+      args[key] = true;
+    } else {
+      args[key] = value;
+      i += 1;
+    }
+  }
+  return { runs: Number(args.runs), seed: Number(args.seed), only: args.only, links: Number(args.links), luminas: Boolean(args.luminas) };
 }
+
+// ---- Luminas (docs/design/LUMINAS.md, section 9) -------------------------------------------------
+
+/**
+ * Draws per battle of MATCHUPS: rivals, lieutenants, chests, secret places and wild draws of the
+ * zone crossed before it (39 draws placed in the world, plus the wild draw).
+ */
+export const DRAWS_PER_BATTLE = 2;
+
+/**
+ * Collection expected before MATCHUPS[index]: fixed rewards of the earlier battles and
+ * DRAWS_PER_BATTLE draws per earlier battle, all mastered (the most a player can equip).
+ */
+export function expectedCollection(index, rng) {
+  const state = { luminas: {} };
+  for (const { trainer } of MATCHUPS.slice(0, index)) {
+    const reward = TRAINERS_BY_ID[trainer]?.lumina;
+    if (reward && reward !== 'draw') giveLumina(state, reward);
+  }
+  for (let i = 0; i < DRAWS_PER_BATTLE * index; i += 1) drawLumina(state, rng);
+  for (const id of Object.keys(state.luminas)) state.luminas[id] = { mastered: true };
+  return state.luminas;
+}
+
+const luminaSetup = (enabled, seed) => (enabled ? createRng(seed + 104729) : null);
 
 /** Species reached by level-up evolutions at `level`. */
 export function speciesAtLevel(speciesId, level) {
@@ -79,13 +118,17 @@ export function speciesAtLevel(speciesId, level) {
   }
 }
 
-/** links: { level, rng } or null. Links are drawn with their own RNG. */
-function playerTeam(matchup, starter, rng, links) {
+/**
+ * links: { level, rng } or null. Links are drawn with their own RNG.
+ * collection: expected Luminas (all mastered) or null; each creature gets autoLoadout.
+ */
+function playerTeam(matchup, starter, rng, links, collection = null) {
   const specs = [`${starter}:${matchup.starterLevel}`, ...matchup.captures];
   return specs.map((spec) => {
     const [species, level] = spec.split(':');
     const creature = createCreature(speciesAtLevel(species, Number(level)), Number(level), rng);
     if (links) creature.links = drawLinks(links.rng).map((entry) => ({ ...entry, level: links.level }));
+    if (collection) creature.luminas = autoLoadout(creature, collection);
     return creature;
   });
 }
@@ -93,13 +136,16 @@ function playerTeam(matchup, starter, rng, links) {
 const linkSetup = (level, seed) => (level > 0 ? { level, rng: createRng(seed + 7919) } : null);
 
 /** One battle; returns the final battle state (player party in state.sides[0].party). */
-function battle(trainer, starter, playerParty, matchup, rng) {
+function battle(trainer, starter, playerParty, matchup, rng, collection = null) {
   const enemyParty = trainerParty(trainer, starter).map((member) => createCreature(member.creature, member.level, rng, { moves: member.moves }));
   let state = createBattle({
     kind: 'trainer',
     playerParty,
     enemyParty,
-    trainer: { id: trainer.id, class: trainer.class, name: trainer.name, moneyBase: 0, ai: trainer.ai },
+    luminas: collection,
+    trainer: {
+      id: trainer.id, class: trainer.class, name: trainer.name, moneyBase: 0, ai: trainer.ai, tier: trainer.tier, luminaShare: trainer.luminaShare,
+    },
   });
   while (!state.outcome && state.turn < MAX_TURNS) {
     const pending = currentPending(state);
@@ -111,16 +157,17 @@ function battle(trainer, starter, playerParty, matchup, rng) {
 }
 
 /** One battle; returns true when the player wins. */
-export function simulate(trainer, starter, matchup, rng, links = null) {
-  return battle(trainer, starter, playerTeam(matchup, starter, rng, links), matchup, rng).outcome === 'win';
+export function simulate(trainer, starter, matchup, rng, links = null, collection = null) {
+  const party = playerTeam(matchup, starter, rng, links, collection);
+  return battle(trainer, starter, party, matchup, rng, collection).outcome === 'win';
 }
 
 /** Whole League run; returns the number of battles won before the first loss (5 = champion). */
-export function simulateLeague(starter, rng, links = null) {
-  let party = playerTeam(LEAGUE_RUN, starter, rng, links);
+export function simulateLeague(starter, rng, links = null, collection = null) {
+  let party = playerTeam(LEAGUE_RUN, starter, rng, links, collection);
   let won = 0;
   for (const id of LEAGUE_RUN.trainers) {
-    const state = battle(TRAINERS_BY_ID[id], starter, party, LEAGUE_RUN, rng);
+    const state = battle(TRAINERS_BY_ID[id], starter, party, LEAGUE_RUN, rng, collection);
     if (state.outcome !== 'win') break;
     won += 1;
     party = useItemsBetweenRooms(partyAfterBattle(state));
@@ -137,12 +184,17 @@ function useItemsBetweenRooms(party) {
   return party;
 }
 
-function runLeague({ runs, seed, links }) {
+function runLeague({ runs, seed, links, luminas }) {
   const rng = createRng(seed);
   const linkRng = linkSetup(links, seed);
+  const luminaRng = luminaSetup(luminas, seed);
+  const leagueIndex = MATCHUPS.findIndex((matchup) => matchup.trainer === LEAGUE_RUN.trainers[0]);
   const reached = STARTERS.map((starter) => {
     const counts = Array(LEAGUE_RUN.trainers.length + 1).fill(0);
-    for (let i = 0; i < runs; i += 1) counts[simulateLeague(starter, rng, linkRng)] += 1;
+    for (let i = 0; i < runs; i += 1) {
+      const collection = luminaRng && expectedCollection(leagueIndex, luminaRng);
+      counts[simulateLeague(starter, rng, linkRng, collection)] += 1;
+    }
     return counts;
   });
   const rates = reached.map((counts) => Math.round((counts.at(-1) * 100) / runs));
@@ -164,9 +216,9 @@ function category(trainer) {
   return trainer.class === 'rival' ? 'rival' : 'champion';
 }
 
-function run({ runs, seed, only, links }) {
+function run({ runs, seed, only, links, luminas }) {
   let failures = 0;
-  for (const matchup of MATCHUPS) {
+  for (const [index, matchup] of MATCHUPS.entries()) {
     if (only && matchup.trainer !== only) continue;
     const trainer = TRAINERS_BY_ID[matchup.trainer];
     if (!trainer) {
@@ -175,9 +227,13 @@ function run({ runs, seed, only, links }) {
     }
     const rng = createRng(seed);
     const linkRng = linkSetup(links, seed);
+    const luminaRng = luminaSetup(luminas, seed);
     const rates = STARTERS.map((starter) => {
       let wins = 0;
-      for (let i = 0; i < runs; i += 1) if (simulate(trainer, starter, matchup, rng, linkRng)) wins += 1;
+      for (let i = 0; i < runs; i += 1) {
+        const collection = luminaRng && expectedCollection(index, luminaRng);
+        if (simulate(trainer, starter, matchup, rng, linkRng, collection)) wins += 1;
+      }
       return Math.round((wins * 100) / runs);
     });
     const average = Math.round(rates.reduce((sum, rate) => sum + rate, 0) / rates.length);

@@ -50,6 +50,17 @@ const MODIFIER_KEYS = {
 
 export const NO_MODIFIERS = Object.freeze({ resistance: Object.freeze({}), affinity: Object.freeze({}) });
 
+/**
+ * Modifier key fed by an effect: a stat, 'resistance' or 'affinity' (indexed by params.type), or
+ * a MODIFIER_KEYS entry. Shared with the Luminas (docs/design/LUMINAS.md, section 3).
+ */
+export function modifierKey(effect, params) {
+  if (effect === 'stat') return params.stat;
+  if (effect === 'element_resistance') return 'resistance';
+  if (effect === 'element_affinity') return 'affinity';
+  return MODIFIER_KEYS[effect];
+}
+
 /** Ids of the links that can have an effect: known and enabled. */
 function usableLinkIds(creature) {
   return (creature.links ?? []).map((entry) => entry.id).filter((id) => LINKS_BY_ID[id]?.enabled);
@@ -74,10 +85,9 @@ export function linkModifiers(creature, activeIds) {
     if (!activeIds.includes(entry.id)) continue;
     const definition = LINKS_BY_ID[entry.id];
     const value = linkValue(entry.id, entry.level) / 100;
-    if (definition.effect === 'stat') mods[definition.params.stat] = (mods[definition.params.stat] ?? 0) + value;
-    else if (definition.effect === 'element_resistance') mods.resistance[definition.params.type] = value;
-    else if (definition.effect === 'element_affinity') mods.affinity[definition.params.type] = value;
-    else mods[MODIFIER_KEYS[definition.effect]] = (mods[MODIFIER_KEYS[definition.effect]] ?? 0) + value;
+    const key = modifierKey(definition.effect, definition.params);
+    if (key === 'resistance' || key === 'affinity') mods[key][definition.params.type] = value;
+    else mods[key] = (mods[key] ?? 0) + value;
   }
   return mods;
 }

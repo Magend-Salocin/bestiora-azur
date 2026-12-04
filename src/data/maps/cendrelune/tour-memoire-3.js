@@ -37,6 +37,7 @@ export default {
   ],
   signs: [],
   items: [
+    { x: 9, y: 8, lumina: 'draw', flag: 'item_tour_memoire_3_lumina' },
     { x: 3, y: 8, item: 'cire_calme', flag: 'item_tour_memoire_3_1' },
     { x: 1, y: 1, item: 'sel_eveil', flag: 'item_tour_memoire_3_2' },
   ],

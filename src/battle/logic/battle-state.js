@@ -1,5 +1,8 @@
 // Serializable battle state. Side 0 = player, side 1 = enemy.
 import { NO_MODIFIERS, applyMaxHpBonus, battleLinks, removeMaxHpBonus } from './links.js';
+import {
+  battleLuminas, battleTier, equipTrainerLuminas, mergeModifiers, recordTrigger,
+} from './luminas.js';
 
 export const PLAYER = 0;
 export const ENEMY = 1;
@@ -31,14 +34,19 @@ export function freshVolatile() {
   };
 }
 
-function createSide(party) {
+/** `collection`: the Luminas of the side (state.luminas, FULL_COLLECTION for a trainer), or null. */
+function createSide(party, collection = null) {
   const active = party.findIndex((creature) => creature.hp > 0);
-  // Links are resolved once: the party does not change during a battle.
+  // Links and Luminas are resolved once: the party does not change during a battle. links[i].mods
+  // holds every battle modifier of the member, links and Luminas added up (docs/design/LUMINAS.md).
   const links = battleLinks(party);
+  const luminas = battleLuminas(party, collection);
+  links.forEach((entry, index) => { entry.mods = mergeModifiers(entry.mods, luminas[index].mods); });
   party.forEach((creature, index) => applyMaxHpBonus(creature, links[index]));
   return {
     party,
     links,
+    luminas,
     active: Math.max(0, active),
     stages: freshStages(),
     volatile: freshVolatile(),
@@ -48,17 +56,23 @@ function createSide(party) {
 }
 
 /**
- * config: { kind: 'wild' | 'trainer', playerParty, enemyParty, trainer?: { id, class, name, moneyBase, ai } }
+ * config: { kind: 'wild' | 'trainer', playerParty, enemyParty, trainer?: { id, class, name, moneyBase, ai },
+ *   luminas?: the player's collection (state.luminas); without it, no Lumina acts,
+ *   legendary?: true for a legendary wild battle (tier boss) }
  * Parties hold creature instances (see creature.js); the battle works on its own copy.
  */
 export function createBattleState(config) {
   const playerParty = structuredClone(config.playerParty);
   const enemyParty = structuredClone(config.enemyParty);
+  const tier = battleTier(config);
+  // Rivals, Opale, champions and Guardians equip Luminas too (copies only, docs/design/LUMINAS.md).
+  const enemyLuminas = config.kind === 'trainer' ? equipTrainerLuminas(enemyParty, tier, config.trainer) : null;
   const state = {
     kind: config.kind,
     trainer: config.trainer ?? null,
+    tier,
     turn: 0,
-    sides: [createSide(playerParty), createSide(enemyParty)],
+    sides: [createSide(playerParty, config.luminas ?? null), createSide(enemyParty, enemyLuminas)],
     runAttempts: 0,
     outcome: null,
     pending: [],
@@ -75,6 +89,10 @@ export const activeOf = (state, side) => state.sides[side].party[state.sides[sid
 /** Link modifiers of a party member (docs/design/LIENS.md); none for a side without links. */
 export const modsOf = (state, side, index) => state.sides[side].links?.[index]?.mods ?? NO_MODIFIERS;
 export const activeMods = (state, side) => modsOf(state, side, state.sides[side].active);
+
+/** A Lumina effect of a party member happened (heal, critical hit, PP saved…): counts it. */
+export const noteTrigger = (state, side, index, effect) => recordTrigger(state.sides[side].luminas?.[index], effect);
+export const noteActiveTrigger = (state, side, effect) => noteTrigger(state, side, state.sides[side].active, effect);
 
 /** Player party to write back to the game state: battle-only max HP bonuses removed. */
 export function partyAfterBattle(state) {

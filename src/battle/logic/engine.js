@@ -3,7 +3,8 @@
 import { MOVES_BY_ID } from '../../data/moves.js';
 import { chooseReplacement } from './ai.js';
 import {
-  ENEMY, PLAYER, activeMods, activeOf, createBattleState, markParticipant, modsOf, opponentOf, resetOnSwitch,
+  ENEMY, PLAYER, activeMods, activeOf, createBattleState, markParticipant, modsOf, noteActiveTrigger, noteTrigger,
+  opponentOf, resetOnSwitch,
 } from './battle-state.js';
 import { attemptCapture } from './capture.js';
 import {
@@ -187,7 +188,9 @@ function resolveMoveChoice(s, side, action) {
 /** PP recovery link: chance not to spend the PP. Rolls only when the creature has the link. */
 function savesPp(s, side, rng) {
   const chance = activeMods(s, side).ppRecovery ?? 0;
-  return chance > 0 && rng.next() < chance;
+  const saved = chance > 0 && rng.next() < chance;
+  if (saved) noteActiveTrigger(s, side, 'pp_recovery');
+  return saved;
 }
 
 function useMove(s, side, action, rng, events) {
@@ -274,7 +277,11 @@ function performMove(s, side, target, move, moveIndex, handler, rng, events) {
   for (const hit of hits) {
     if (activeOf(s, target).hp <= 0) break;
     const removed = dealDamage(s, target, hit.damage, events, 'move', { move: move.id });
-    if (hit.critical) events.push({ type: 'critical', side: target });
+    if (hit.critical) {
+      events.push({ type: 'critical', side: target });
+      noteActiveTrigger(s, side, 'crit_chance');
+      noteActiveTrigger(s, side, 'crit_damage');
+    }
     ctx.totalDamage += removed;
     count += 1;
     const defenderVolatile = s.sides[target].volatile;
@@ -322,7 +329,12 @@ function useItem(s, side, action, rng, events) {
   }
   s.sides[side].potionsUsed += 1;
   events.push({ type: 'item_used', side, item: item.id, target: action.target });
-  events.push(...applyItem(item, creature, side, action.target, action.moveIndex, (amount) => boostedHealing(amount, modsOf(s, side, action.target))));
+  const boost = (amount) => {
+    const boosted = boostedHealing(amount, modsOf(s, side, action.target));
+    if (boosted > amount) noteTrigger(s, side, action.target, 'healing');
+    return boosted;
+  };
+  events.push(...applyItem(item, creature, side, action.target, action.moveIndex, boost));
 }
 
 function throwCapsule(s, item, rng, events) {

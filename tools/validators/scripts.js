@@ -38,6 +38,7 @@ function checkReference(kind, value, data, scope) {
   switch (kind) {
     case 'text': return data.texts[value] === undefined ? `texte inconnu « ${value} »` : null;
     case 'item': return has(data.items, value) ? null : `objet inconnu « ${value} »`;
+    case 'lumina': return value === 'draw' || has(data.luminas, value) ? null : `Lumina inconnue « ${value} »`;
     case 'creature': return has(data.creatures, value) ? null : `bestiole inconnue « ${value} »`;
     case 'trainer': return has(data.trainers, value) ? null : `dresseur inconnu « ${value} »`;
     case 'badge': return BADGE_NAMES[value] ? null : `badge inconnu « ${value} »`;

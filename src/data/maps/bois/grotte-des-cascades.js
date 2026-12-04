@@ -57,6 +57,7 @@ export default {
   ],
   signs: [],
   items: [
+    { x: 17, y: 20, lumina: 'draw', flag: 'item_grotte_des_cascades_lumina' },
     { x: 1, y: 19, item: 'fil_dariane', flag: 'item_grotte_des_cascades_1' },
     { x: 26, y: 1, item: 'potion', flag: 'item_grotte_des_cascades_2' },
   ],

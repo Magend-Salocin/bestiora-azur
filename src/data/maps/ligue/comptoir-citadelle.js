@@ -41,6 +41,7 @@ export default {
               { item: 'sel_eveil' },
               { item: 'fil_dariane' },
               { item: 'seve_vitale' },
+              { item: 'prisme_lumina', flag: 'ligue_terminee' },
             ],
           },
         },

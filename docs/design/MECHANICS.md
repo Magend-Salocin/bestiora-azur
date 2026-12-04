@@ -63,9 +63,23 @@ Chaque bestiole du joueur a 7 liens distincts, tirés au hasard quand elle entre
 - Niveaux 1 à 10, bonus de 5 % à 20 % (15 % au plus pour la régénération, le vol de vie, la récupération de PP et l'esquive). Les bonus s'appliquent pendant le combat, jamais aux stats enregistrées.
 - Résistance E : moins de dégâts reçus des attaques E. Affinité E : plus de dégâts avec une attaque E super efficace.
 - Progression : XP de combat pour les liens actifs des participants (1 par K.O. sauvage, 4 par K.O. de dresseur, rien contre un adversaire de plus de 5 niveaux de moins), et Rubans (Simple 30 XP, Tressé 100 XP, d'Azur 300 XP) utilisés depuis le sac.
-- Interface : page 5/5 de la fiche, entrée LIENS du menu de l'équipe.
+- Interface : page 5/6 de la fiche, entrée LIENS du menu de l'équipe.
 
 Règles détaillées, formules et valeurs : [LIENS.md](LIENS.md).
+
+## Luminas
+
+Capacités passives collectionnées par le joueur (80 : 50 générales, et pour chacun des 15 types une résistance et une affinité), équipées hors combat sur ses bestioles.
+
+- Capacité d'une bestiole : rareté de l'espèce (20 à 40) + 3,4 points par niveau au-delà du 5 + 10 par Prisme de Lumina (4 au plus), 400 au plus. Chaque Lumina coûte de 2 à 45 points.
+- Une Lumina non maîtrisée ne peut être équipée que sur une bestiole à la fois ; maîtrisée, sur toutes.
+- Maîtrise : XP en fin de combat gagné selon le palier (sauvage 5, dresseur 10, rival et Syndicat Opale 15, champion 20, Gardien, Fondateur et légendaire 30), +2 par déclenchement (6 au plus). Rien contre un adversaire de plus de 5 niveaux de moins.
+- En combat, les Luminas s'ajoutent aux liens ; leur part est plafonnée par effet (15 % pour les stats, 10 % pour la Vitesse). Au-delà de sa capacité, une bestiole n'a aucun effet de Lumina.
+- Obtention : champions, Gardiens et légendaires (Lumina fixe), rivaux, lieutenants et revanches (tirage), coffres, lieux secrets, 3 % après un combat sauvage gagné.
+- Les rivaux, le Syndicat Opale, les champions et les Gardiens portent aussi des Luminas : chaque bestiole en remplit une part de sa capacité (75 %, 85 %, 100 % selon le palier). Les dresseurs ordinaires et les bestioles sauvages n'en ont pas.
+- Interface : entrée LUMINAS du menu Start (collection), du menu de l'équipe (équipement), page 6/6 de la fiche.
+
+Règles détaillées, formules et valeurs : [LUMINAS.md](LUMINAS.md).
 
 ## Divers
 

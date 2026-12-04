@@ -112,6 +112,7 @@ export default {
   ],
   signs: [{ x: 4, y: 3, text: 'sign_falaises_ouest' }, { x: 26, y: 13, text: 'sign_falaises_est' }],
   items: [
+    { x: 6, y: 2, lumina: 'draw', flag: 'item_falaises_lumina' },
     { x: 23, y: 8, item: 'ranimant_max', flag: 'item_falaises_1' },
     { x: 9, y: 12, item: 'hyper_capsule', flag: 'item_falaises_2' },
   ],

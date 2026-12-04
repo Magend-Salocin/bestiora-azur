@@ -57,6 +57,7 @@ export default {
   ],
   signs: [],
   items: [
+    { x: 16, y: 11, lumina: 'draw', flag: 'item_tunnel_obscur_lumina' },
     { x: 2, y: 2, item: 'super_capsule', flag: 'item_tunnel_obscur_1' },
     { x: 28, y: 13, item: 'fil_dariane', flag: 'item_tunnel_obscur_2' },
   ],

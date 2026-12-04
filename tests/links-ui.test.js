@@ -109,6 +109,8 @@ test('summary: page 5 lists the links, A opens the detail, B goes back', () => {
   summary.update(0, press('b'));
   assert.equal(summary.linkCursor, null);
   summary.update(0, press('right'));
+  assert.equal(summary.page, LINKS_PAGE + 1, 'Luminas page next');
+  summary.update(0, press('right'));
   assert.equal(summary.page, 0, 'pages wrap around');
 });
 

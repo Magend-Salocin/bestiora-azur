@@ -1,7 +1,7 @@
 // Major statuses, volatile effects and shared state helpers used by effects and the engine.
 import { LINK_CONFIG } from '../../data/links.js';
 import {
-  MAX_STAGE, MIN_STAGE, activeMods, activeOf, modsOf, opponentOf,
+  MAX_STAGE, MIN_STAGE, activeMods, activeOf, modsOf, noteActiveTrigger, opponentOf,
 } from './battle-state.js';
 import { typesOf } from './damage.js';
 
@@ -26,7 +26,9 @@ export function isStatusImmune(creature, statusId) {
 /** Status resistance link: rolls only when the creature has the bonus, so the RNG is unchanged otherwise. */
 function resistsStatus(state, side, rng) {
   const resistance = activeMods(state, side).statusResistance ?? 0;
-  return resistance > 0 && rng.next() < resistance;
+  const resisted = resistance > 0 && rng.next() < resistance;
+  if (resisted) noteActiveTrigger(state, side, 'status_resistance');
+  return resisted;
 }
 
 /**
@@ -106,11 +108,20 @@ export function boostedHealing(amount, mods) {
  */
 export function heal(state, side, amount, events, source) {
   const creature = activeOf(state, side);
-  const restored = Math.min(creature.stats.hp - creature.hp, Math.max(0, boostedHealing(amount, activeMods(state, side))));
+  const mods = activeMods(state, side);
+  const restored = Math.min(creature.stats.hp - creature.hp, Math.max(0, boostedHealing(amount, mods)));
   if (restored <= 0) return 0;
   creature.hp += restored;
+  noteHealTriggers(state, side, source, mods);
   events.push({ type: 'heal', side, amount: restored, hp: creature.hp, maxHp: creature.stats.hp, source });
   return restored;
+}
+
+/** Lumina triggers of a heal: boosted healing, regeneration, life steal (alone or in a drain). */
+function noteHealTriggers(state, side, source, mods) {
+  if ((mods.healing ?? 0) > 0) noteActiveTrigger(state, side, 'healing');
+  if (source === 'regeneration') noteActiveTrigger(state, side, 'regeneration');
+  if (source === 'life_steal' || (source === 'drain' && (mods.lifeSteal ?? 0) > 0)) noteActiveTrigger(state, side, 'life_steal');
 }
 
 export const fraction = (creature, part) => Math.max(1, Math.floor(creature.stats.hp * part));

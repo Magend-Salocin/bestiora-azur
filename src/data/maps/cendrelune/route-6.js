@@ -89,6 +89,7 @@ export default {
     { x: 13, y: 16, item: 'ruban_simple', flag: 'item_route_6_4' },
   ],
   hiddenItems: [
+    { x: 2, y: 31, lumina: 'draw', flag: 'hidden_route_6_lumina' },
     { x: 17, y: 3, item: 'sel_eveil', flag: 'hidden_route_6_1' },
     { x: 13, y: 21, item: 'repulsif_fort', flag: 'hidden_route_6_2' },
   ],

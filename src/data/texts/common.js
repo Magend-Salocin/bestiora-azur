@@ -2,6 +2,11 @@
 
 export default {
   got_item: '{PLAYER} obtient {ITEM} !',
+  got_lumina: '{PLAYER} obtient la Lumina {LUMINA} !',
+  lumina_duplicate: 'Lumina {LUMINA} déjà connue : +{NUMBER} XP de maîtrise.',
+  lumina_known: 'Lumina {LUMINA} déjà maîtrisée.',
+  lumina_mastered: 'Lumina {LUMINA} maîtrisée !',
+  lumina_first: 'Une Lumina s’équipe hors combat : menu BESTIOLES, choisis une bestiole, puis LUMINAS.',
   found_item: '{PLAYER} trouve {ITEM} !',
   got_creature: '{PLAYER} reçoit {CREATURE} !',
   repel_ended: 'Le Répulsif ne fait plus effet.',

@@ -125,7 +125,10 @@ export default {
     { x: 15, y: 11, item: 'potion_totale', flag: 'item_grotte_echos_3' },
     { x: 9, y: 5, item: 'hyper_capsule', flag: 'item_grotte_echos_4' },
   ],
-  hiddenItems: [{ x: 16, y: 25, item: 'ranimant_max', flag: 'hidden_grotte_echos_1' }],
+  hiddenItems: [
+    { x: 16, y: 25, item: 'ranimant_max', flag: 'hidden_grotte_echos_1' },
+    { x: 17, y: 22, lumina: 'draw', flag: 'hidden_grotte_echos_lumina' },
+  ],
   triggers: [],
   connections: {  },
 };

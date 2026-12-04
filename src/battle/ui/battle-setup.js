@@ -25,6 +25,9 @@ export function trainerBattleConfig(trainer, state = getGameState()) {
     defeat: trainer.defeat,
     lastText: trainer.lastText,
     music: trainer.music,
+    tier: trainer.tier,
+    luminaShare: trainer.luminaShare,
+    lumina: trainer.lumina,
   };
 }
 
@@ -33,7 +36,7 @@ export function buildTrainerParty(trainer, rng, starter = getGameState().starter
 }
 
 /**
- * Runs a full battle from the overworld. options: { kind, enemyParty, trainer?, music?, canRun, onLose }.
+ * Runs a full battle from the overworld. options: { kind, enemyParty, trainer?, music?, canRun, legendary?, onLose }.
  * Resolves with 'win' | 'lose' | 'run' | 'caught'.
  */
 export async function runBattle(manager, options, { state = getGameState(), rng = createRng(Date.now()) } = {}) {
@@ -80,6 +83,7 @@ export function installBattleHooks(manager, { getState = getGameState } = {}) {
       kind: 'wild',
       enemyParty: [createCreature(creature, level, rng)],
       canRun: canRun && !legendary,
+      legendary,
       music: legendary ? LEGENDARY_BATTLE_MUSIC : undefined,
       onLose: 'blackout',
     }, { state: getState(), rng }),

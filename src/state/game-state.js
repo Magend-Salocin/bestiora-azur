@@ -24,6 +24,7 @@ export function createGameState(overrides = {}) {
     repelSteps: 0,
     daily: {}, // { key: 'YYYY-MM-DD' of the last use }, see if_daily
     hallOfFame: [], // [{ date, team: [{ species, name, level }] }], one entry per League win
+    luminas: {}, // { id: { xp } | { mastered: true } }, docs/design/LUMINAS.md
     ...overrides,
   };
 }

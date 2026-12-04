@@ -1,10 +1,10 @@
 # Format de sauvegarde
 
-JSON versionné (`SAVE_VERSION = 3`, `src/save/save-format.js`) :
+JSON versionné (`SAVE_VERSION = 4`, `src/save/save-format.js`) :
 
 ```js
 {
-  version: 3,
+  version: 4,
   savedAt: '2026-11-20T10:00:00.000Z',
   player,
   rival,
@@ -24,6 +24,7 @@ JSON versionné (`SAVE_VERSION = 3`, `src/save/save-format.js`) :
   repelSteps,
   daily,
   hallOfFame,
+  luminas,
   options,
 }
 ```
@@ -35,6 +36,8 @@ JSON versionné (`SAVE_VERSION = 3`, `src/save/save-format.js`) :
 - Les migrations transforment une sauvegarde de version `n` en version `n + 1`.
 - Les champs absents prennent les valeurs par défaut de `createGameState`.
 - Chaque bestiole du joueur (équipe, boîtes, pension) porte ses liens : `links: [{ id, level, xp }]`, 7 entrées d'`id` distincts, `xp` acquise dans le niveau actuel (0 au niveau 10). Un `id` inconnu est conservé et reste sans effet.
+- `luminas` : collection du joueur, `{ [id]: { xp } }` en cours de maîtrise ou `{ [id]: { mastered: true } }`.
+- Chaque bestiole du joueur peut porter `luminas: [id, ...]` (Luminas équipées, ids distincts) et `luminaBonus` (Prismes de Lumina utilisés, 40 au plus). Absents, ils valent `[]` et 0. La capacité n'est pas enregistrée. Un `id` inconnu est conservé, sans effet ni coût. Détails : [LUMINAS.md](../design/LUMINAS.md).
 - Le statut d'une bestiole peut porter `by` (index dans l'équipe de la bestiole qui l'a infligé) ; seules les bestioles adverses, jamais enregistrées, en ont un.
 
 ## Migrations
@@ -43,6 +46,7 @@ JSON versionné (`SAVE_VERSION = 3`, `src/save/save-format.js`) :
 |---|---|---|
 | 1 | 2 | Sauvegarde provisoire du navigateur : ajout de `version`, `savedAt`, `options` |
 | 2 | 3 | Ajout de `links` aux bestioles de l'équipe, des boîtes et de la pension qui n'en ont pas. Tirage initialisé par un hash FNV-1a de l'`uid` : recharger la même sauvegarde v2 redonne les mêmes liens. Rien d'autre ne change |
+| 3 | 4 | Ajout de `luminas: {}`. Les bestioles ne sont pas réécrites. Rien d'autre ne change |
 - Pas de sauvegarde dans les cartes `league: true`.
 - Le temps de jeu n'avance que lorsque la fenêtre est active.
 

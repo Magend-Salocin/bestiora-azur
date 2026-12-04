@@ -22,6 +22,8 @@ const previewTrainer = captureDirectory && trainerArgument ? trainerArgument.sli
 const previewMoves = Boolean(captureDirectory) && process.argv.includes('--moves');
 // --links (with --capture): link screens (docs/design/LIENS.md, section 7).
 const previewLinks = Boolean(captureDirectory) && process.argv.includes('--links');
+// --luminas (with --capture): Lumina screens (docs/design/LUMINAS.md, section 8).
+const previewLuminas = Boolean(captureDirectory) && process.argv.includes('--luminas');
 const devTask = captureDirectory || measurePerf;
 
 const WINDOW_WIDTH = 640;
@@ -99,7 +101,7 @@ function createWindow() {
 async function runDevTask(win) {
   const { captureScreens, measurePerformance } = require('./dev-tasks.js');
   try {
-    if (captureDirectory) await captureScreens(win, captureDirectory, { preview: Boolean(previewSpecies), trainer: Boolean(previewTrainer), moves: previewMoves, links: previewLinks });
+    if (captureDirectory) await captureScreens(win, captureDirectory, { preview: Boolean(previewSpecies), trainer: Boolean(previewTrainer), moves: previewMoves, links: previewLinks, luminas: previewLuminas });
     else await measurePerformance(win);
     app.exit(0);
   } catch (error) {

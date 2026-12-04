@@ -1,8 +1,10 @@
-// Start menu (window on the right): BESTIAIRE (once obtained), BESTIOLES, SAC, CARTE, {PLAYER},
+// Start menu (window on the right): BESTIAIRE (once obtained), BESTIOLES, LUMINAS (once one is
+// owned), SAC, CARTE, {PLAYER},
 // SAUVER, OPTIONS, FERMER. Hidden entries are not shown. `field` gives the map actions.
 import { hasFlag } from '../state/game-state.js';
 import { openBag } from './bag-menu.js';
 import { openBestiary } from './bestiary-screen.js';
+import { openLuminaCollection } from './luminas-screen.js';
 import { ListMenu } from './components/list-menu.js';
 import { withMenuLayer } from './components/menu-layer.js';
 import { openOptions } from './options-screen.js';
@@ -19,6 +21,7 @@ export function startMenuEntries(state) {
   const entries = [];
   if (hasFlag(state, BESTIARY_FLAG)) entries.push({ id: 'bestiary', label: 'BESTIAIRE' });
   if (state.party.length > 0) entries.push({ id: 'party', label: 'BESTIOLES' });
+  if (Object.keys(state.luminas ?? {}).length > 0) entries.push({ id: 'luminas', label: 'LUMINAS' });
   entries.push({ id: 'bag', label: 'SAC' }, { id: 'map', label: 'CARTE' }, { id: 'card', label: state.player.name.toUpperCase() });
   entries.push({ id: 'save', label: 'SAUVER' }, { id: 'options', label: 'OPTIONS' }, { id: 'close', label: 'FERMER' });
   return entries;
@@ -40,6 +43,7 @@ export function openStartMenu(manager, state, field) {
       const { id } = entries[choice];
       if (id === 'close') return null;
       if (id === 'bestiary') await openBestiary(manager, state);
+      else if (id === 'luminas') await openLuminaCollection(manager, state);
       else if (id === 'card') await openTrainerCard(manager, state);
       else if (id === 'options') await openOptions(manager);
       else if (id === 'save') await runSaveMenu(manager, layer, state, field);

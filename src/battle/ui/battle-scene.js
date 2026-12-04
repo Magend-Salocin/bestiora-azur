@@ -27,6 +27,10 @@ import { TRAINER_CLASSES_BY_ID } from '../../data/trainer-classes.js';
 import { chooseAction } from '../logic/ai.js';
 import { partyAfterBattle } from '../logic/battle-state.js';
 import {
+  applyBattleMastery, rewardTexts, trainerLuminaReward, wildLuminaReward,
+} from '../logic/luminas.js';
+import { LUMINAS_BY_ID } from '../../data/luminas.js';
+import {
   battleStartEvents, chooseSwitch, createBattle, currentPending, freeSwitch, getAvailableActions, resolveTurn,
 } from '../logic/engine.js';
 import { itemProblem } from '../logic/items.js';
@@ -214,18 +218,21 @@ export class BattleScene {
   transparent = false;
   blocksInput = true;
 
-  constructor({ kind, enemyParty, trainer = null, music = null, canRun = true, onLose = 'blackout', state, rng }) {
+  constructor({ kind, enemyParty, trainer = null, music = null, canRun = true, legendary = false, onLose = 'blackout', state, rng }) {
     this.gameState = state;
     this.rng = rng;
     this.trainer = trainer;
     this.canRun = canRun;
+    this.legendary = legendary;
     this.onLose = onLose;
     this.music = music ?? trainer?.music ?? (kind === 'wild' ? WILD_BATTLE_MUSIC : BATTLE_MUSIC[TRAINER_CLASSES_BY_ID[trainer?.class]?.musicIntro] ?? BATTLE_MUSIC.trainer);
     this.battle = createBattle({
       kind,
       playerParty: state.party,
+      luminas: state.luminas,
+      legendary,
       enemyParty,
-      trainer: trainer && { id: trainer.id, class: trainer.class, name: trainer.name, moneyBase: trainer.moneyBase, ai: trainer.ai },
+      trainer: trainer && { id: trainer.id, class: trainer.class, name: trainer.name, moneyBase: trainer.moneyBase, ai: trainer.ai, tier: trainer.tier },
     });
     this.player = new EventPlayer(this);
     this.shown = [createShownCreature(), createShownCreature()];
@@ -436,6 +443,7 @@ export class BattleScene {
       await this.resolvePendingSwitch();
     }
     const outcome = await this.outro();
+    await this.awardLuminas();
     this.writeBack();
     this.resolvePromise(outcome);
   }
@@ -613,6 +621,21 @@ export class BattleScene {
     this.caught = caught;
     if (this.battle.sides[0].party.length >= PARTY_SIZE) await this.say('sent_to_storage', creatureVars(caught));
     return { result: 'caught', caughtCreature: caught };
+  }
+
+  /**
+   * Mastery XP of the Luminas used in a won battle (one message per Lumina mastered), then the
+   * Lumina reward: a trainer's, once, or a rare draw after a wild battle.
+   */
+  async awardLuminas() {
+    for (const id of applyBattleMastery(this.gameState, this.battle)) {
+      await this.say('lumina_mastered', { LUMINA: LUMINAS_BY_ID[id].name });
+    }
+    const { outcome, kind } = this.battle;
+    let reward = null;
+    if (outcome === 'win' && kind === 'trainer') reward = trainerLuminaReward(this.gameState, this.trainer, this.rng);
+    else if ((outcome === 'win' || outcome === 'caught') && kind === 'wild' && !this.legendary) reward = wildLuminaReward(this.gameState, this.rng);
+    for (const [key, variables] of rewardTexts(reward, this.gameState)) await this.say(key, variables);
   }
 
   /** PV, PP, statuts, XP and levels go back to the game state; the caught creature joins it. */

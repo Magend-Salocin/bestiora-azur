@@ -106,6 +106,7 @@ export default {
     { x: 26, y: 8, item: 'ranimant_max', flag: 'item_pic_3' },
   ],
   hiddenItems: [
+    { x: 1, y: 14, item: 'prisme_lumina', flag: 'hidden_pic_d_azur_prisme' },
     { x: 9, y: 19, item: 'pierre_lunaire', flag: 'hidden_pic_1' },
     { x: 25, y: 18, item: 'ranimant_max', flag: 'hidden_pic_2' },
   ],
@@ -133,8 +134,8 @@ export default {
                 creature: 'vouivre',
                 level: 70,
                 legendary: true,
-                won: [{ cmd: 'set_flag', flag: 'azurel_ko' }, { cmd: 'say', text: 'azurel_ko' }],
-                caught: [{ cmd: 'set_flag', flag: 'azurel_capturee' }, { cmd: 'say', text: 'azurel_capture' }],
+                won: [{ cmd: 'set_flag', flag: 'azurel_ko' }, { cmd: 'say', text: 'azurel_ko' }, { cmd: 'give_lumina', lumina: 'transe', flag: 'lumina_vouivre' }],
+                caught: [{ cmd: 'set_flag', flag: 'azurel_capturee' }, { cmd: 'say', text: 'azurel_capture' }, { cmd: 'give_lumina', lumina: 'transe', flag: 'lumina_vouivre' }],
               },
             ],
           },

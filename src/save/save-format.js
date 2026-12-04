@@ -5,12 +5,13 @@ import { createRng } from '../engine/rng.js';
 import { createGameState } from '../state/game-state.js';
 import { normalizeOptions } from '../state/options.js';
 
-export const SAVE_VERSION = 3;
+export const SAVE_VERSION = 4;
 
 /** Game state keys written in the save, at the top level next to version, savedAt and options. */
 export const SAVED_STATE_KEYS = [
   'player', 'rival', 'party', 'storage', 'bag', 'money', 'badges', 'flags', 'bestiary', 'position',
   'playTime', 'daycare', 'visitedTowns', 'escapePoint', 'lastHalte', 'repelSteps', 'daily', 'hallOfFame',
+  'luminas',
 ];
 
 export class SaveError extends Error {
@@ -43,6 +44,8 @@ function withLinks(creature, fallbackKey) {
  * migrations[n] turns a version n save into a version n + 1 save.
  * Version 1: the interim browser-storage save (game state dumped as is, no version, no options).
  * Version 2: creatures without links (party, storage boxes, daycare).
+ * Version 3: no Lumina collection. Creatures are not rewritten: a missing `luminas` field reads as
+ * an empty list (docs/design/LUMINAS.md, section 7).
  */
 export const migrations = {
   1: (save) => ({ ...save, version: 2, savedAt: save.savedAt ?? null, options: save.options ?? null }),
@@ -59,6 +62,7 @@ export const migrations = {
     },
     daycare: save.daycare && { ...save.daycare, creature: withLinks(save.daycare.creature, 'daycare') },
   }),
+  3: (save) => ({ ...save, version: 4, luminas: save.luminas ?? {} }),
 };
 
 /** Brings a parsed save object to SAVE_VERSION. A save without a version is a version 1 save. */

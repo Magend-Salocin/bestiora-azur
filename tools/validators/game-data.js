@@ -11,6 +11,9 @@ import { ITEMS, ITEM_EFFECTS, FIELD_ABILITIES, POCKETS } from '../../src/data/it
 import {
   LINKS, LINK_CATEGORIES, LINK_CONFIG, LINK_CURVES, LINK_EFFECTS, LINK_STATS,
 } from '../../src/data/links.js';
+import {
+  BATTLE_TIER_RULES, LUMINAS, LUMINA_CAPS, LUMINA_CONFIG, LUMINA_EFFECTS, LUMINA_FAMILIES, RARITIES,
+} from '../../src/data/luminas.js';
 import { MOVE_EFFECTS } from '../../src/data/move-effects.js';
 import { MOVES } from '../../src/data/moves.js';
 import { MUSIC_INTROS, TRAINER_CLASSES } from '../../src/data/trainer-classes.js';
@@ -19,7 +22,7 @@ import { ALL_MAPS, MAPS } from '../../src/data/maps/index.js';
 import { SCRIPTS } from '../../src/data/scripts.js';
 import { BATTLE_TEXTS } from '../../src/data/texts/battle-fr.js';
 import { TEXTS } from '../../src/data/texts/index.js';
-import { TRAINERS } from '../../src/data/trainers.js';
+import { TRAINERS, TRAINER_LUMINAS, TRAINER_LUMINA_SHARES } from '../../src/data/trainers.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 
@@ -50,6 +53,13 @@ export function loadGameData() {
     linkCategories: LINK_CATEGORIES,
     linkEffects: LINK_EFFECTS,
     linkStats: LINK_STATS,
+    luminas: LUMINAS,
+    luminaConfig: LUMINA_CONFIG,
+    luminaCaps: LUMINA_CAPS,
+    luminaEffects: LUMINA_EFFECTS,
+    luminaFamilies: LUMINA_FAMILIES,
+    rarities: RARITIES,
+    battleTierRules: BATTLE_TIER_RULES,
     trainerClasses: TRAINER_CLASSES,
     musicIntros: MUSIC_INTROS,
     handDrawnCreatures: new Set(Object.keys(HAND_DRAWN_CREATURES)),
@@ -61,6 +71,8 @@ export function loadGameData() {
     texts: TEXTS,
     battleTexts: BATTLE_TEXTS,
     trainers: TRAINERS,
+    trainerLuminas: TRAINER_LUMINAS,
+    trainerLuminaShares: TRAINER_LUMINA_SHARES,
     glyphs,
   };
 }

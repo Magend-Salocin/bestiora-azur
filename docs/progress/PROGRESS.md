@@ -24,6 +24,7 @@ Chaque session d'implémentation ajoute une entrée en bas de ce fichier : promp
 | PNJ 3 Attaques | fait (lot 7 optionnel non lancé) |
 | PNJ 4 Musiques régionales | en cours |
 | Phase 3, prompt 1 : système de liens | fait (équilibrage à décider) |
+| Phase 3 : système de Luminas | fait (lots 0 à 7, recette en jeu à faire) |
 
 ## Journal
 
@@ -713,3 +714,24 @@ Fait
 
 Vérifié
 - `npm run atlas`, `npm run validate`, `npm test`, planches 1 et 2 dans les 6 palettes, captures d'apparition et de défaite des 15 portraits.
+
+### 2026-12-04 : phase 3, système de Luminas (lots 0 à 7)
+
+Fait
+- Référence et suivi : `docs/design/LUMINAS.md` (audit, catalogue, effets, capacité, maîtrise, obtention, sauvegarde, maquettes, rapport d'équilibrage).
+- 80 Luminas dans `src/data/luminas.js`, champ `rarity` sur les 150 espèces, capacité par rareté, niveau et Prismes de Lumina.
+- Collection `state.luminas`, équipement hors combat, sauvegarde v4.
+- Effets en combat fusionnés avec les liens, plafonnés par clé ; maîtrise par palier de combat.
+- Obtention : 18 Luminas fixes (champions, Gardiens, rival final, légendaires), 39 tirages (rivaux, lieutenants, revanches, coffres, lieux secrets), 3 % après un combat sauvage ; 4 Prismes cachés puis en vente après la Ligue.
+- Interface : entrée LUMINAS du menu Start et du menu de l'équipe, page 6/6 de la fiche. Captures : `npm run screenshots -- --luminas`.
+- Équilibrage : valeurs et plafonds divisés par deux, Luminas des rivaux, du Syndicat Opale, des champions et des Gardiens (B8), `npm run balance -- --luminas`.
+
+Vérifié
+- `npm run validate`, `npm run check-text`, `npm test` (404 tests), `npm run check-docs`. Avec `--luminas`, 29 combats sur 30 dans leur cible.
+
+Décisions
+- B1 à B8 dans LUMINAS.md. B8 (Luminas des dresseurs) choisie le 2026-12-04, après mesure : sans elle, les Luminas rendaient la fin du jeu triviale.
+
+Reste
+- Recette en jeu : coffres, lieux secrets, écrans, difficulté pour un joueur qui équipe peu.
+- Anselme à 78 % avec `--luminas` (cible 55-75).

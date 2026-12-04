@@ -118,6 +118,7 @@ export default {
     { x: 12, y: 33, item: 'panacee', flag: 'item_marais_gris_4' },
   ],
   hiddenItems: [
+    { x: 2, y: 37, lumina: 'draw', flag: 'hidden_marais_gris_lumina' },
     { x: 18, y: 6, item: 'sucre_dorge', flag: 'hidden_marais_gris_1' },
     { x: 3, y: 38, item: 'pierre_marine', flag: 'hidden_marais_gris_2' },
     { x: 16, y: 25, item: 'ruban_tresse', flag: 'hidden_marais_gris_3' },

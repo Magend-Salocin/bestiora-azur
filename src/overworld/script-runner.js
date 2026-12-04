@@ -5,9 +5,10 @@ import {
   addBadge, addCreature, addItem, addMoney, clearFlag, hasBadge, hasFlag, hasItem, isDailyAvailable, markDaily,
   removeItem, setFlag,
 } from '../state/game-state.js';
+import { obtainLumina, rewardTexts } from '../battle/logic/luminas.js';
 
 /**
- * Field kinds per command, used by the validator. Kinds: text, flag, item, badge, creature,
+ * Field kinds per command, used by the validator. Kinds: text, flag, item, lumina, badge, creature,
  * trainer, map, actor, script (nested list), scriptName, menu, direction, number, any.
  * A trailing '?' marks an optional field.
  */
@@ -26,6 +27,7 @@ export const SCRIPT_COMMANDS = {
   give_item: { item: 'item', count: 'number?', silent: 'any?' },
   take_item: { item: 'item', count: 'number?' },
   give_creature: { creature: 'creature', level: 'number' },
+  give_lumina: { lumina: 'lumina', flag: 'flag?' }, // a Lumina id or 'draw'; given once per flag
   give_money: { amount: 'number' },
   give_badge: { badge: 'badge' },
   heal_party: {},
@@ -103,6 +105,16 @@ export function createScriptRunner(ctx) {
     give_creature: async (c) => {
       addCreature(state, ctx.createCreature(c.creature, c.level), ctx.rng);
       await ctx.say('got_creature', { CREATURE: ctx.creatureName(c.creature) });
+    },
+    give_lumina: async (c) => {
+      if (c.flag) {
+        if (hasFlag(state, c.flag)) return;
+        setFlag(state, c.flag);
+      }
+      const reward = obtainLumina(state, ctx.rng, c.lumina);
+      if (!reward) return;
+      ctx.playSfx('jingle_item');
+      for (const [key, variables] of rewardTexts(reward, state)) await ctx.say(key, variables);
     },
     give_money: (c) => addMoney(state, c.amount),
     give_badge: (c) => {

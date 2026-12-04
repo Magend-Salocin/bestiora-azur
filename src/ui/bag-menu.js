@@ -173,6 +173,7 @@ export class BagScene extends PromiseScene {
     else if (effect === 'cure_status') await say(this.manager, 'bag_cured', { CREATURE: name, CREATURE_GENDER: gender });
     else if (effect === 'restore_pp') await say(this.manager, 'bag_pp', { CREATURE: name });
     else if (effect === 'add_training') await say(this.manager, 'bag_training', { CREATURE: name });
+    else if (effect === 'lumina_capacity') await say(this.manager, 'bag_lumina_capacity', { CREATURE: name, NUMBER: ITEMS_BY_ID[itemId].use.params.amount });
     else if (effect === 'level_up') {
       await say(this.manager, 'bag_level', { CREATURE: name, NUMBER: creature.level });
       for (const event of result.events.filter((other) => other.type === 'move_learned')) {

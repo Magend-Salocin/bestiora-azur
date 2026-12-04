@@ -96,6 +96,7 @@ export default {
     { x: 15, y: 19, item: 'super_capsule', flag: 'item_route_7_3' },
   ],
   hiddenItems: [
+    { x: 30, y: 4, lumina: 'draw', flag: 'hidden_route_7_lumina' },
     { x: 21, y: 17, item: 'sucre_dorge', flag: 'hidden_route_7_1' },
     { x: 3, y: 4, item: 'repulsif_fort', flag: 'hidden_route_7_2' },
   ],

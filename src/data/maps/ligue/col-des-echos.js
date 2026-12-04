@@ -270,12 +270,14 @@ export default {
     { x: 12, y: 6, text: 'sign_col_nord' },
   ],
   items: [
+    { x: 21, y: 37, lumina: 'draw', flag: 'item_col_des_echos_lumina' },
     { x: 4, y: 35, item: 'hyper_capsule', flag: 'item_col_1' },
     { x: 19, y: 24, item: 'potion_totale', flag: 'item_col_2' },
     { x: 4, y: 15, item: 'ranimant_max', flag: 'item_col_3' },
     { x: 19, y: 8, item: 'hyper_capsule', flag: 'item_col_4' },
   ],
   hiddenItems: [
+    { x: 2, y: 37, item: 'prisme_lumina', flag: 'hidden_col_des_echos_prisme' },
     { x: 5, y: 28, item: 'ranimant_max', flag: 'hidden_col_1' },
     { x: 17, y: 19, item: 'pierre_lunaire', flag: 'hidden_col_2' },
     { x: 13, y: 14, item: 'ruban_azur', flag: 'hidden_col_3' },

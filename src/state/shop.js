@@ -1,6 +1,6 @@
 // Comptoir: buying and selling (pure). Selling gives half the price.
 import { ITEMS_BY_ID } from '../data/items.js';
-import { MAX_ITEM_COUNT, addItem, addMoney, hasBadge, itemCount, removeItem } from './game-state.js';
+import { MAX_ITEM_COUNT, addItem, addMoney, hasBadge, hasFlag, itemCount, removeItem } from './game-state.js';
 
 export const sellPrice = (itemId) => Math.floor(ITEMS_BY_ID[itemId].price / 2);
 
@@ -9,9 +9,10 @@ export const isSellable = (itemId) => {
   return item.pocket !== 'key' && item.price > 0;
 };
 
-/** Stock of a Comptoir: [{ item, badge? }] entries whose badge is owned. */
+/** Stock of a Comptoir: [{ item, badge?, flag? }] entries whose badge and flag are owned. */
 export function availableStock(stock, state) {
-  return stock.filter((entry) => !entry.badge || hasBadge(state, entry.badge)).map((entry) => entry.item);
+  const available = (entry) => (!entry.badge || hasBadge(state, entry.badge)) && (!entry.flag || hasFlag(state, entry.flag));
+  return stock.filter(available).map((entry) => entry.item);
 }
 
 /** Largest quantity the player can buy (money and the 99 limit). */

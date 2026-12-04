@@ -79,6 +79,7 @@ export default {
   ],
   signs: [],
   items: [
+    { x: 6, y: 1, lumina: 'draw', flag: 'item_centrale_lumina' },
     { x: 4, y: 12, item: 'hyper_capsule', flag: 'item_centrale_1' },
     { x: 19, y: 12, item: 'ranimant_max', flag: 'item_centrale_2' },
     { x: 7, y: 3, item: 'potion_totale', flag: 'item_centrale_3' },
@@ -109,8 +110,8 @@ export default {
         creature: 'veneur',
         level: 50,
         legendary: true,
-        won: [{ cmd: 'set_flag', flag: 'fulgorine_ko' }, { cmd: 'say', text: 'centrale_fulgorine_ko' }],
-        caught: [{ cmd: 'set_flag', flag: 'fulgorine_capturee' }, { cmd: 'say', text: 'centrale_fulgorine_capture' }],
+        won: [{ cmd: 'set_flag', flag: 'fulgorine_ko' }, { cmd: 'say', text: 'centrale_fulgorine_ko' }, { cmd: 'give_lumina', lumina: 'lynx', flag: 'lumina_veneur' }],
+        caught: [{ cmd: 'set_flag', flag: 'fulgorine_capturee' }, { cmd: 'say', text: 'centrale_fulgorine_capture' }, { cmd: 'give_lumina', lumina: 'lynx', flag: 'lumina_veneur' }],
       },
     ],
   },

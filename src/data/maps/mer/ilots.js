@@ -88,6 +88,7 @@ export default {
     { x: 10, y: 10, item: 'potion_totale', flag: 'item_ilots_3' },
   ],
   hiddenItems: [
+    { x: 1, y: 16, lumina: 'draw', flag: 'hidden_ilots_lumina' },
     { x: 18, y: 9, item: 'pierre_lunaire', flag: 'hidden_ilots_1' },
     { x: 26, y: 12, item: 'sucre_dorge', flag: 'hidden_ilots_2' },
     { x: 14, y: 6, item: 'ruban_tresse', flag: 'hidden_ilots_3' },

@@ -16,6 +16,9 @@ export const TEXT_LIMITS = {
   linkName: 18,
   linkShortName: 9,
   linkDescriptionLines: 3,
+  luminaName: 18,
+  luminaShortName: 9,
+  luminaDescriptionLines: 3,
   lineWidth: 18,
 };
 
@@ -60,6 +63,12 @@ function displayedTexts(data) {
     add(`lien ${link.id} (nom court)`, link.shortName, { maxLength: TEXT_LIMITS.linkShortName });
     add(`lien ${link.id} (description)`, link.description, { maxLines: TEXT_LIMITS.linkDescriptionLines });
   }
+  for (const lumina of data.luminas) {
+    add(`lumina ${lumina.id} (nom)`, lumina.name, { maxLength: TEXT_LIMITS.luminaName });
+    add(`lumina ${lumina.id} (nom court)`, lumina.shortName, { maxLength: TEXT_LIMITS.luminaShortName });
+    add(`lumina ${lumina.id} (description)`, lumina.description, { maxLines: TEXT_LIMITS.luminaDescriptionLines });
+  }
+  for (const [id, rarity] of Object.entries(data.rarities)) add(`rareté ${id}`, rarity.name, {});
   for (const trainerClass of data.trainerClasses) {
     add(`classe ${trainerClass.id} (nom)`, trainerClass.name, { maxLength: TEXT_LIMITS.trainerClassName });
   }
