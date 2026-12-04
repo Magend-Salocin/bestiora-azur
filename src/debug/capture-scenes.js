@@ -277,7 +277,7 @@ async function runLuminaStep(step, { scenes, startGame }) {
   const [galtza] = state.party;
   if (step === 'luminas-collection' || step === 'luminas-detail') {
     const screen = new LuminaCollectionScreen(state);
-    screen.list.index = screen.list.ids.indexOf('seve_douce');
+    screen.list.index = screen.list.items.indexOf('seve_douce');
     screen.detail = step === 'luminas-detail';
     scenes.push(screen);
   } else if (step === 'luminas-summary' || step === 'luminas-summary-detail') {
@@ -291,7 +291,7 @@ async function runLuminaStep(step, { scenes, startGame }) {
     screen.warned = true;
     if (step !== 'luminas-equip' && step !== 'luminas-over') {
       screen.update(0, { repeat: () => false, justPressed: (key) => key === 'right' });
-      if (step === 'luminas-move') screen.adding.index = screen.adding.ids.indexOf('percant');
+      if (step === 'luminas-move') screen.adding.index = screen.adding.items.indexOf('percant');
     }
     scenes.push(screen);
     if (step === 'luminas-move') askYesNo(scenes, getText('lumina_move_ask'), { context: { LUMINA: 'Perçant', CREATURE: 'Tarasquin' } });

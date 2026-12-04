@@ -130,7 +130,7 @@ test('equipment: A removes, right lists what can be added, A adds it', () => {
   screen.update(0, press('a'));
   assert.deepEqual(galtza.luminas, []);
   screen.update(0, press('right'));
-  assert.deepEqual(screen.adding.ids, ['bravoure', 'mire', 'ecorce']); // mire is carried by Tarasquin
+  assert.deepEqual(screen.adding.items, ['bravoure', 'mire', 'ecorce']); // mire is carried by Tarasquin
   screen.update(0, press('up')); // wraps to the last one
   screen.update(0, press('a'));
   assert.deepEqual(galtza.luminas, ['ecorce']);
@@ -161,7 +161,7 @@ test('equipment: Luminas over the free points are not offered', () => {
   galtza.level = 5;
   const screen = open(new LuminaEquipScreen(state, galtza));
   screen.update(0, press('right'));
-  assert.ok(!screen.adding.ids.includes('colosse'));
+  assert.ok(!screen.adding.items.includes('colosse'));
 });
 
 test('equipment: an over capacity configuration is explained on opening', async () => {

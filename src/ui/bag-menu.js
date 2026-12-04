@@ -1,10 +1,8 @@
 // Bag outside battle: pockets Objets / Capsules / Objets clés (left/right), then
 // UTILISER / JETER / ANNULER. `field` gives the actions that need the map: { escape(), fly() }.
-import { SCREEN_HEIGHT, SCREEN_WIDTH } from '../engine/constants.js';
 import { ITEMS_BY_ID } from '../data/items.js';
 import { RUNNING_ITEM } from '../data/field-abilities.js';
 import { drawText } from '../gfx/font.js';
-import { getColor } from '../gfx/palette.js';
 import { MOVES_BY_ID } from '../data/moves.js';
 import { fieldItemProblem, fieldItemTarget, useItemOnCreature, useRepel } from '../state/field-items.js';
 import { removeItem } from '../state/game-state.js';
@@ -22,7 +20,9 @@ import { PromiseScene } from './menu-cursor.js';
 import { chooseMoveSlot } from './move-list-screen.js';
 import { choosePartyMember } from './party-screen.js';
 import { wrapParagraph } from './text-layout.js';
-import { drawWindowFrame } from './window-frame.js';
+import {
+  CONTENT_TOP, MARGIN, clearScreen, drawHelpBar, drawPanel, drawTitleBar, pageMark,
+} from './components/chrome.js';
 
 const POCKETS = [{ id: 'items', label: 'OBJETS' }, { id: 'capsules', label: 'CAPSULES' }, { id: 'key', label: 'OBJETS CLÉS' }];
 const ACTIONS = ['UTILISER', 'JETER', 'ANNULER'];
@@ -53,7 +53,10 @@ export class BagScene extends PromiseScene {
       label: ITEMS_BY_ID[entry.id].name,
       detail: POCKETS[this.pocket].id === 'key' ? null : `×${String(entry.count).padStart(2, ' ')}`,
     }));
-    return new ListMenu(items, { x: 0, y: 8, width: 160, rows: 5, index });
+    // Rows on the paper under the title bar, the description panel below (docs/design/INTERFACE.md).
+    return new ListMenu(items, {
+      x: 0, y: CONTENT_TOP - 8, width: 160, rows: 4, index, framed: false, detailInline: true,
+    });
   }
 
   refresh() {
@@ -92,7 +95,7 @@ export class BagScene extends PromiseScene {
   async openActions() {
     this.busy = true;
     try {
-      const choice = await this.runSub(new ListMenu(ACTIONS.map((label) => ({ label })), { x: 72, y: 64, width: 88, rows: 3, rowHeight: 12 }));
+      const choice = await this.runSub(new ListMenu(ACTIONS.map((label) => ({ label })), { x: 72, y: 40, width: 88, rows: 3, rowHeight: 12 }));
       const entry = this.entries[this.list.index];
       if (choice === 0) await this.use(entry.id);
       else if (choice === 1) await this.toss(entry);
@@ -108,7 +111,7 @@ export class BagScene extends PromiseScene {
       await say(this.manager, 'bag_cannot_toss');
       return;
     }
-    const quantity = entry.count === 1 ? 1 : await this.runSub(new QuantityWindow({ max: entry.count, x: 64, y: 80 }));
+    const quantity = entry.count === 1 ? 1 : await this.runSub(new QuantityWindow({ max: entry.count, x: 64, y: 56 }));
     if (!quantity) return;
     const label = `${item.name} ×${quantity}`;
     if (!(await ask(this.manager, 'bag_toss_ask', { ITEM: label }))) return;
@@ -214,14 +217,14 @@ export class BagScene extends PromiseScene {
   }
 
   render(ctx) {
-    ctx.fillStyle = getColor(0);
-    ctx.fillRect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
-    drawText(ctx, `« ${POCKETS[this.pocket].label} »`, 8, 0);
+    clearScreen(ctx);
+    drawTitleBar(ctx, POCKETS[this.pocket].label, pageMark(this.pocket + 1, POCKETS.length));
     this.list.render(ctx);
-    if (this.list.items.length === 0) drawText(ctx, 'Vide.', 16, 16);
-    drawWindowFrame(ctx, 0, 104, SCREEN_WIDTH, 40);
+    if (this.list.items.length === 0) drawText(ctx, 'Poche vide.', MARGIN, CONTENT_TOP, 2);
+    drawPanel(ctx, 0, 88, 160, 42);
     const entry = this.entries[this.list.index];
-    if (entry) drawText(ctx, wrapParagraph(ITEMS_BY_ID[entry.id].description).slice(0, 2).join('\n'), 8, 112);
+    if (entry) drawText(ctx, wrapParagraph(ITEMS_BY_ID[entry.id].description, 18).slice(0, 2).join('\n'), MARGIN, 97);
+    drawHelpBar(ctx, entry ? ['Ⓐ choisir', '◀▶ poche'] : ['◀▶ poche', 'Ⓑ retour']);
     this.sub?.widget.render(ctx);
   }
 }

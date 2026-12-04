@@ -53,9 +53,10 @@ if (previewLinks) OUTPUT_DIR = path.join(ROOT, 'docs', 'design', 'liens-rendus')
 // --luminas: Lumina screens, in docs/design/luminas-rendus/ (compared with the mockups of LUMINAS.md).
 const previewLuminas = process.argv.includes('--luminas');
 if (previewLuminas) OUTPUT_DIR = path.join(ROOT, 'docs', 'design', 'luminas-rendus');
-// --ui: every screen of the interface overhaul, in docs/design/interface-rendus/ (INTERFACE.md).
+// --ui: every screen of the interface, in docs/design/interface-proposition/ (INTERFACE.md;
+// docs/design/interface-rendus/ keeps the screens before the overhaul).
 const previewUi = process.argv.includes('--ui');
-if (previewUi) OUTPUT_DIR = path.join(ROOT, 'docs', 'design', 'interface-rendus');
+if (previewUi) OUTPUT_DIR = path.join(ROOT, 'docs', 'design', 'interface-proposition');
 const SCALE = 4;
 
 /** Nearest neighbor enlargement of a PNG buffer. */

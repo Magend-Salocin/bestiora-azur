@@ -39,7 +39,7 @@ test('detail and preview lines fit the window for every link, level and item', (
       }
     }
   }
-  assert.ok(width(holderLine('W'.repeat(10), { id: 'speed', level: 10 })) <= 20);
+  assert.ok(width(holderLine('W'.repeat(10), { id: 'speed', level: 10 })) <= 18);
 });
 
 test('detail matches the mockup', () => {

@@ -1,5 +1,7 @@
 # Direction artistique
 
+L'interface hors combat (bandeaux, panneaux, sélection, aide aux touches) suit [INTERFACE.md](INTERFACE.md).
+
 Palette de base (4 teintes, de la plus claire à la plus foncée) :
 
 | Index | Couleur | Usage |

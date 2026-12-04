@@ -21,7 +21,7 @@ const TRAINER_STEPS = ['trainer-intro', 'trainer-defeated'];
 const LINK_STEPS = ['links-page', 'links-detail', 'links-team', 'links-holders', 'links-choice', 'links-preview'];
 // Same list as LUMINA_STEPS in src/debug/capture-scenes.js.
 // Same list as UI_STEPS in src/debug/capture-ui.js.
-const UI_STEPS = ['ui-title', 'ui-intro', 'ui-starter', 'ui-name', 'ui-start', 'ui-party', 'ui-summary-1', 'ui-summary-2', 'ui-summary-3', 'ui-summary-4', 'ui-summary-5', 'ui-summary-6', 'ui-moves', 'ui-bag', 'ui-bestiary', 'ui-luminas', 'ui-team-links', 'ui-shop', 'ui-storage', 'ui-map', 'ui-card', 'ui-options', 'ui-jukebox', 'ui-evolution', 'ui-hall-of-fame', 'ui-credits', 'ui-diploma'];
+const UI_STEPS = ['ui-title', 'ui-intro', 'ui-starter', 'ui-name', 'ui-start', 'ui-party', 'ui-summary-1', 'ui-summary-2', 'ui-summary-3', 'ui-summary-4', 'ui-summary-5', 'ui-summary-6', 'ui-moves', 'ui-bag', 'ui-bestiary', 'ui-bestiary-entry', 'ui-bestiary-zones', 'ui-luminas', 'ui-team-links', 'ui-shop', 'ui-storage', 'ui-map', 'ui-card', 'ui-options', 'ui-jukebox', 'ui-evolution', 'ui-hall-of-fame', 'ui-credits', 'ui-diploma'];
 const LUMINA_STEPS = ['luminas-collection', 'luminas-detail', 'luminas-equip', 'luminas-add', 'luminas-move', 'luminas-over', 'luminas-summary', 'luminas-summary-detail'];
 
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));

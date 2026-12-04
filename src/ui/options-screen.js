@@ -2,7 +2,7 @@
 // tab; SELECT changes it from anywhere. On a row, left/right change the value, A on CLAVIER /
 // MANETTE remaps the keyboard or the gamepad (one press per button, in the order of BUTTONS),
 // A on JUKEBOX opens the jukebox. B saves and closes.
-import { SCREEN_HEIGHT, SCREEN_WIDTH } from '../engine/constants.js';
+import { SCREEN_WIDTH } from '../engine/constants.js';
 import { BUTTONS } from '../engine/constants.js';
 import { drawText } from '../gfx/font.js';
 import { PALETTES, getColor, setActivePalette } from '../gfx/palette.js';
@@ -14,7 +14,10 @@ import { setTextSpeed } from './dialog-box.js';
 import { openJukebox } from './jukebox-scene.js';
 import { hooks } from '../overworld/hooks.js';
 import { PromiseScene, moveCursor } from './menu-cursor.js';
-import { drawWindowFrame } from './window-frame.js';
+import {
+  CONTENT_TOP, MARGIN, clearScreen, drawHelpBar, drawPanel, drawSelection, drawStatusLine, textWidth,
+} from './components/chrome.js';
+import { ROW_BAND } from './components/scroll-list.js';
 
 const TEXT_SPEED_LABELS = { slow: 'LENT', medium: 'MOYEN', fast: 'RAPIDE', instant: 'INSTANT' };
 const BUTTON_LABELS = { up: 'HAUT', down: 'BAS', left: 'GAUCHE', right: 'DROITE', a: 'A', b: 'B', start: 'START', select: 'SELECT' };
@@ -35,9 +38,11 @@ const BATTLE_UI_LABELS = { classique: 'CLASSIQUE', moderne: 'MODERNE', dynamique
 const TAB_PADDING = 2;
 /** Multiple of 8: the window under the tabs must have a height in whole tiles. */
 export const TAB_HEIGHT = 16;
-const FIRST_ROW_Y = TAB_HEIGHT + 12;
-const ROW_HEIGHT = 14;
-const TAB_HINT = 'SELECT : ONGLET';
+const FIRST_ROW_Y = CONTENT_TOP;
+const ROW_HEIGHT = 16;
+const TAB_HINT = 'SELECT : onglet';
+/** Rows opened with A rather than set with left/right. */
+const OPEN_ROWS = new Set(['jukebox', 'keys', 'gamepad']);
 
 let targets = { input: null };
 
@@ -242,39 +247,50 @@ export class OptionsScene extends PromiseScene {
   }
 
   render(ctx) {
-    ctx.fillStyle = getColor(0);
-    ctx.fillRect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
+    clearScreen(ctx);
     this.renderTabs(ctx);
-    drawWindowFrame(ctx, 0, TAB_HEIGHT, SCREEN_WIDTH, SCREEN_HEIGHT - TAB_HEIGHT);
-    drawText(ctx, TAB_HINT, Math.floor((SCREEN_WIDTH - Array.from(TAB_HINT).length * 8) / 2), SCREEN_HEIGHT - 18, 2);
     this.rows.forEach((row, index) => {
       const y = FIRST_ROW_Y + index * ROW_HEIGHT;
-      if (index + 1 === this.index) drawText(ctx, '▶', 8, y);
+      if (index + 1 === this.index) drawSelection(ctx, ROW_BAND.x, y, ROW_BAND.width);
       drawText(ctx, ROW_LABELS[row], 16, y);
       const value = this.value(row);
-      drawText(ctx, value, 152 - Array.from(value).length * 8, y);
+      drawText(ctx, value, SCREEN_WIDTH - MARGIN - textWidth(value), y);
     });
+    drawStatusLine(ctx, TAB_HINT, 2);
+    drawHelpBar(ctx, [this.helpAction(), 'Ⓑ retour']);
     if (this.remapping !== null) {
-      drawWindowFrame(ctx, 0, 104, SCREEN_WIDTH, 40);
+      drawPanel(ctx, 0, 96, SCREEN_WIDTH, 36, { label: 'TOUCHES' });
       const prompt = this.remapDevice === 'gamepad' ? 'Bouton' : 'Touche';
-      drawText(ctx, `${prompt} pour ${BUTTON_LABELS[BUTTONS[this.remapping]]}`, 8, 116);
+      drawText(ctx, `${prompt} pour ${BUTTON_LABELS[BUTTONS[this.remapping]]}`, MARGIN, 112);
     } else if (this.noGamepadTime > 0) {
-      drawWindowFrame(ctx, 0, 104, SCREEN_WIDTH, 40);
-      drawText(ctx, 'Aucune manette.', 8, 116);
+      drawPanel(ctx, 0, 96, SCREEN_WIDTH, 36);
+      drawText(ctx, 'Aucune manette.', MARGIN, 108);
     }
   }
 
-  /** Active tab drawn dark, the others light; underlined when the cursor is on the tab bar. */
+  helpAction() {
+    if (this.index === 0) return '◀▶ onglet';
+    return OPEN_ROWS.has(this.rows[this.index - 1]) ? 'Ⓐ ouvrir' : '◀▶ régler';
+  }
+
+  /**
+   * Tabs in the title bar: inactive tabs light text on the dark bar, the active one a paper tab
+   * joined to the page; underlined (blinking) when the cursor is on the tab bar.
+   */
   renderTabs(ctx) {
+    ctx.fillStyle = getColor(3);
+    ctx.fillRect(0, 0, SCREEN_WIDTH, TAB_HEIGHT - 2);
     let x = 0;
     TABS.forEach((tab, index) => {
       const width = Array.from(tab.label).length * 8 + TAB_PADDING * 2;
       const active = index === this.tab;
-      ctx.fillStyle = getColor(active ? 3 : 1);
-      ctx.fillRect(x, 0, width, TAB_HEIGHT);
-      drawText(ctx, tab.label, x + TAB_PADDING, 4, active ? 0 : 3);
-      if (active && this.index === 0 && Math.floor(this.time * 2.5) % 2 === 0) {
+      if (active) {
         ctx.fillStyle = getColor(0);
+        ctx.fillRect(x, 2, width, TAB_HEIGHT - 2);
+      }
+      drawText(ctx, tab.label, x + TAB_PADDING, 4, active ? 3 : 0);
+      if (active && this.index === 0 && Math.floor(this.time * 2.5) % 2 === 0) {
+        ctx.fillStyle = getColor(3);
         ctx.fillRect(x + TAB_PADDING, TAB_HEIGHT - 3, width - TAB_PADDING * 2, 1);
       }
       x += width;

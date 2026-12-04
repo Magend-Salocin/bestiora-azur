@@ -60,7 +60,10 @@ export class PartyMenuScene extends PartyScreen {
     actions.push('ORDRE');
     if (this.field.canFly?.()) actions.push('CERF-VOLANT');
     actions.push('ANNULER');
-    const choice = await this.runSub(new ListMenu(actions.map((label) => ({ label })), { x: 48, y: 56, width: 112, rows: actions.length, rowHeight: 12 }));
+    // Bottom right, above the help bar: the chosen creature stays visible.
+    const menu = new ListMenu(actions.map((label) => ({ label })), { x: 56, width: 104, rows: actions.length, rowHeight: 12 });
+    menu.y = 132 - menu.height;
+    const choice = await this.runSub(menu);
     const action = actions[choice];
     if (action === 'RÉSUMÉ') await showSummary(this.manager, this.party, index, { party: this.party });
     else if (action === 'LIENS') await showTeamLinks(this.manager, this.party);

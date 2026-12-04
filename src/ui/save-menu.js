@@ -7,12 +7,13 @@ import { summarizeSave } from '../save/save-format.js';
 import { getGameState } from '../state/game-state.js';
 import { showHeldDialog } from './dialog-box.js';
 import { ask, say } from './messages.js';
-import { drawWindowFrame } from './window-frame.js';
+import { drawPanel } from './components/chrome.js';
 
 /** The message stays at least this long, so it can be read even when the write is instant. */
 const MIN_SAVING_TIME = 0.8;
 
 const SUMMARY_BOX = { x: 0, y: 0, width: 144, height: 72 };
+const SUMMARY_LINE = 13;
 
 /** Passive widget for the menu layer. */
 export class SaveSummaryWindow {
@@ -25,12 +26,12 @@ export class SaveSummaryWindow {
   render(ctx) {
     const { x, y, width, height } = SUMMARY_BOX;
     const { name, badges, caught, playTime } = this.summary;
-    drawWindowFrame(ctx, x, y, width, height);
+    drawPanel(ctx, x, y, width, height, { label: 'PARTIE' });
     const rows = [['JOUEUR', name], ['BADGES', String(badges)], ['BESTIAIRE', String(caught)], ['TEMPS', playTime]];
     rows.forEach(([label, value], index) => {
-      const lineY = y + 8 + index * 14;
-      drawText(ctx, label, x + 8, lineY);
-      drawText(ctx, value, x + width - 8 - Array.from(value).length * 8, lineY);
+      const lineY = y + 15 + index * SUMMARY_LINE;
+      drawText(ctx, label, x + 8, lineY, 2);
+      drawText(ctx, value, x + width - 10 - Array.from(value).length * 8, lineY);
     });
   }
 }

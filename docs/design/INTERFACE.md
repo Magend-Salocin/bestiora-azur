@@ -1,6 +1,6 @@
 # Refonte de l'interface
 
-Document de référence de la refonte graphique de l'interface de Bestiora Azur : audit, charte, maquettes et suivi. En cas d'écart avec [ART_DIRECTION.md](ART_DIRECTION.md) sur l'interface, ce document prime.
+Charte de l'interface de Bestiora Azur hors combat : audit de départ, décisions, grammaire, composants et suivi. En cas d'écart avec [ART_DIRECTION.md](ART_DIRECTION.md) sur l'interface, ce document prime. Les rendus avant / après, écran par écran, sont dans [INTERFACE-PROPOSITION.md](INTERFACE-PROPOSITION.md).
 
 Objectif : une identité visuelle propre au jeu, la même sur tous les écrans du périmètre, sans changer les contraintes techniques (160 × 144, 4 teintes, police 8 × 8, 5 palettes).
 
@@ -8,24 +8,32 @@ Objectif : une identité visuelle propre au jeu, la même sur tous les écrans d
 
 | Lot | Contenu | État |
 |---|---|---|
-| 0 | Audit, grammaire commune, directions, découpage. Captures « avant » : `npm run screenshots -- --ui` | Fait, à valider |
-| 1 | Prototype de la direction retenue sur 3 écrans (menu Start, fiche, Luminas), en captures | |
-| 2 | Composants : cadres, bandeau de titre, barre d'aide, glyphes de touches, onglets, listes, indicateurs de défilement, états vides ; atlas ; tests | |
-| 3 | Menus de l'équipe : Start, équipe, fiche (6 pages), attaques, sac | |
-| 4 | Collections et services : bestiaire, Luminas, liens de l'équipe, boîtes, boutique, carte de dresseur, carte de la région | |
-| 5 | Options, juke-box, sauvegarde | |
-| 6 | Entrée et fin : titre, introduction, choix du starter, saisie du nom, évolution, salle d'honneur, crédits, diplôme | |
-| 7 | `check-text`, contrôles tactiles, captures « après », documentation | |
+| 0 | Audit, grammaire commune, directions, découpage, captures « avant » | Fait |
+| 1 | Direction retenue : A, Carnet de naturaliste | Fait |
+| 2 | Composants (`chrome.js`, `scroll-list.js`), glyphes `Ⓐ Ⓑ ◀ ▲ Œ` et capitales accentuées, tests | Fait |
+| 3 | Menu Start, équipe, fiche (6 pages), attaques, sac | Fait |
+| 4 | Bestiaire (liste, fiche, zones), Luminas, liens de l'équipe, boîtes, boutique, carte de dresseur, carte de la région | Fait |
+| 5 | Options, juke-box, sauvegarde | Fait |
+| 6 | Titre, introduction, choix du starter, saisie du nom, évolution, salle d'honneur, crédits, diplôme | Fait |
+| 7 | `check-text`, captures « après », documentation | Fait. Reste : recette en jeu, contrôles tactiles, les 5 palettes (voir [INTERFACE-PROPOSITION.md](INTERFACE-PROPOSITION.md#reste-à-faire)) |
 
 ## Périmètre
 
 | Inclus | Exclus |
 |---|---|
-| Menus hors combat, écrans d'entrée et de fin | Combat (HUD, menus d'action, sac de combat), monde, boîte de dialogue et OUI/NON (voir décision R2) |
+| Menus hors combat, écrans d'entrée et de fin, boîte de dialogue et OUI/NON hors combat | Combat (HUD, menus d'action, sac de combat, dialogues de combat), rendu du monde |
 
-## 1. Audit
+## Décisions
 
-Captures de l'état actuel : [interface-rendus](interface-rendus/) (27 écrans, `npm run screenshots -- --ui`).
+| # | Sujet | Décision |
+|---|---|---|
+| R1 | Direction | A, Carnet de naturaliste (section 3) |
+| R2 | Boîte de dialogue et OUI/NON | Nouveau cadre hors combat. Le combat garde son cadre : il passe `frame` à la boîte de dialogue, `drawWindowFrame` reste pour lui |
+| R3 | Touches | Glyphes `Ⓐ Ⓑ` (8 × 8) au lieu de « A : » |
+
+## 1. Audit de départ
+
+Captures de l'état d'avant : [interface-rendus](interface-rendus/) (27 écrans, figées au commit de l'audit).
 
 ### Trois familles de mise en page
 
@@ -37,129 +45,91 @@ Captures de l'état actuel : [interface-rendus](interface-rendus/) (27 écrans, 
 
 ### Écarts relevés
 
-| Sujet | Constat | Exemples |
-|---|---|---|
-| Titres | Six traitements : texte nu en haut à gauche, texte encadré, guillemets, centré dans un cadre, inversé (onglets), absent | « LUMINAS 4/80 », « CHOISIS TA BESTIOLE », « « OBJETS » », « Salle d'honneur », options, fiche |
-| Aide aux touches | Formulations différentes, souvent absente | « A détail   B retour », « A : détails », « ◆ actif   A : détails », « SELECT : ONGLET », « Flèches : choisir » |
-| Casse | Menus en capitales, titres et invites en casse de phrase, sans règle | « ACHETER », « Boîte 1 », « Ton nom ? » |
-| Marges | 0 px sur les écrans sans cadre, 8 px dans les cadres | Luminas, liens de l'équipe |
-| Hauteur de ligne | 8, 12 ou 16 px selon l'écran | Menus de la boutique (12), listes (16), attaques de la fiche (8) |
-| Défilement | `▼` de la police ou flèche dessinée | Luminas, `ListMenu` |
-| Espace vide | Moitié inférieure vide | Équipe (3 bestioles), Luminas, liens de l'équipe |
-| Ton | « APPUYEZ SUR START » au vouvoiement, le jeu tutoie | Titre |
+| Sujet | Constat |
+|---|---|
+| Titres | Six traitements : texte nu, encadré, entre guillemets, centré, inversé (onglets), absent |
+| Aide aux touches | « A détail   B retour », « A : détails », « SELECT : ONGLET », « Flèches : choisir », souvent absente |
+| Casse | Menus en capitales, titres et invites en casse de phrase, sans règle |
+| Marges | 0 px sur les écrans sans cadre, 8 px dans les cadres |
+| Hauteur de ligne | 8, 12 ou 16 px selon l'écran |
+| Défilement | `▼` de la police ou flèche dessinée |
+| Ton | « APPUYEZ SUR START » au vouvoiement alors que le jeu tutoie |
 
-### Défauts à corriger au passage
-
-- Fiche, page 4 : les noms longs (« Ronde du Feu ») chevauchent les PP ; « PRÉC. 100 » touche le bord du cadre.
-- Diplôme : « Pr Morvan 04/12/2026 » déborde du cadre intérieur.
-- Bestiaire : « VUS 7 PRIS 4 » sous le cadre, collé au bord.
-- Équipe : la fenêtre « Quelle bestiole ? » laisse 4 lignes vides au-dessus.
-
-### Ce qui fonctionne
-
-- Le curseur `▶`, les barres de PV, les icônes de famille (liens, Luminas), les sprites de bestioles.
-- Les onglets inversés des options : seul écran qui sépare clairement titre et contenu.
-- Les fenêtres sur la carte (Start, boutique, boîtes) : lisibles et cohérentes.
+Défauts corrigés : chevauchement nom / PP sur la page 4 de la fiche, « PRÉC. 100 » contre le bord, date du diplôme hors du cadre, compteurs du bestiaire sous le cadre, fenêtre « Quelle bestiole ? » à moitié vide, « Capturez-la » au vouvoiement.
 
 ## 2. Grammaire commune
 
-Règles valables quelle que soit la direction retenue (section 3).
-
-### Anatomie d'un écran
+### Anatomie d'un écran plein
 
 ```
-y   0 ┌ Bandeau : titre à gauche, compteur ou page à droite (16 px)
-y  16 │ Contenu : lignes de 16 px, marge de 8 px
-y 128 │ Ligne d'état facultative (8 px) : avertissement, porteur…
-y 136 └ Barre d'aide : 2 actions au plus (8 px)
+y   0  Bandeau : étiquette sombre (teinte 3), titre en capitales à gauche, compteur ou page à droite
+y  14  Filet clair (teinte 2) sous le bandeau
+y  24  Contenu : lignes de 16 px, marges de 8 px, 7 lignes au plus
+y 120  Ligne d'état facultative (liste ramenée à 6 lignes) : avertissement, invite, compteurs
+y 132  Filet pointillé
+y 136  Barre d'aide : une action à gauche, une à droite
 ```
 
-- Un écran plein a toujours un bandeau et une barre d'aide. Une fenêtre sur la carte n'en a pas.
-- Marge intérieure de 8 px ; aucun texte à x = 0 ou y = 0.
-- Listes : 16 px par ligne, 7 lignes visibles au plus avec bandeau et barre d'aide.
-- Nombres alignés à droite, colonnes fixes par écran.
+- Un écran plein a un bandeau et une barre d'aide. Une fenêtre sur la carte (menu Start, boutique, boîtes, sauvegarde) est un panneau, sans bandeau ni aide. Exception assumée : la boîte du PC porte un bandeau, car ses menus couvrent la largeur.
+- Aucun texte à x = 0 ou y = 0 ; marge de 8 px.
+- Nombres alignés à droite contre la marge (x = 152).
+- Les écrans très graphiques (carte de la région, juke-box, crédits, diplôme, salle d'honneur) gardent leur mise en page propre mais reprennent le bandeau, les étiquettes et la barre d'aide.
 
 ### Textes
 
 | Élément | Casse | Exemple |
 |---|---|---|
-| Titre de bandeau, entrée de menu | Capitales | `LUMINAS`, `ACHETER` |
-| Invite, nom propre, contenu | Casse de phrase | `Quelle bestiole ?`, `Bravoure` |
-| Barre d'aide | Glyphe de touche + verbe à l'infinitif | `Ⓐ équiper  Ⓑ retour` |
+| Bandeau, étiquette de panneau, entrée de menu | Capitales (`titleText`) | `LUMINAS`, `SALLE D’HONNEUR`, `ACHETER` |
+| Invite, contenu, valeurs | Casse de phrase | `Quelle bestiole ?`, `Bravoure`, `Vus 7   Pris 4` |
+| Barre d'aide | Glyphe de touche + verbe court | `Ⓐ détail`, `Ⓑ retour`, `◀▶ page` |
 
-- Glyphes de touche `Ⓐ Ⓑ` (8 × 8, nouveaux) au lieu de « A : ». `◀▶` pour changer de page ou d'onglet.
-- Tutoiement partout, titre compris (« Appuie sur START »).
+- Deux actions au plus, et au moins un blanc entre elles : 17 caractères à deux. Un test le vérifie (`tests/interface-chrome.test.js`).
+- Tutoiement partout, titre compris (« APPUIE SUR START »).
+- Tout nom mis en capitales doit avoir ses glyphes : `É È Ê Ë À Â Î Ï Ô Ù Û Ç Œ` existent. Un test parcourt bestioles, lieux et Luminas.
 
 ### États
 
-- Sélection : `▶` dans la marge de gauche, identique partout.
-- Défilement : `▲` et `▼` de la police, à droite, en haut et en bas de la liste.
-- Liste vide : une ligne en casse de phrase à la place de la première ligne (« Aucune Lumina. »).
-- Pages : `◀ 2/6 ▶` dans le bandeau.
+| État | Rendu |
+|---|---|
+| Sélection dans un menu texte | Surligneur (bande en teinte 1) + `▶` dans la marge |
+| Sélection dans une liste à icônes | Surligneur seul (l'icône occupe la marge) |
+| Défilement | `▲` et `▼` dans la marge de droite (x = 153), à hauteur de la première et de la dernière ligne visibles |
+| Pages | `◀2/6▶` à droite du bandeau |
+| Liste vide | Une phrase en teinte 2 à la place de la première ligne (« Poche vide. ») |
+| Élément indisponible | Texte en teinte 2 (`-----` dans le bestiaire, attaque nouvelle non sélectionnable) |
+| Avertissement | Ligne d'état (« Capacité dépassée ! ») |
 
-## 3. Directions
+## 3. Direction retenue : Carnet de naturaliste
 
-Trois propositions de nouvelle identité. Toutes respectent la grammaire de la section 2 ; elles diffèrent par les cadres, le bandeau et la sélection. Maquette commune : la collection de Luminas.
-
-### A. Carnet de naturaliste (recommandée)
-
-Le bestiaire et le folklore donnent le thème : pages de carnet, bandeau inversé (teinte 3, texte clair) comme une étiquette, cadre fin à coins arrondis, séparateurs en pointillés. Les pages de la fiche deviennent des onglets en haut, comme les options.
+Le bestiaire et le folklore donnent le thème : pages de carnet, bandeau comme une étiquette collée, panneaux fins aux coins coupés avec une ombre portée d'un pixel, filets pointillés, surligneur pour la sélection.
 
 ```
 █ LUMINAS ███████████ 4/80 █
-│                          │
-│▶⚔ Bravoure     ★     12  │
-│ ⚔ Perçant      ○     10  │
-│ ⛨ Écorce       ★     12  │
-│ ✚ Sève Douce   ○     20  │
-│ ┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄  │
-│                          │
-└ Ⓐ détail      Ⓑ retour ──┘
+                            
+ ▒⚔Bravoure     ★      12▒  
+  ⚔Perçant      ○      10   
+  ⛨Écorce       ★      12   
+  ✚SèveDouce    ○      20   
+                            
+ ┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄┄  
+ Ⓐ détail         Ⓑ retour  
 ```
 
-### B. Cartouches
+Directions écartées : B, Cartouches (doubles traits, proche de l'existant, plus chargé) ; C, Aplats (sans cadre, barre inversée, risquée dans les 5 palettes).
 
-Fenêtres à double trait, titre incrusté dans le trait du haut, fond en teinte 1 hors des fenêtres. Proche de l'existant, plus ornementé.
+## 4. Composants
 
-```
-░░╔═ LUMINAS ═══════ 4/80 ═╗░
-░░║▶⚔ Bravoure     ★    12 ║░
-░░║ ⚔ Perçant      ○    10 ║░
-░░║ ⛨ Écorce       ★    12 ║░
-░░║ ✚ Sève Douce   ○    20 ║░
-░░╚════════════════════════╝░
-░░ Ⓐ détail      Ⓑ retour   ░
-```
-
-### C. Aplats
-
-Pas de cadre : zones de teinte pleine (bandeau en teinte 2, contenu en teinte 0), sélection par une barre inversée sur toute la ligne au lieu de `▶`. La plus moderne, la plus éloignée de l'existant ; la barre inversée doit être vérifiée dans les 5 palettes.
-
-```
-▓ LUMINAS ▓▓▓▓▓▓▓▓▓▓▓▓ 4/80 ▓
-█⚔ Bravoure     ★      12  █
- ⚔ Perçant      ○      10
- ⛨ Écorce       ★      12
- ✚ Sève Douce   ○      20
-
-▓ Ⓐ détail      Ⓑ retour   ▓
-```
-
-## 4. Points d'intégration
-
-| Besoin | Fichier | Intégration |
+| Composant | Fichier | Rôle |
 |---|---|---|
-| Cadres | `src/ui/window-frame.js`, `src/gfx/sources/ui/frame.js` | Variante de cadre ; l'actuel reste pour le combat et les dialogues selon R2 |
-| Bandeau, barre d'aide, onglets | `src/ui/components/` (nouveau `screen-chrome.js`) | Remplacent les `drawHeader`, pieds de page et `clear` propres à chaque écran |
-| Listes | `src/ui/components/list-menu.js`, `LuminaList` | Une seule liste défilante, réutilisée par Luminas, liens, bestiaire, sac |
-| Glyphes | `src/gfx/font-glyphs.js` | `Ⓐ Ⓑ ◀ ▲` |
-| Textes | `src/data/texts/` | Titres et aides en données, vérifiés par `check-text` |
-| Captures | `src/debug/capture-ui.js` | Mêmes 27 écrans avant et après |
+| Constantes de mise en page | `src/ui/components/chrome.js` | `MARGIN`, `CONTENT_TOP`, `ROW_HEIGHT`, `MAX_ROWS`, `STATUS_Y`, `RULE_Y`, `HELP_Y`, `LINE_COLUMNS` |
+| `clearScreen`, `drawTitleBar`, `pageMark` | `chrome.js` | Fond papier, bandeau, repère de page |
+| `drawHelpBar`, `drawStatusLine`, `drawRule` | `chrome.js` | Barre d'aide, ligne d'état, filet pointillé |
+| `drawPanel(…, { label })`, `drawLabel` | `chrome.js` | Panneau avec ombre et étiquette sombre facultative ; remplace `drawWindowFrame` hors combat |
+| `drawHighlight`, `drawSelection`, `drawScrollMarks` | `chrome.js` | Surligneur, surligneur + `▶`, marques de défilement |
+| `drawDetailScreen`, `drawCentered`, `titleText` | `chrome.js` | Écran de détail d'un élément de liste, texte centré, capitales françaises |
+| `ScrollList` | `src/ui/components/scroll-list.js` | Liste défilante (index, décalage, son du curseur, surligneur, marques) : Luminas, liens de l'équipe |
+| `ListMenu` | `src/ui/components/list-menu.js` | Menus texte ; panneau par défaut, `framed: false` pour une liste posée sur la page (sac) |
+| Glyphes | `src/gfx/font-glyphs.js` | `Ⓐ Ⓑ ◀ ▲ Œ` et les capitales accentuées |
+| Captures | `src/debug/capture-ui.js` | `npm run screenshots -- --ui` : 29 écrans dans `interface-proposition/` |
 
-## Décisions à prendre
-
-| # | Sujet | Options |
-|---|---|---|
-| R1 | Direction | A (recommandée), B ou C, section 3 |
-| R2 | Boîte de dialogue et OUI/NON | Elles s'affichent par-dessus les menus refaits. Garder l'ancien cadre (incohérent sur les nouveaux écrans) ou leur appliquer le nouveau cadre seulement, sans toucher au combat (recommandé) |
-| R3 | Glyphes de touche `Ⓐ Ⓑ` | Nouveaux glyphes (recommandé) ou texte « A » et « B » |
+`drawWindowFrame` (`src/ui/window-frame.js`) reste celui du combat et des outils de debug.

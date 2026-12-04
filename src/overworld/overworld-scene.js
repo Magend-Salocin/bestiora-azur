@@ -18,7 +18,7 @@ import {
   addItem, getGameState, hasBadge, hasFlag, hasItem, isPartyAlive, setFlag,
 } from '../state/game-state.js';
 import { getOptions } from '../state/options.js';
-import { drawWindowFrame } from '../ui/window-frame.js';
+import { drawPanel } from '../ui/components/chrome.js';
 import { askYesNo, showDialog } from '../ui/dialog-box.js';
 import {
   RUN_SPEED, WALK_SPEED, advanceMove, createActor, isMoving, pixelPosition, startMove, targetOf,
@@ -867,7 +867,7 @@ export class OverworldScene {
     const height = 3 * GLYPH;
     const x = SCREEN_WIDTH - width;
     const y = SCREEN_HEIGHT - height;
-    drawWindowFrame(ctx, x, y, width, height);
+    drawPanel(ctx, x, y, width, height);
     drawText(ctx, AUTOSAVE_LABEL, x + GLYPH, y + GLYPH);
   }
 
@@ -879,7 +879,7 @@ export class OverworldScene {
     const shown = Math.min(1, age / BANNER_SLIDE, (BANNER_TIME - age) / BANNER_SLIDE);
     const y = Math.round(-height * (1 - shown) ** 2);
     const x = Math.floor((SCREEN_WIDTH - width) / 2);
-    drawWindowFrame(ctx, x, y, width, height);
+    drawPanel(ctx, x, y, width, height);
     lines.forEach((line, index) => drawText(ctx, line, x + GLYPH, y + GLYPH + index * 12));
   }
 }

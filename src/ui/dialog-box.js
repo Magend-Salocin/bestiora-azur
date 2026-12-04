@@ -1,7 +1,7 @@
 import { SCREEN_WIDTH, TILE } from '../engine/constants.js';
 import { drawText } from '../gfx/font.js';
 import { applyVariables, layoutText } from './text-layout.js';
-import { drawWindowFrame } from './window-frame.js';
+import { drawPanel, drawSelection } from './components/chrome.js';
 
 /** Characters revealed per second ('instant' shows each page at once). */
 export const TEXT_SPEEDS = { slow: 15, medium: 30, fast: 60, instant: Infinity };
@@ -46,7 +46,7 @@ export class DialogScene {
    * choiceBox: { x, y } of the OUI/NON window, when the default place would hide useful content.
    */
   constructor(text, {
-    context = {}, question = false, hold = false, speed = textSpeed, frame = drawWindowFrame, choiceBox = null,
+    context = {}, question = false, hold = false, speed = textSpeed, frame = drawPanel, choiceBox = null,
   } = {}) {
     this.pages = layoutText(applyVariables(text, context));
     this.drawFrame = frame;
@@ -146,7 +146,9 @@ export class DialogScene {
     this.drawFrame(ctx, x, y, width, height);
     CHOICES.forEach((label, index) => {
       const lineY = y + TILE + index * 16;
-      if (index === this.choiceIndex) drawText(ctx, '▶', x + TILE, lineY);
+      // The battle passes its own frame: it keeps the plain cursor (docs/design/INTERFACE.md).
+      if (index === this.choiceIndex && this.drawFrame === drawPanel) drawSelection(ctx, x + 4, lineY, width - 11);
+      else if (index === this.choiceIndex) drawText(ctx, '▶', x + TILE, lineY);
       drawText(ctx, label, x + 2 * TILE, lineY);
     });
   }

@@ -2,7 +2,7 @@
 // notes flying off the melody and a 4-channel equalizer, all driven by the notes being played.
 // Up/down choose, left/right jump a page, A plays (A on the track playing stops it), B goes back
 // and the music that played before opening comes back.
-import { SCREEN_HEIGHT, SCREEN_WIDTH } from '../engine/constants.js';
+import { SCREEN_WIDTH } from '../engine/constants.js';
 import { createRng } from '../engine/rng.js';
 import { JUKEBOX_TRACKS } from '../data/jukebox.js';
 import { drawSprite } from '../gfx/draw.js';
@@ -11,11 +11,13 @@ import { getColor } from '../gfx/palette.js';
 import { hooks } from '../overworld/hooks.js';
 import { getGameState } from '../state/game-state.js';
 import { PromiseScene, moveCursor, scrollOffset } from './menu-cursor.js';
-import { drawWindowFrame } from './window-frame.js';
+import {
+  LINE_COLUMNS, clearScreen, drawHelpBar, drawHighlight, drawPanel, drawTitleBar,
+} from './components/chrome.js';
 
-const LIST = { y: 88, height: 56, rows: 4, rowHeight: 10 };
+const LIST = { y: 86, height: 46, rows: 4, rowHeight: 10, firstRow: 92 };
 const DISC = { x: 32, y: 38, radius: 22, label: 7 };
-const DANCER = { x: 92, y: 12, size: 48, hop: 5 };
+const DANCER = { x: 92, y: 20, size: 48, hop: 5 };
 const EQUALIZER = { x: 70, bottom: 84, height: 20, barWidth: 5, gap: 2, barsPerChannel: 3 };
 const CHANNELS = [1, 2, 3, 4];
 /** The bestiole of the title screen, when the player has no team yet. */
@@ -178,19 +180,19 @@ export class JukeboxScene extends PromiseScene {
   }
 
   render(ctx) {
-    ctx.fillStyle = getColor(0);
-    ctx.fillRect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
+    clearScreen(ctx);
     this.renderHeader(ctx);
     this.renderDisc(ctx);
     this.renderDancer(ctx);
     this.renderEqualizer(ctx);
     this.renderNotes(ctx);
     this.renderList(ctx);
+    drawHelpBar(ctx, ['Ⓐ jouer', 'Ⓑ retour']);
   }
 
   renderHeader(ctx) {
-    const name = JUKEBOX_TRACKS.find((track) => track.id === this.playingId)?.name ?? 'SILENCE';
-    drawText(ctx, name, Math.floor((SCREEN_WIDTH - measureText(name)) / 2), 2);
+    const name = JUKEBOX_TRACKS.find((track) => track.id === this.playingId)?.name ?? 'JUKEBOX';
+    drawTitleBar(ctx, name.slice(0, LINE_COLUMNS));
     const time = this.activity ? formatElapsed(this.activity.elapsed) : '-:--';
     drawText(ctx, time, DISC.x - Math.floor(measureText(time) / 2), 64, 2);
   }
@@ -251,13 +253,15 @@ export class JukeboxScene extends PromiseScene {
   }
 
   renderList(ctx) {
-    drawWindowFrame(ctx, 0, LIST.y, SCREEN_WIDTH, LIST.height);
+    drawPanel(ctx, 0, LIST.y, SCREEN_WIDTH, LIST.height);
     JUKEBOX_TRACKS.slice(this.offset, this.offset + LIST.rows).forEach((track, row) => {
       const index = this.offset + row;
-      const y = LIST.y + 8 + row * LIST.rowHeight;
+      const y = LIST.firstRow + row * LIST.rowHeight;
       const playing = track.id === this.playingId;
-      if (index === this.index) drawText(ctx, '▶', 8, y);
-      else if (playing) {
+      if (index === this.index) {
+        drawHighlight(ctx, 4, y, 150, LIST.rowHeight);
+        drawText(ctx, '▶', 8, y);
+      } else if (playing) {
         // Small note bouncing next to the track being played.
         ctx.fillStyle = getColor(3);
         drawShape(ctx, NOTE_SHAPES[0], 9, y - (Math.floor(this.time * 4) % 2));

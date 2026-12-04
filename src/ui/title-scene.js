@@ -1,5 +1,5 @@
 // Title screen: logo, Azurel floating as a silhouette and revealing its colors every few
-// seconds, a parade of random bestioles along the bottom, « APPUYEZ SUR START » blinking.
+// seconds, a parade of random bestioles along the bottom, « APPUIE SUR START » blinking.
 // Then CONTINUER (when a save exists), REPRISE AUTO (when the automatic save is the most recent),
 // NOUVELLE PARTIE, OPTIONS, TOUT EFFACER.
 import { SCREEN_HEIGHT, SCREEN_WIDTH } from '../engine/constants.js';
@@ -27,7 +27,7 @@ const PARADE_SPEED = 16; // pixels per second
 /** Legendaries and the mythical one (habitat « inconnu ») are kept secret. */
 const PARADE_SPECIES = CREATURES.filter((creature) => creature.habitat !== 'inconnu').map((creature) => creature.id);
 
-const PRESS_START = 'APPUYEZ SUR START';
+const PRESS_START = 'APPUIE SUR START';
 const VERSION_LABEL = `V${GAME_VERSION}`;
 /** Right of Azurel, under the logo: free space, above where the menu opens. */
 const VERSION_Y = 44;

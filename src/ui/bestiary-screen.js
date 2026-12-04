@@ -1,30 +1,36 @@
 // Bestiaire: numbered list (« ----- » if never seen, capsule icon if caught), seen/caught
 // counters, entry page (sprite, category, size, weight, types, description if caught) and a
 // zones page (region map with the zones where the species appears).
-import { SCREEN_HEIGHT, SCREEN_WIDTH } from '../engine/constants.js';
+// Layout: docs/design/INTERFACE.md (title bar, highlighted rows, labelled panel, help bar).
 import { CREATURES } from '../data/creatures.js';
 import { ALL_MAPS } from '../data/maps/index.js';
 import { REGION_SIZE, placeLinks, regionPlaces, zonesOfSpecies } from '../data/region.js';
 import { drawSprite } from '../gfx/draw.js';
 import { drawText } from '../gfx/font.js';
-import { getColor } from '../gfx/palette.js';
 import { PromiseScene, moveCursor, scrollOffset } from './menu-cursor.js';
 import { drawRegionBackground, fillMarker } from './region-drawing.js';
 import { wrapParagraph } from './text-layout.js';
-import { drawWindowFrame } from './window-frame.js';
+import {
+  CONTENT_TOP, LINE_COLUMNS, MARGIN, ROW_HEIGHT, clearScreen, drawHelpBar, drawHighlight, drawPanel, drawScrollMarks,
+  drawStatusLine, drawTitleBar, titleText,
+} from './components/chrome.js';
+import { ROW_BAND } from './components/scroll-list.js';
 import { hooks } from '../overworld/hooks.js';
 
-const VISIBLE_ROWS = 7;
+/** Six rows: the counters take the status line. */
+const VISIBLE_ROWS = 6;
 const DESCRIPTION_LINES = 3;
 const REGION_ORIGIN = { x: 0, y: 16 };
 const PLACES = regionPlaces(ALL_MAPS);
 const LINKS = placeLinks(PLACES, ALL_MAPS);
+const UNKNOWN_TEXT = 'Capture-la pour en savoir plus.';
 
 export function bestiaryCounts(bestiary) {
   return { seen: Object.keys(bestiary.seen).length, caught: Object.keys(bestiary.caught).length };
 }
 
 const formatMeasure = (value, unit) => `${String(value).replace('.', ',')} ${unit}`;
+const numberText = (species) => `No ${String(species.number).padStart(3, '0')}`;
 
 export class BestiaryScreen extends PromiseScene {
   constructor(state) {
@@ -52,10 +58,12 @@ export class BestiaryScreen extends PromiseScene {
   update(dt, input) {
     this.time += dt;
     if (this.view === 'list') {
+      const previous = this.index;
       this.index = moveCursor(this.index, CREATURES.length, input, { wrap: false });
       if (input.repeat('right')) this.index = Math.min(CREATURES.length - 1, this.index + VISIBLE_ROWS);
       if (input.repeat('left')) this.index = Math.max(0, this.index - VISIBLE_ROWS);
       this.offset = scrollOffset(this.offset, this.index, VISIBLE_ROWS);
+      if (previous !== this.index) hooks.playSfx('cursor');
       if (input.justPressed('a') && this.isSeen(this.species)) {
         this.view = 'entry';
         this.page = 0;
@@ -70,8 +78,7 @@ export class BestiaryScreen extends PromiseScene {
   }
 
   render(ctx) {
-    ctx.fillStyle = getColor(0);
-    ctx.fillRect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
+    clearScreen(ctx);
     if (this.view === 'list') this.renderList(ctx);
     else if (this.view === 'entry') this.renderEntry(ctx);
     else this.renderZones(ctx);
@@ -79,23 +86,30 @@ export class BestiaryScreen extends PromiseScene {
 
   renderList(ctx) {
     const { seen, caught } = bestiaryCounts(this.state.bestiary);
-    drawWindowFrame(ctx, 0, 0, SCREEN_WIDTH, 128);
+    drawTitleBar(ctx, 'BESTIAIRE', `${caught}/${CREATURES.length}`);
     CREATURES.slice(this.offset, this.offset + VISIBLE_ROWS).forEach((species, row) => {
       const index = this.offset + row;
-      const y = 8 + row * 16;
-      if (index === this.index) drawText(ctx, '▶', 8, y);
-      drawText(ctx, String(species.number).padStart(3, '0'), 16, y);
-      if (this.isCaught(species)) drawSprite(ctx, 'ui', 'capsule/full', 48, y);
-      drawText(ctx, this.isSeen(species) ? species.name : '-----', 64, y);
+      const y = CONTENT_TOP + row * ROW_HEIGHT;
+      if (index === this.index) drawHighlight(ctx, ROW_BAND.x, y, ROW_BAND.width);
+      drawText(ctx, String(species.number).padStart(3, '0'), MARGIN, y);
+      if (this.isCaught(species)) drawSprite(ctx, 'ui', 'capsule/full', 40, y);
+      drawText(ctx, this.isSeen(species) ? species.name : '-----', 56, y, this.isSeen(species) ? 3 : 2);
     });
-    drawText(ctx, `VUS ${seen}  PRIS ${caught}`, 8, 132);
+    drawScrollMarks(ctx, {
+      up: this.offset > 0,
+      down: this.offset + VISIBLE_ROWS < CREATURES.length,
+      top: CONTENT_TOP,
+      bottom: CONTENT_TOP + (VISIBLE_ROWS - 1) * ROW_HEIGHT,
+    });
+    drawStatusLine(ctx, `Vus ${seen}   Pris ${caught}`, 2);
+    drawHelpBar(ctx, ['Ⓐ fiche', 'Ⓑ retour']);
   }
 
   /** Description split in pages of 3 lines; A turns the page. */
   descriptionPages() {
     const species = this.species;
-    const text = this.isCaught(species) ? species.description : 'Capturez-la pour en savoir plus.';
-    const lines = wrapParagraph(text);
+    const text = this.isCaught(species) ? species.description : UNKNOWN_TEXT;
+    const lines = wrapParagraph(text, LINE_COLUMNS);
     const pages = [];
     for (let start = 0; start < lines.length; start += DESCRIPTION_LINES) pages.push(lines.slice(start, start + DESCRIPTION_LINES));
     return pages;
@@ -103,28 +117,28 @@ export class BestiaryScreen extends PromiseScene {
 
   renderEntry(ctx) {
     const species = this.species;
-    drawSprite(ctx, 'creatures', `${species.id}/front`, 4, 4);
-    drawText(ctx, `No ${String(species.number).padStart(3, '0')}`, 64, 6);
-    drawText(ctx, species.name, 64, 18);
-    drawText(ctx, species.category.replace(/^Bestiole /, ''), 64, 30);
-    species.types.forEach((type, index) => drawSprite(ctx, 'ui', `type/${type}`, 64 + index * 24, 42));
-    drawText(ctx, `T ${formatMeasure(species.height, 'm')}`, 8, 56);
-    drawText(ctx, `P ${formatMeasure(species.weight, 'kg')}`, 80, 56);
-    drawWindowFrame(ctx, 0, 72, SCREEN_WIDTH, 72);
+    drawTitleBar(ctx, titleText(species.name), numberText(species));
+    drawSprite(ctx, 'creatures', `${species.id}/front`, MARGIN, 18);
+    drawText(ctx, species.category.replace(/^Bestiole /, ''), 64, 22);
+    species.types.forEach((type, index) => drawSprite(ctx, 'ui', `type/${type}`, 64 + index * 24, 36));
+    drawText(ctx, `T ${formatMeasure(species.height, 'm')}`, 64, 48);
+    drawText(ctx, `P ${formatMeasure(species.weight, 'kg')}`, 64, 58);
+    drawPanel(ctx, 0, 70, 160, 60, { label: 'NOTES' });
     const pages = this.descriptionPages();
-    drawText(ctx, pages[this.page % pages.length].join('\n'), 8, 82);
-    if (pages.length > 1 && Math.floor(this.time * 2) % 2 === 0) drawText(ctx, '▼', 144, 130);
+    pages[this.page % pages.length].forEach((line, index) => drawText(ctx, line, MARGIN, 84 + index * 14));
+    drawHelpBar(ctx, pages.length > 1 ? ['Ⓐ suite', '◀▶ zones'] : ['◀▶ zones', 'Ⓑ retour']);
   }
 
   renderZones(ctx) {
     const { x: ox, y: oy } = REGION_ORIGIN;
-    drawText(ctx, `ZONES : ${this.species.name}`, 0, 2);
+    drawTitleBar(ctx, titleText(this.species.name), 'ZONES');
     drawRegionBackground(ctx, REGION_SIZE, LINKS, PLACES, ox, oy);
     for (const place of PLACES) fillMarker(ctx, place, 2, ox, oy);
     const names = new Set(zonesOfSpecies(this.species.id, ALL_MAPS).map((zone) => zone.name));
     const places = PLACES.filter((place) => names.has(place.name));
     if (Math.floor(this.time * 3) % 2 === 0) for (const place of places) fillMarker(ctx, place, 3, ox, oy, 1);
-    drawText(ctx, places.length === 0 ? 'Zone inconnue.' : places[0].name, 0, 132);
+    const caption = places.length === 0 ? 'Zone inconnue.' : places[0].name;
+    drawHelpBar(ctx, [caption.length <= LINE_COLUMNS ? caption : `${places.length} zones`]);
   }
 }
 

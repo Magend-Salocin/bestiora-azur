@@ -5,7 +5,7 @@ import { SCREEN_HEIGHT, SCREEN_WIDTH } from '../engine/constants.js';
 import { drawText } from '../gfx/font.js';
 import { getColor, setFadeLevel } from '../gfx/palette.js';
 import { wrapParagraph } from './text-layout.js';
-import { drawWindowFrame } from './window-frame.js';
+import { drawPanel } from './components/chrome.js';
 
 const MESSAGE_LINES = 5;
 const CHOICES = [
@@ -40,11 +40,11 @@ export class ErrorScene {
   render(ctx) {
     ctx.fillStyle = getColor(0);
     ctx.fillRect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
-    drawWindowFrame(ctx, 0, 0, SCREEN_WIDTH, 96);
+    drawPanel(ctx, 0, 0, SCREEN_WIDTH, 96);
     drawText(ctx, 'Une erreur est', 8, 8);
     drawText(ctx, 'survenue.', 8, 20);
     this.lines.forEach((line, index) => drawText(ctx, line, 8, 36 + index * 11, 2));
-    drawWindowFrame(ctx, 0, 96, SCREEN_WIDTH, 48);
+    drawPanel(ctx, 0, 96, SCREEN_WIDTH, 48);
     CHOICES.forEach(({ label }, index) => {
       const y = 108 + index * 16;
       if (index === this.index) drawText(ctx, '▶', 8, y);

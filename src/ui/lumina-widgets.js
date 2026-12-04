@@ -1,6 +1,6 @@
 // Lumina display shared by the collection, the equipment screen and the summary page
 // (docs/design/LUMINAS.md, section 8). Line builders are pure: detail lines have at most
-// LUMINA_LINE_WIDTH characters (inside a window frame), list rows use the 20 columns of the screen.
+// LUMINA_LINE_WIDTH characters, list rows the 18 columns between the margins (INTERFACE.md).
 import {
   configStatus, equippedLuminas, holderOf, isMastered, luminaCapacity, luminaCost, luminaEntry, ownedCreatures,
 } from '../battle/logic/luminas.js';
@@ -41,11 +41,10 @@ export function pointsText(creature) {
   return `${luminaCost(creature)}/${luminaCapacity(creature)}${over ? ` ${OVER_MARK}` : ''}`;
 }
 
-/** List row: cursor, family icon, short name, mastery mark, cost (20 columns). */
-export function drawLuminaRow(ctx, state, id, y, { cursor = false, dim = false } = {}) {
+/** List row: family icon, short name, mastery mark, cost (18 columns from the margin). */
+export function drawLuminaRow(ctx, state, id, y, { dim = false } = {}) {
   const definition = definitionOf(id);
   const ink = dim || !definition ? DIM_INK : undefined;
-  if (cursor) drawText(ctx, '▶', 0, y);
   if (definition) drawSprite(ctx, 'ui', `lumina/${definition.family}`, 8, y);
   drawText(ctx, definition?.shortName ?? UNKNOWN, 16, y, ink);
   if (definition && luminaEntry(state, id)) drawText(ctx, isMastered(state, id) ? MASTERED_MARK : LEARNING_MARK, 104, y);

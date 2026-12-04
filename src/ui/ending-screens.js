@@ -6,7 +6,7 @@ import { getMapDefinition } from '../data/maps/index.js';
 import { CREDITS, CREDITS_AUTHOR } from '../data/texts/credits.js';
 import { getAtlas } from '../gfx/atlas.js';
 import { drawSprite } from '../gfx/draw.js';
-import { GLYPH_LEVEL, GLYPH_WIDTH, drawText } from '../gfx/font.js';
+import { GLYPH_LEVEL, drawText } from '../gfx/font.js';
 import { getColor } from '../gfx/palette.js';
 import { localDate } from '../overworld/script-runner.js';
 import { buildMap } from '../overworld/map-loader.js';
@@ -15,7 +15,9 @@ import { drawTiles } from '../overworld/world-renderer.js';
 import { recordHallOfFame } from '../state/game-state.js';
 import { PromiseScene } from './menu-cursor.js';
 import { applyVariables, wrapParagraph } from './text-layout.js';
-import { drawWindowFrame } from './window-frame.js';
+import {
+  MARGIN, ROW_HEIGHT, clearScreen, drawCentered, drawHelpBar, drawPanel, drawRule, drawStatusLine, drawTitleBar, titleText,
+} from './components/chrome.js';
 
 const CREATURE_SIZE = 48;
 const CREDITS_SPEED = 12; // pixels per second, x4 while A is held
@@ -24,8 +26,6 @@ const CREDITS_BAND = { y: 96, height: 48 };
 const PLACE_DURATION = 6; // seconds per place in the background
 export const FALLBACK_PLACES = ['hameau_de_lys', 'bourg_sablon', 'port_ondine', 'cendrelune', 'ombrecourt', 'givremont', 'citadelle_azur'];
 
-const centeredX = (text) => Math.floor((SCREEN_WIDTH - Array.from(text).length * GLYPH_WIDTH) / 2);
-const drawCentered = (ctx, text, y) => drawText(ctx, text, centeredX(text), y);
 const formatDate = (iso) => iso.split('-').reverse().join('/');
 
 /** Hall of Fame: one page per creature of the party, then the whole team. */
@@ -48,26 +48,29 @@ export class HallOfFameScreen extends PromiseScene {
   }
 
   render(ctx) {
-    ctx.fillStyle = getColor(0);
-    ctx.fillRect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
-    drawWindowFrame(ctx, 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
-    drawCentered(ctx, 'Salle d’honneur', 8);
+    clearScreen(ctx);
+    drawTitleBar(ctx, titleText('Salle d’honneur'));
     if (this.page < this.entry.team.length) this.renderMember(ctx, this.entry.team[this.page]);
     else this.renderTeam(ctx);
+    drawHelpBar(ctx, [`${this.page + 1}/${this.pageCount}`, 'Ⓐ suite']);
   }
 
   renderMember(ctx, member) {
-    drawSprite(ctx, 'creatures', `${member.species}/front`, (SCREEN_WIDTH - CREATURE_SIZE) / 2, 32);
-    drawCentered(ctx, member.name ?? CREATURES_BY_ID[member.species]?.name ?? member.species, 88);
-    drawCentered(ctx, `${GLYPH_LEVEL}${member.level}`, 104);
+    drawSprite(ctx, 'creatures', `${member.species}/front`, (SCREEN_WIDTH - CREATURE_SIZE) / 2, 24);
+    drawPanel(ctx, 24, 80, SCREEN_WIDTH - 48, 40);
+    drawCentered(ctx, titleText(member.name ?? CREATURES_BY_ID[member.species]?.name ?? member.species), 90);
+    drawCentered(ctx, `${GLYPH_LEVEL}${member.level}`, 104, 2);
   }
 
   renderTeam(ctx) {
     this.entry.team.forEach((member, index) => {
       const name = member.name ?? CREATURES_BY_ID[member.species]?.name ?? member.species;
-      drawText(ctx, `${name} ${GLYPH_LEVEL}${member.level}`, 16, 24 + index * 14);
+      const y = 22 + index * ROW_HEIGHT;
+      drawText(ctx, name, MARGIN, y);
+      const level = `${GLYPH_LEVEL}${member.level}`;
+      drawText(ctx, level, SCREEN_WIDTH - MARGIN - Array.from(level).length * 8, y);
     });
-    drawCentered(ctx, `${this.state.player.name}, ${formatDate(this.entry.date)}`, 120);
+    drawStatusLine(ctx, `${this.state.player.name}  ${formatDate(this.entry.date)}`, 2);
   }
 }
 
@@ -111,8 +114,7 @@ export class CreditsScene extends PromiseScene {
   }
 
   render(ctx) {
-    ctx.fillStyle = getColor(0);
-    ctx.fillRect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
+    clearScreen(ctx);
     this.renderPlace(ctx);
     this.renderNames(ctx);
   }
@@ -133,8 +135,12 @@ export class CreditsScene extends PromiseScene {
     ctx.clip();
     drawTiles(ctx, world, camera, Math.floor(this.time * 2));
     ctx.restore();
-    drawWindowFrame(ctx, 0, CREDITS_BAND.y - 8, SCREEN_WIDTH, 16);
-    drawCentered(ctx, map.name, CREDITS_BAND.y - 4);
+    // Place name on a dark band, like a title bar, between the place and the names.
+    ctx.fillStyle = getColor(3);
+    ctx.fillRect(0, CREDITS_BAND.y - 8, SCREEN_WIDTH, 14);
+    ctx.fillStyle = getColor(2);
+    ctx.fillRect(0, CREDITS_BAND.y + 6, SCREEN_WIDTH, 1);
+    drawCentered(ctx, titleText(map.name), CREDITS_BAND.y - 5, 0);
   }
 
   renderNames(ctx) {
@@ -164,19 +170,20 @@ export class DiplomaScreen extends PromiseScene {
   }
 
   render(ctx) {
-    ctx.fillStyle = getColor(0);
-    ctx.fillRect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
-    drawWindowFrame(ctx, 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
-    drawWindowFrame(ctx, 8, 8, SCREEN_WIDTH - 16, SCREEN_HEIGHT - 16);
-    drawCentered(ctx, 'DIPLOME', 20);
-    drawCentered(ctx, 'du Bestiaire', 32);
-    drawCentered(ctx, 'décerné à', 52);
-    drawCentered(ctx, this.state.player.name, 64);
-    drawCentered(ctx, '150 bestioles', 84);
-    drawCentered(ctx, 'capturées.', 96);
-    drawCentered(ctx, `Pr Morvan ${formatDate(this.date)}`, 116);
-    drawSprite(ctx, 'ui', 'capsule/full', 20, 20);
-    drawSprite(ctx, 'ui', 'capsule/full', SCREEN_WIDTH - 28, 20);
+    clearScreen(ctx);
+    drawPanel(ctx, 4, 4, SCREEN_WIDTH - 8, SCREEN_HEIGHT - 8);
+    drawRule(ctx, 12, 12, SCREEN_WIDTH - 24);
+    drawRule(ctx, 12, SCREEN_HEIGHT - 14, SCREEN_WIDTH - 24);
+    drawCentered(ctx, 'DIPLÔME', 22);
+    drawCentered(ctx, 'du Bestiaire', 34, 2);
+    drawCentered(ctx, 'décerné à', 52, 2);
+    drawCentered(ctx, titleText(this.state.player.name), 64);
+    drawCentered(ctx, '150 bestioles', 82);
+    drawCentered(ctx, 'capturées.', 94);
+    drawCentered(ctx, 'Pr Morvan', 110, 2);
+    drawCentered(ctx, formatDate(this.date), 120, 2);
+    drawSprite(ctx, 'ui', 'capsule/full', 16, 20);
+    drawSprite(ctx, 'ui', 'capsule/full', SCREEN_WIDTH - 24, 20);
   }
 }
 

@@ -2,7 +2,7 @@
 import { TILE } from '../../engine/constants.js';
 import { drawText } from '../../gfx/font.js';
 import { moveCursor } from '../menu-cursor.js';
-import { drawWindowFrame } from '../window-frame.js';
+import { drawPanel, drawSelection } from './chrome.js';
 
 /** Grid of labels. Result: index on A, null on B. */
 export class GridMenu {
@@ -19,11 +19,11 @@ export class GridMenu {
   }
 
   render(ctx) {
-    drawWindowFrame(ctx, this.x, this.y, this.width, this.rows * 16 + 2 * TILE);
+    drawPanel(ctx, this.x, this.y, this.width, this.rows * 16 + 2 * TILE);
     this.labels.forEach((label, index) => {
       const x = this.x + TILE + (index % this.columns) * this.columnWidth;
       const y = this.y + TILE + Math.floor(index / this.columns) * 16;
-      if (index === this.index) drawText(ctx, '▶', x, y);
+      if (index === this.index) drawSelection(ctx, x - 4, y, this.columnWidth - 4);
       drawText(ctx, label, x + TILE, y);
     });
   }
@@ -45,10 +45,10 @@ export class ConfirmWindow {
   }
 
   render(ctx) {
-    drawWindowFrame(ctx, this.x, this.y, 48, 40);
+    drawPanel(ctx, this.x, this.y, 48, 40);
     ['OUI', 'NON'].forEach((label, index) => {
       const y = this.y + TILE + index * 16;
-      if (index === this.index) drawText(ctx, '▶', this.x + TILE, y);
+      if (index === this.index) drawSelection(ctx, this.x + 4, y, 37);
       drawText(ctx, label, this.x + 2 * TILE, y);
     });
   }
@@ -70,7 +70,7 @@ export class QuantityWindow {
   }
 
   render(ctx) {
-    drawWindowFrame(ctx, this.x, this.y, 96, 24);
+    drawPanel(ctx, this.x, this.y, 96, 24);
     drawText(ctx, `×${String(this.quantity).padStart(2, '0')}`, this.x + TILE, this.y + TILE);
     if (this.unitPrice !== null) {
       const total = String(this.quantity * this.unitPrice);
@@ -90,8 +90,7 @@ export class MoneyWindow {
   }
 
   render(ctx) {
-    drawWindowFrame(ctx, this.x, this.y, 72, 32);
-    drawText(ctx, 'ARGENT', this.x + TILE, this.y + 6);
+    drawPanel(ctx, this.x, this.y, 72, 32, { label: 'ARGENT' });
     const money = String(this.getMoney());
     drawText(ctx, money, this.x + 72 - TILE - money.length * 8, this.y + 16);
   }

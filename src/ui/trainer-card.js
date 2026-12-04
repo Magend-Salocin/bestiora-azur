@@ -1,5 +1,5 @@
 // Trainer card: name, money, play time, Bestiaire count and the 8 badge slots.
-import { SCREEN_HEIGHT, SCREEN_WIDTH } from '../engine/constants.js';
+// Layout: docs/design/INTERFACE.md (title bar, labelled panels, help bar).
 import { BADGE_NAMES } from '../data/field-abilities.js';
 import { drawSprite } from '../gfx/draw.js';
 import { drawText } from '../gfx/font.js';
@@ -7,7 +7,12 @@ import { getColor } from '../gfx/palette.js';
 import { formatPlayTime } from '../save/save-format.js';
 import { bestiaryCounts } from './bestiary-screen.js';
 import { PromiseScene } from './menu-cursor.js';
-import { drawWindowFrame } from './window-frame.js';
+import {
+  MARGIN, clearScreen, drawHelpBar, drawPanel, drawTitleBar, textWidth, titleText,
+} from './components/chrome.js';
+
+const VALUE_RIGHT = 100;
+const BADGES_PANEL = { y: 74, height: 56 };
 
 export class TrainerCardScene extends PromiseScene {
   constructor(state) {
@@ -21,25 +26,31 @@ export class TrainerCardScene extends PromiseScene {
 
   render(ctx) {
     const { state } = this;
-    ctx.fillStyle = getColor(0);
-    ctx.fillRect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
-    drawWindowFrame(ctx, 0, 0, SCREEN_WIDTH, 80);
-    drawText(ctx, `NOM     ${state.player.name}`, 8, 10);
-    drawText(ctx, `ARGENT  ${state.money}`, 8, 26);
-    drawText(ctx, `TEMPS   ${formatPlayTime(state.playTime)}`, 8, 42);
-    drawText(ctx, `BESTIAIRE ${bestiaryCounts(state.bestiary).caught}`, 8, 58);
-    drawSprite(ctx, 'trainers', state.player.gender === 'girl' ? 'back/joueuse' : 'back/joueur', 112, 16, {});
-    drawWindowFrame(ctx, 0, 80, SCREEN_WIDTH, 64);
-    drawText(ctx, 'BADGES', 8, 86);
+    clearScreen(ctx);
+    drawTitleBar(ctx, 'CARTE DRESSEUR');
+    const rows = [
+      ['Nom', titleText(state.player.name)],
+      ['Argent', `${state.money}`],
+      ['Temps', formatPlayTime(state.playTime)],
+      ['Bestiaire', String(bestiaryCounts(state.bestiary).caught)],
+    ];
+    rows.forEach(([label, value], index) => {
+      const y = 22 + index * 12;
+      drawText(ctx, label, MARGIN, y, 2);
+      drawText(ctx, value, VALUE_RIGHT - textWidth(value), y);
+    });
+    drawSprite(ctx, 'trainers', state.player.gender === 'girl' ? 'back/joueuse' : 'back/joueur', 108, 18, {});
+    drawPanel(ctx, 0, BADGES_PANEL.y, 160, BADGES_PANEL.height, { label: 'BADGES' });
     Object.keys(BADGE_NAMES).forEach((badge, index) => {
       const x = 12 + (index % 4) * 36;
-      const y = 98 + Math.floor(index / 4) * 20;
+      const y = BADGES_PANEL.y + 14 + Math.floor(index / 4) * 20;
       if (state.badges.includes(badge)) drawSprite(ctx, 'ui', `badge/${badge}`, x, y);
       else {
         ctx.fillStyle = getColor(1);
         ctx.fillRect(x + 4, y + 4, 8, 8);
       }
     });
+    drawHelpBar(ctx, ['', 'Ⓑ retour']);
   }
 }
 

@@ -1,19 +1,22 @@
-// Party screen: 6 rows with animated icon, name, level, HP bar and status.
+// Party screen: 6 rows with animated icon, name, level, status, HP bar and HP.
 // Used to choose a creature (battle, items, scripts) and by the Start menu.
-// Resolves with the chosen index, or null on B (unless `forced`).
-import { SCREEN_HEIGHT, SCREEN_WIDTH } from '../engine/constants.js';
+// Resolves with the chosen index, or null on B (unless `forced`). Layout: docs/design/INTERFACE.md.
 import { drawSprite } from '../gfx/draw.js';
-import { drawText } from '../gfx/font.js';
-import { getColor } from '../gfx/palette.js';
+import { GLYPH_LEVEL, drawText } from '../gfx/font.js';
+import {
+  MARGIN, clearScreen, drawHelpBar, drawHighlight, drawRule, drawStatusLine, drawTitleBar, textWidth,
+} from './components/chrome.js';
+import { ROW_BAND } from './components/scroll-list.js';
 import {
   creatureName, drawHpBar, drawLevel, drawStatus, hpText,
 } from './creature-widgets.js';
 import { PromiseScene, moveCursor } from './menu-cursor.js';
-import { drawWindowFrame } from './window-frame.js';
 import { hooks } from '../overworld/hooks.js';
 
-const ROW_HEIGHT = 20;
-const MESSAGE_Y = 120;
+export const PARTY_ROW_HEIGHT = 17;
+const FIRST_ROW_Y = 19;
+const NAME_X = 28;
+
 /** Icon frame: 2 frames, faster when HP is high. */
 export function drawCreatureIcon(ctx, creature, x, y, time) {
   const ratio = creature.stats.hp > 0 ? creature.hp / creature.stats.hp : 0;
@@ -59,24 +62,24 @@ export class PartyScreen extends PromiseScene {
   }
 
   render(ctx) {
-    ctx.fillStyle = getColor(0);
-    ctx.fillRect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
+    clearScreen(ctx);
+    drawTitleBar(ctx, 'BESTIOLES', `${this.party.length}/6`);
     this.party.forEach((creature, index) => {
-      const y = index * ROW_HEIGHT;
+      const y = FIRST_ROW_Y + index * PARTY_ROW_HEIGHT;
+      if (index === this.index) drawHighlight(ctx, ROW_BAND.x, y, ROW_BAND.width, 17);
       if (index === this.swapFrom) {
-        ctx.fillStyle = getColor(1);
-        ctx.fillRect(0, y, SCREEN_WIDTH, ROW_HEIGHT);
+        drawRule(ctx, ROW_BAND.x, y - 2, ROW_BAND.width);
+        drawRule(ctx, ROW_BAND.x, y + 14, ROW_BAND.width);
       }
-      if (index === this.index) drawText(ctx, '▶', 0, y + 6);
-      drawCreatureIcon(ctx, creature, 8, y + 2, index === this.index ? this.time : 0);
-      drawText(ctx, creatureName(creature), 24, y + 2);
-      drawLevel(ctx, creature.level, 112, y + 2);
-      drawStatus(ctx, creature.status, 144, y + 12);
-      drawHpBar(ctx, 24, y + 13, creature.hp, creature.stats.hp);
-      drawText(ctx, hpText(creature.hp, creature.stats.hp), 88, y + 11);
+      drawCreatureIcon(ctx, creature, MARGIN, y, index === this.index ? this.time : 0);
+      drawText(ctx, creatureName(creature), NAME_X, y);
+      drawStatus(ctx, creature.status, 108, y);
+      drawLevel(ctx, creature.level, 152 - textWidth(`${GLYPH_LEVEL}${creature.level}`), y);
+      drawHpBar(ctx, NAME_X, y + 10, creature.hp, creature.stats.hp);
+      drawText(ctx, hpText(creature.hp, creature.stats.hp), 96, y + 8);
     });
-    drawWindowFrame(ctx, 0, MESSAGE_Y, SCREEN_WIDTH, 24);
-    drawText(ctx, this.error ?? this.message, 8, MESSAGE_Y + 8);
+    drawStatusLine(ctx, this.error ?? this.message);
+    drawHelpBar(ctx, this.forced ? ['Ⓐ choisir'] : ['Ⓐ choisir', 'Ⓑ retour']);
   }
 }
 

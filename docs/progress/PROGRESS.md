@@ -25,6 +25,7 @@ Chaque session d'implémentation ajoute une entrée en bas de ce fichier : promp
 | PNJ 4 Musiques régionales | en cours |
 | Phase 3, prompt 1 : système de liens | fait (équilibrage à décider) |
 | Phase 3 : système de Luminas | fait (lots 0 à 7, recette en jeu à faire) |
+| Refonte de l'interface hors combat | fait sur la branche `refonte-interface` (recette en jeu à faire) |
 
 ## Journal
 
@@ -735,3 +736,21 @@ Décisions
 Reste
 - Recette en jeu : coffres, lieux secrets, écrans, difficulté pour un joueur qui équipe peu.
 - Anselme à 78 % avec `--luminas` (cible 55-75).
+
+### 2026-12-04 : refonte de l'interface hors combat (branche `refonte-interface`)
+
+Fait
+- Charte « Carnet de naturaliste » : `docs/design/INTERFACE.md` (audit, décisions R1 à R3, grammaire, composants) et rendus avant / après dans `docs/design/INTERFACE-PROPOSITION.md`.
+- Composants `src/ui/components/chrome.js` (bandeau, panneau à étiquette, surligneur, barre d'aide, ligne d'état, défilement) et `scroll-list.js` ; `drawPanel` remplace `drawWindowFrame` hors combat.
+- Glyphes `Ⓐ Ⓑ ◀ ▲ Œ` et capitales accentuées `Â Ê Ë Î Ï Ù Û`.
+- Tous les écrans du périmètre refaits : menu Start, équipe, fiche, attaques, sac, bestiaire, Luminas, liens, boîtes, boutique, sauvegarde, carte de dresseur, carte de la région, options, juke-box, titre, starter, saisie du nom, salle d'honneur, crédits, diplôme. Boîte de dialogue et OUI/NON au nouveau cadre hors combat.
+- Captures : `npm run screenshots -- --ui` (29 écrans dans `docs/design/interface-proposition/`).
+
+Vérifié
+- `npm test` (407 tests), `npm run validate`, `npm run check-text`, `npm run check-docs`.
+
+Décisions
+- R1 direction A, R2 nouveau cadre pour les dialogues hors combat seulement, R3 glyphes de touche. Prises sans arbitrage, sur demande (« applique tes propres recommandations »).
+
+Reste
+- Recette en jeu, contrôles tactiles, contrôle visuel des 5 palettes, combat hors périmètre.

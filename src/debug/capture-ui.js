@@ -26,9 +26,17 @@ import { TrainerCardScene } from '../ui/trainer-card.js';
 export const UI_STEPS = [
   'ui-title', 'ui-intro', 'ui-starter', 'ui-name', 'ui-start', 'ui-party',
   'ui-summary-1', 'ui-summary-2', 'ui-summary-3', 'ui-summary-4', 'ui-summary-5', 'ui-summary-6',
-  'ui-moves', 'ui-bag', 'ui-bestiary', 'ui-luminas', 'ui-team-links', 'ui-shop', 'ui-storage',
+  'ui-moves', 'ui-bag', 'ui-bestiary', 'ui-bestiary-entry', 'ui-bestiary-zones', 'ui-luminas', 'ui-team-links', 'ui-shop', 'ui-storage',
   'ui-map', 'ui-card', 'ui-options', 'ui-jukebox', 'ui-evolution', 'ui-hall-of-fame', 'ui-credits', 'ui-diploma',
 ];
+
+/** Bestiaire opened on the lead's species, in the given view. */
+function bestiaryView(state, view) {
+  const screen = new BestiaryScreen(state);
+  screen.index = CREATURES_BY_ID[state.party[0].species].number - 1;
+  screen.view = view;
+  return screen;
+}
 
 const wait = (seconds) => new Promise((resolve) => setTimeout(resolve, seconds * 1000));
 
@@ -81,6 +89,8 @@ export async function runUiStep(step, { scenes, getOverworld, startGame }) {
     'ui-moves': () => new MoveListScreen(lead),
     'ui-bag': () => new BagScene(state),
     'ui-bestiary': () => new BestiaryScreen(state),
+    'ui-bestiary-entry': () => bestiaryView(state, 'entry'),
+    'ui-bestiary-zones': () => bestiaryView(state, 'zones'),
     'ui-luminas': () => new LuminaCollectionScreen(state),
     'ui-team-links': () => new TeamLinksScreen(state.party),
     'ui-map': () => new RegionMapScreen(state),

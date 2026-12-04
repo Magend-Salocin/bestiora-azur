@@ -9,8 +9,8 @@ export default {
   intro_rival_named: 'Ah oui ! {RIVAL}, bien sûr. Elle ne tient pas en place.',
   intro_farewell: '{PLAYER} ! Ta propre histoire avec les bestioles va bientôt commencer.\fUn monde de rencontres t’attend. En route !',
 
-  starter_title: 'CHOISIS TA BESTIOLE',
-  starter_hint: 'Flèches : choisir',
-  starter_hint_2: 'A : valider',
+  starter_title: 'TON PARTENAIRE',
+  starter_hint: '◀▶ voir',
+  starter_hint_2: 'Ⓐ valider',
   starter_confirm: 'Tu choisis {CREATURE}, la bestiole {TYPE} ?',
 };

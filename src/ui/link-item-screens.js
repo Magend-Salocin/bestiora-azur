@@ -1,16 +1,16 @@
 // Bag progression with a link XP item (docs/design/LIENS.md, section 7): choice of the link, then
-// a before/after preview shown above the confirmation dialog.
-import { SCREEN_HEIGHT, SCREEN_WIDTH } from '../engine/constants.js';
+// a before/after preview shown above the confirmation dialog. Layout: docs/design/INTERFACE.md.
 import { drawText } from '../gfx/font.js';
-import { getColor } from '../gfx/palette.js';
 import { hooks } from '../overworld/hooks.js';
 import {
-  LINK_ROW_HEIGHT, activeLinksOf, drawLinkRow, isMaxLevel, linkPreviewLines,
+  activeLinksOf, drawLinkRow, isMaxLevel, linkPreviewLines,
 } from './link-widgets.js';
 import { PromiseScene, moveCursor } from './menu-cursor.js';
-import { drawWindowFrame } from './window-frame.js';
+import {
+  CONTENT_TOP, MARGIN, ROW_HEIGHT, clearScreen, drawHelpBar, drawHighlight, drawTitleBar, titleText,
+} from './components/chrome.js';
+import { ROW_BAND } from './components/scroll-list.js';
 
-const FOOTER_Y = 128;
 export const MAX_LEVEL_MESSAGE = 'Niveau maximal.';
 /** OUI/NON window inside the dialog box, right of the short question, so the preview stays visible. */
 export const LINK_CHOICE_BOX = { x: 112, y: 100 };
@@ -43,15 +43,15 @@ export class LinkChoiceScreen extends PromiseScene {
   }
 
   render(ctx) {
-    ctx.fillStyle = getColor(0);
-    ctx.fillRect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
-    drawText(ctx, 'Quel lien ?', 0, 0);
+    clearScreen(ctx);
+    drawTitleBar(ctx, 'QUEL LIEN ?', `+${this.item.use.params.amount} XP`);
     this.creature.links.forEach((link, index) => {
-      drawLinkRow(ctx, link, LINK_ROW_HEIGHT * (index + 1), {
-        cursor: index === this.index, active: this.active.includes(link.id), dim: isMaxLevel(link),
-      });
+      const y = CONTENT_TOP + index * ROW_HEIGHT;
+      if (index === this.index) drawHighlight(ctx, ROW_BAND.x, y, ROW_BAND.width);
+      drawLinkRow(ctx, link, y, { active: this.active.includes(link.id), dim: isMaxLevel(link) });
     });
-    drawText(ctx, this.error ?? `${this.item.name} +${this.item.use.params.amount} XP`, 0, FOOTER_Y);
+    // A refused link (max level) replaces the help bar until the cursor moves.
+    drawHelpBar(ctx, this.error ? [this.error] : ['Ⓐ choisir', 'Ⓑ retour']);
   }
 }
 
@@ -63,10 +63,9 @@ export class LinkPreviewScene extends PromiseScene {
   }
 
   render(ctx) {
-    ctx.fillStyle = getColor(0);
-    ctx.fillRect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
-    drawWindowFrame(ctx, 0, 0, SCREEN_WIDTH, 96);
-    this.lines.forEach((line, index) => drawText(ctx, line, 8, 8 + index * LINK_ROW_HEIGHT));
+    clearScreen(ctx);
+    drawTitleBar(ctx, titleText(this.lines[0]));
+    this.lines.slice(1).forEach((line, index) => drawText(ctx, line, MARGIN, CONTENT_TOP + index * ROW_HEIGHT));
   }
 }
 

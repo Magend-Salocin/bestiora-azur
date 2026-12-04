@@ -1,6 +1,5 @@
 // Storage terminal: DÉPOSER, RETIRER, DÉPLACER, LIBÉRER, CHANGER (current box),
 // NOM (rename), QUITTER. The current box name is shown at the top.
-import { drawText } from '../gfx/font.js';
 import { PARTY_SIZE } from '../state/game-state.js';
 import {
   BOX_SIZE, deposit, moveCreature, releaseCreature, renameBox, withdraw,
@@ -12,7 +11,7 @@ import { ask, say } from './messages.js';
 import { enterName } from './name-entry.js';
 import { choosePartyMember } from './party-screen.js';
 import { showSummary } from './summary-screen.js';
-import { drawWindowFrame } from './window-frame.js';
+import { drawTitleBar, titleText } from './components/chrome.js';
 
 const MAIN = ['DÉPOSER', 'RETIRER', 'DÉPLACER', 'LIBÉRER', 'CHANGER', 'NOM', 'QUITTER'];
 const ERRORS = { last_healthy: 'storage_last_healthy', box_full: 'storage_box_full', party_full: 'storage_party_full' };
@@ -28,14 +27,13 @@ class BoxHeader {
 
   render(ctx) {
     const box = this.storage.boxes[this.storage.current];
-    drawWindowFrame(ctx, 0, 0, 160, 24);
-    drawText(ctx, box.name, 8, 8);
+    drawTitleBar(ctx, titleText(box.name), `${box.creatures.length}/${BOX_SIZE}`);
   }
 }
 
 function chooseBox(layer, storage, index = storage.current) {
   const items = storage.boxes.map((box) => ({ label: box.name, detail: `${box.creatures.length}/${BOX_SIZE}` }));
-  return layer.open(new ListMenu(items, { x: 0, y: 24, width: 160, rows: 5, index }));
+  return layer.open(new ListMenu(items, { x: 0, y: 16, width: 160, rows: 5, index }));
 }
 
 /** Lists the creatures of the current box; resolves with a slot or null. */
@@ -46,7 +44,7 @@ async function chooseStored(manager, layer, storage) {
     return null;
   }
   const items = box.creatures.map((creature) => ({ label: creatureName(creature), detail: `Nv${creature.level}` }));
-  return layer.open(new ListMenu(items, { x: 0, y: 24, width: 160, rows: 5 }));
+  return layer.open(new ListMenu(items, { x: 0, y: 16, width: 160, rows: 5 }));
 }
 
 /** Creature from the box, then RÉSUMÉ or the given action. */
@@ -104,7 +102,7 @@ export async function openStorage(manager, state) {
   await withMenuLayer(manager, async (layer) => {
     layer.show(new BoxHeader(state.storage));
     for (;;) {
-      const menu = new ListMenu(MAIN.map((label) => ({ label })), { x: 0, y: 24, width: 96, rows: MAIN.length, rowHeight: 12 });
+      const menu = new ListMenu(MAIN.map((label) => ({ label })), { x: 0, y: 16, width: 96, rows: MAIN.length, rowHeight: 12 });
       const leave = await openAndKeep(layer, menu, async (index) => {
         if (index === null || MAIN[index] === 'QUITTER') return true;
         await runChoice(manager, layer, state, MAIN[index]);

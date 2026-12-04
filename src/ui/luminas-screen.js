@@ -1,4 +1,4 @@
-// Lumina screens (docs/design/LUMINAS.md, section 8):
+// Lumina screens (docs/design/LUMINAS.md, section 8; layout: docs/design/INTERFACE.md):
 //   LuminaCollectionScreen  Start menu, LUMINAS: owned Luminas, A shows the detail of one.
 //   LuminaEquipScreen       Party menu, LUMINAS: Luminas of one creature. A removes, right opens
 //                           the Luminas it can equip (A adds, moving an unmastered one if needed).
@@ -6,77 +6,27 @@ import {
   configStatus, equipLumina, equipProblem, equipableLuminas, equippedLuminas, holderOf, unequipLumina,
 } from '../battle/logic/luminas.js';
 import { LUMINAS, LUMINAS_BY_ID } from '../data/luminas.js';
-import { SCREEN_HEIGHT, SCREEN_WIDTH } from '../engine/constants.js';
 import { drawText } from '../gfx/font.js';
-import { getColor } from '../gfx/palette.js';
 import { hooks } from '../overworld/hooks.js';
+import {
+  CONTENT_TOP, MARGIN, clearScreen, drawDetailScreen, drawHelpBar, drawStatusLine, drawTitleBar, titleText,
+} from './components/chrome.js';
+import { ScrollList } from './components/scroll-list.js';
 import { creatureName } from './creature-widgets.js';
 import {
-  LUMINA_ROW_HEIGHT, LUMINA_VISIBLE_ROWS, collectionCountText, collectionIds, drawLuminaRow, luminaDetailLines, pointsText,
+  collectionCountText, collectionIds, drawLuminaRow, luminaDetailLines, pointsText,
 } from './lumina-widgets.js';
-import { PromiseScene, moveCursor, scrollOffset } from './menu-cursor.js';
+import { PromiseScene } from './menu-cursor.js';
 import { ask, say } from './messages.js';
-import { drawWindowFrame } from './window-frame.js';
 
-const STATUS_Y = 124; // between the last row (112) and the footer
-const FOOTER_Y = 136;
-
-/** Scrolling list of Lumina ids: cursor, offset, rows and the ▼ arrow. */
-class LuminaList {
-  constructor(ids = []) {
-    this.ids = ids;
-    this.index = 0;
-    this.offset = 0;
-  }
-
-  get selected() {
-    return this.ids[this.index] ?? null;
-  }
-
-  setIds(ids, index = this.index) {
-    this.ids = ids;
-    this.index = Math.max(0, Math.min(index, ids.length - 1));
-    this.offset = scrollOffset(Math.min(this.offset, this.index), this.index, LUMINA_VISIBLE_ROWS);
-  }
-
-  /** Moves the cursor; plays the cursor sound when it moved. */
-  update(input) {
-    if (this.ids.length === 0) return;
-    const previous = this.index;
-    this.index = moveCursor(this.index, this.ids.length, input, { wrap: this.ids.length <= LUMINA_VISIBLE_ROWS });
-    this.offset = scrollOffset(this.offset, this.index, LUMINA_VISIBLE_ROWS);
-    if (previous !== this.index) hooks.playSfx('cursor');
-  }
-
-  render(ctx, state, { cursor = true } = {}) {
-    this.ids.slice(this.offset, this.offset + LUMINA_VISIBLE_ROWS).forEach((id, row) => {
-      drawLuminaRow(ctx, state, id, LUMINA_ROW_HEIGHT * (row + 1), { cursor: cursor && this.offset + row === this.index });
-    });
-    if (this.offset + LUMINA_VISIBLE_ROWS < this.ids.length) drawText(ctx, '▼', 152, LUMINA_ROW_HEIGHT * LUMINA_VISIBLE_ROWS);
-  }
-}
-
-function clear(ctx) {
-  ctx.fillStyle = getColor(0);
-  ctx.fillRect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
-}
-
-/** Header line: text on the left, text on the right (20 columns). */
-function drawHeader(ctx, left, right) {
-  drawText(ctx, left, 0, 0);
-  drawText(ctx, right, SCREEN_WIDTH - Array.from(right).length * 8, 0);
-}
-
-function drawDetail(ctx, state, id) {
-  drawWindowFrame(ctx, 0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
-  luminaDetailLines(state, id).forEach((line, index) => drawText(ctx, line, 8, 8 + index * LUMINA_ROW_HEIGHT));
-}
+/** Rows of the equipment lists: the status line takes the seventh. */
+const EQUIP_ROWS = 6;
 
 export class LuminaCollectionScreen extends PromiseScene {
   constructor(state) {
     super();
     this.state = state;
-    this.list = new LuminaList(collectionIds(state));
+    this.list = new ScrollList(collectionIds(state));
     this.detail = false;
   }
 
@@ -95,14 +45,14 @@ export class LuminaCollectionScreen extends PromiseScene {
   }
 
   render(ctx) {
-    clear(ctx);
     if (this.detail) {
-      drawDetail(ctx, this.state, this.list.selected);
+      drawDetailScreen(ctx, luminaDetailLines(this.state, this.list.selected));
       return;
     }
-    drawHeader(ctx, 'LUMINAS', collectionCountText(this.state));
-    this.list.render(ctx, this.state);
-    drawText(ctx, 'A détail   B retour', 0, FOOTER_Y);
+    clearScreen(ctx);
+    drawTitleBar(ctx, 'LUMINAS', collectionCountText(this.state));
+    this.list.render(ctx, (id, y) => drawLuminaRow(ctx, this.state, id, y));
+    drawHelpBar(ctx, ['Ⓐ détail', 'Ⓑ retour']);
   }
 }
 
@@ -117,8 +67,8 @@ export class LuminaEquipScreen extends PromiseScene {
     super();
     this.state = state;
     this.creature = creature;
-    this.list = new LuminaList(equippedLuminas(creature));
-    this.adding = null; // LuminaList of the Luminas to add, while choosing one
+    this.list = new ScrollList(equippedLuminas(creature), { rows: EQUIP_ROWS });
+    this.adding = null; // ScrollList of the Luminas to add, while choosing one
     this.busy = false;
     this.warned = false; // over capacity message, shown once on opening (decision B6)
   }
@@ -146,10 +96,10 @@ export class LuminaEquipScreen extends PromiseScene {
     if (input.justPressed('a') && this.list.selected) {
       hooks.playSfx('confirm');
       unequipLumina(this.creature, this.list.selected);
-      this.list.setIds(equippedLuminas(this.creature));
+      this.list.setItems(equippedLuminas(this.creature));
     } else if (input.justPressed('right')) {
       hooks.playSfx('confirm');
-      this.adding = new LuminaList(addableIds(this.state, this.creature));
+      this.adding = new ScrollList(addableIds(this.state, this.creature), { rows: EQUIP_ROWS });
     } else if (input.justPressed('b')) {
       this.done(null);
     }
@@ -177,30 +127,30 @@ export class LuminaEquipScreen extends PromiseScene {
     if (equipLumina(this.state, this.creature, id, options)) return;
     this.adding = null;
     const ids = equippedLuminas(this.creature);
-    this.list.setIds(ids, ids.length - 1);
+    this.list.setItems(ids, ids.length - 1);
   }
 
   render(ctx) {
-    clear(ctx);
-    drawHeader(ctx, this.adding ? 'Ajouter ?' : creatureName(this.creature), pointsText(this.creature));
+    clearScreen(ctx);
+    drawTitleBar(ctx, this.adding ? 'AJOUTER' : titleText(creatureName(this.creature)), pointsText(this.creature));
     if (this.adding) this.renderAdding(ctx);
     else this.renderEquipped(ctx);
   }
 
   renderEquipped(ctx) {
-    this.list.render(ctx, this.state);
-    if (this.list.ids.length === 0) drawText(ctx, 'Aucune Lumina.', 16, LUMINA_ROW_HEIGHT);
-    if (configStatus(this.creature) === 'over_capacity') drawText(ctx, 'Capacité dépassée !', 0, STATUS_Y);
-    drawText(ctx, this.list.ids.length > 0 ? 'A retirer  ▶ajouter' : '▶ajouter   B retour', 0, FOOTER_Y);
+    this.list.render(ctx, (id, y) => drawLuminaRow(ctx, this.state, id, y));
+    if (this.list.empty) drawText(ctx, 'Aucune Lumina.', MARGIN, CONTENT_TOP, 2);
+    if (configStatus(this.creature) === 'over_capacity') drawStatusLine(ctx, 'Capacité dépassée !');
+    drawHelpBar(ctx, this.list.empty ? ['▶ ajouter', 'Ⓑ retour'] : ['Ⓐ retirer', '▶ajouter']);
   }
 
   renderAdding(ctx) {
-    this.adding.render(ctx, this.state);
-    if (this.adding.ids.length === 0) drawText(ctx, 'Aucune possible.', 16, LUMINA_ROW_HEIGHT);
+    this.adding.render(ctx, (id, y) => drawLuminaRow(ctx, this.state, id, y));
+    if (this.adding.empty) drawText(ctx, 'Aucune possible.', MARGIN, CONTENT_TOP, 2);
     const id = this.adding.selected;
     const holder = id && equipProblem(this.state, this.creature, id) === 'held_elsewhere' ? holderOf(this.state, id, this.creature) : null;
-    if (holder) drawText(ctx, `Portée : ${creatureName(holder)}`, 0, STATUS_Y);
-    drawText(ctx, 'A ajouter   B retour', 0, FOOTER_Y);
+    if (holder) drawStatusLine(ctx, `Portée : ${creatureName(holder)}`);
+    drawHelpBar(ctx, ['Ⓐ ajouter', 'Ⓑ retour']);
   }
 }
 

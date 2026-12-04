@@ -1,10 +1,10 @@
 // Name entry: character grid, 10 characters max. A types, B erases, START jumps to FIN.
 // Resolves with the name, or `defaultName` when left empty. Used for nicknames, the player and the rival.
-import { SCREEN_HEIGHT, SCREEN_WIDTH } from '../engine/constants.js';
 import { drawText } from '../gfx/font.js';
-import { getColor } from '../gfx/palette.js';
 import { PromiseScene, moveCursor } from './menu-cursor.js';
-import { drawWindowFrame } from './window-frame.js';
+import {
+  clearScreen, drawHelpBar, drawHighlight, drawPanel, drawTitleBar, titleText,
+} from './components/chrome.js';
 
 export const NAME_MAX_LENGTH = 10;
 const GRID = [
@@ -19,6 +19,10 @@ const GRID = [
 const COLUMNS = 10;
 const ERASE = 'EFF';
 const FINISH = 'FIN';
+const FIELD_Y = 18;
+const FIELD_X = 40;
+const GRID_Y = 42;
+const GRID_ROW = 11;
 const CELLS = [...GRID.flatMap((row) => Array.from(row)), ERASE, FINISH];
 
 /** Pure editing step: returns { name, finished } after choosing `cell`. */
@@ -54,22 +58,24 @@ export class NameEntryScene extends PromiseScene {
   }
 
   render(ctx) {
-    ctx.fillStyle = getColor(0);
-    ctx.fillRect(0, 0, SCREEN_WIDTH, SCREEN_HEIGHT);
-    drawWindowFrame(ctx, 0, 0, SCREEN_WIDTH, 32);
-    drawText(ctx, this.title, 8, 6);
+    clearScreen(ctx);
+    drawTitleBar(ctx, titleText(this.title));
+    drawPanel(ctx, 32, FIELD_Y, 96, 18);
     const shown = Array.from(this.name);
-    for (let i = 0; i < NAME_MAX_LENGTH; i += 1) drawText(ctx, shown[i] ?? '_', 40 + i * 8, 18);
+    for (let i = 0; i < NAME_MAX_LENGTH; i += 1) {
+      drawText(ctx, shown[i] ?? '_', FIELD_X + i * 8, FIELD_Y + 5, shown[i] ? 3 : 2);
+    }
 
     CELLS.forEach((cell, index) => {
       const row = Math.floor(index / COLUMNS);
       const column = index % COLUMNS;
       const isSpecial = cell === ERASE || cell === FINISH;
       const x = isSpecial ? 16 + column * 64 : column * 16;
-      const y = 38 + row * 12;
-      if (index === this.index) drawText(ctx, '▶', x, y);
+      const y = GRID_Y + row * GRID_ROW;
+      if (index === this.index) drawHighlight(ctx, x + 5, y, isSpecial ? 30 : 14, GRID_ROW);
       drawText(ctx, cell === ' ' ? '_' : cell, x + 8, y);
     });
+    drawHelpBar(ctx, ['Ⓑ efface', 'START fin']);
   }
 }
 

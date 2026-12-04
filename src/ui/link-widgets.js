@@ -1,6 +1,6 @@
 // Link display shared by the summary page, the team links screen and the bag progression
 // (docs/design/LIENS.md, section 7). Line builders are pure and return strings of at most
-// LINK_LINE_WIDTH characters for framed windows; list rows use the 20 columns of the screen.
+// LINK_LINE_WIDTH characters; list rows use the 18 columns between the margins (INTERFACE.md).
 import { resolveTeamLinks } from '../battle/logic/links.js';
 import { LINKS, LINKS_BY_ID, LINK_CATEGORIES, LINK_CONFIG, linkValue } from '../data/links.js';
 import { drawSprite } from '../gfx/draw.js';
@@ -49,16 +49,15 @@ export function teamLinks(party) {
     .sort((a, b) => b.holders.length - a.holders.length || order(a.id) - order(b.id));
 }
 
-/** List row: cursor, category icon, short name, active mark, level, bonus (20 columns). */
-export function drawLinkRow(ctx, link, y, { cursor = false, active = false, dim = false } = {}) {
+/** List row: category icon, short name, active mark, level, bonus (18 columns from the margin). */
+export function drawLinkRow(ctx, link, y, { active = false, dim = false } = {}) {
   const ink = dim ? DIM_INK : undefined;
   const definition = definitionOf(link);
-  if (cursor) drawText(ctx, '▶', 0, y);
   if (definition) drawSprite(ctx, 'ui', `link/${definition.category}`, 8, y);
   drawText(ctx, linkShortName(link), 16, y, ink);
   if (active) drawText(ctx, ACTIVE_MARK, 88, y);
   drawText(ctx, levelText(link.level), 96, y, ink);
-  drawText(ctx, (definition ? bonusText(link.id, link.level) : '-').padStart(4, ' '), 128, y, ink);
+  drawText(ctx, (definition ? bonusText(link.id, link.level) : '-').padStart(4, ' '), 120, y, ink);
 }
 
 /** Detail of a link (8 lines): name, category and state, description, level and XP. */
@@ -93,7 +92,7 @@ export function linkPreviewLines(link, amount) {
   return [linkName(link), levelLine('Avant', link), xpLine(link), levelLine('Après', after), xpLine(after, lost)];
 }
 
-/** Holder row of the team links screen: name, level, bonus (19 columns). */
+/** Holder row of the team links screen: name, level, bonus (18 columns). */
 export function holderLine(name, link) {
-  return `${name.padEnd(10, ' ')} ${levelText(link.level)} ${bonusText(link.id, link.level).padStart(4, ' ')}`;
+  return `${name.padEnd(10, ' ')}${levelText(link.level)}${bonusText(link.id, link.level).padStart(5, ' ')}`;
 }
