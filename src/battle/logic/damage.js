@@ -64,11 +64,18 @@ export function baseDamage(level, power, attack, defense) {
   return Math.floor(Math.floor(Math.floor((2 * level) / 5 + 2) * power * attack / defense) / 50) + 2;
 }
 
+/** Below these HP shares, the Lumina effects low_hp_foe and low_hp_self apply. */
+export const LOW_HP_FOE = 1 / 2;
+export const LOW_HP_SELF = 1 / 3;
+
+const belowShare = (creature, share) => creature.hp > 0 && creature.hp < creature.stats.hp * share;
+
 /**
  * Full damage of one hit. attacker/defender: { creature, stages, screens?, mods? } (mods: link
  * modifiers, see links.js).
  * options: { critical, random (0.85 to 1), power (override) }.
- * Returns { damage, effectiveness, critical }.
+ * Returns { damage, effectiveness, critical, lowHpFoe, lowHpSelf } (the last two: the Lumina
+ * effect applied to this hit).
  */
 export function computeDamage(move, attacker, defender, { critical = false, random = 1, power = move.power } = {}) {
   const effectiveness = getEffectiveness(move.type, typesOf(defender.creature));
@@ -79,7 +86,10 @@ export function computeDamage(move, attacker, defender, { critical = false, rand
   // A critical hit ignores the attacker's drops and the defender's boosts.
   const attackStages = { ...attacker.stages, [attackStat]: critical ? Math.max(0, attacker.stages[attackStat]) : attacker.stages[attackStat] };
   const defenseStages = { ...defender.stages, [defenseStat]: critical ? Math.min(0, defender.stages[defenseStat]) : defender.stages[defenseStat] };
-  const attack = effectiveStat(attacker.creature, attackStages, attackStat, attacker.mods);
+  const lowHpSelf = (attacker.mods?.lowHpSelf ?? 0) > 0 && belowShare(attacker.creature, LOW_HP_SELF);
+  const lowHpFoe = (attacker.mods?.lowHpFoe ?? 0) > 0 && belowShare(defender.creature, LOW_HP_FOE);
+  const attackBonus = lowHpSelf ? 1 + attacker.mods.lowHpSelf : 1;
+  const attack = Math.floor(effectiveStat(attacker.creature, attackStages, attackStat, attacker.mods) * attackBonus);
   const defense = effectiveStat(defender.creature, defenseStages, defenseStat, defender.mods);
 
   let multiplier = typesOf(attacker.creature).includes(move.type) ? STAB : 1;
@@ -88,10 +98,11 @@ export function computeDamage(move, attacker, defender, { critical = false, rand
   if (physical && attacker.creature.status?.id === 'brl') multiplier *= BURN_MULTIPLIER;
   if (!critical && defender.screens?.[move.category] > 0) multiplier *= SCREEN_MULTIPLIER;
   multiplier *= elementalLinkFactor(move.type, effectiveness, attacker.mods, defender.mods);
+  if (lowHpFoe) multiplier *= 1 + attacker.mods.lowHpFoe;
 
   const base = baseDamage(attacker.creature.level, power, attack, defense);
   const damage = Math.max(1, Math.floor(base * multiplier * random));
-  return { damage, effectiveness, critical };
+  return { damage, effectiveness, critical, lowHpFoe, lowHpSelf };
 }
 
 /** Random factor in [0.85, 1], in steps of 0.01. */

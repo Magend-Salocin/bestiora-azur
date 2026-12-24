@@ -48,10 +48,19 @@ export const LUMINA_FAMILIES = {
   element: 'Élémentaire',
   care: 'Soin',
   status: 'Altérations',
+  condition: 'Condition',
 };
 
-/** Effects a Lumina may use: the link effects (docs/design/LIENS.md, section 3). */
-export const LUMINA_EFFECTS = LINK_EFFECTS;
+/**
+ * Effects a Lumina may use: the link effects (docs/design/LIENS.md, section 3), plus three effects
+ * of the Luminas only (docs/design/LUMINAS.md, section 3).
+ */
+export const LUMINA_EFFECTS = {
+  ...LINK_EFFECTS,
+  status_power: 'Chance d’effet secondaire des attaques offensives × (1 + v).',
+  low_hp_foe: 'Dégâts × (1 + v) contre un adversaire sous 50 % de ses PV.',
+  low_hp_self: 'Attaque et Att. Spé. × (1 + v) quand la bestiole est sous 33 % de ses PV.',
+};
 
 /**
  * Cap of the Lumina share of each battle modifier, as a fraction (docs/design/LUMINAS.md,
@@ -77,10 +86,16 @@ export const LUMINA_CAPS = {
   ppRecovery: 0.15,
   resistance: 0.15,
   affinity: 0.15,
+  statusPower: 0.5,
+  lowHpFoe: 0.2,
+  lowHpSelf: 0.25,
 };
 
 /** Effects that happen as discrete events and earn the trigger XP bonus. */
-const TRIGGERED_EFFECTS = ['crit_chance', 'crit_damage', 'status_resistance', 'healing', 'regeneration', 'life_steal', 'pp_recovery'];
+const TRIGGERED_EFFECTS = [
+  'crit_chance', 'crit_damage', 'status_resistance', 'healing', 'regeneration', 'life_steal', 'pp_recovery',
+  'status_power', 'low_hp_foe', 'low_hp_self',
+];
 
 function lumina(id, name, family, effect, params, value, cost, description, shortName = name) {
   return {
@@ -134,6 +149,17 @@ const GENERAL_LUMINAS = [
   lumina('stoique', 'Stoïque', 'status', 'status_resistance', null, 5, 4, 'Réduit un peu la chance de subir une altération.'),
   lumina('sang_froid', 'Sang-Froid', 'status', 'status_resistance', null, 12, 10, 'Réduit la chance de subir une altération.', 'SangFroid'),
   lumina('placide', 'Placide', 'status', 'status_resistance', null, 20, 20, 'Réduit beaucoup la chance de subir une altération.'),
+  lumina('malice', 'Malice', 'status', 'status_power', null, 15, 4, 'Effets des attaques un peu plus fréquents.'),
+  lumina('emprise', 'Emprise', 'status', 'status_power', null, 30, 10, 'Effets des attaques plus fréquents.'),
+  lumina('ascendant', 'Ascendant', 'status', 'status_power', null, 50, 20, 'Effets des attaques bien plus fréquents.'),
+
+  // Condition
+  lumina('traque', 'Traque', 'condition', 'low_hp_foe', null, 5, 5, 'Un peu plus de dégâts sur une cible affaiblie.'),
+  lumina('curee', 'Curée', 'condition', 'low_hp_foe', null, 10, 12, 'Plus de dégâts sur une cible affaiblie.'),
+  lumina('hallali', 'Hallali', 'condition', 'low_hp_foe', null, 20, 26, 'Bien plus de dégâts sur une cible affaiblie.'),
+  lumina('sursaut', 'Sursaut', 'condition', 'low_hp_self', null, 8, 5, 'Attaques un peu plus fortes quand ses PV sont bas.'),
+  lumina('hargne', 'Hargne', 'condition', 'low_hp_self', null, 15, 12, 'Attaques plus fortes quand ses PV sont bas.'),
+  lumina('baroud', 'Baroud', 'condition', 'low_hp_self', null, 25, 26, 'Attaques bien plus fortes quand ses PV sont bas.'),
 
   // Soin
   lumina('douceur', 'Douceur', 'care', 'healing', null, 5, 3, 'Augmente un peu les soins reçus en combat.'),

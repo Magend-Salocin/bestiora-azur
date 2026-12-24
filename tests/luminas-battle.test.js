@@ -209,3 +209,54 @@ test('triggers: a potion boosted by a healing Lumina counts for the target', () 
   assert.ok(events.some((event) => event.type === 'item_used'));
   assert.deepEqual(triggers(next), { bienfait: 1 });
 });
+
+// ---- Effects of the Luminas only: status_power, low_hp_foe, low_hp_self ----------------------
+
+test('status_power : la chance d’effet secondaire est multipliée, un tirage à 14 brûle avec Ascendant', () => {
+  // escarbille: burn 10 %. Every roll returns 0.14: hit, no critical, effect roll 14 (< 15 only with +50 %).
+  const foe = () => makeCreature('poulpiquet', 30, ['egratignure']);
+  const without = battle([carrying('galtza', [], { moves: ['escarbille'] })], [], { enemy: foe() });
+  assert.equal(resolveTurn(without, move(0), move(0), constantRng(0.14)).state.sides[1].party[0].status, null);
+  const withLumina = battle([carrying('galtza', ['ascendant'], { moves: ['escarbille'] })], ['ascendant'], { enemy: foe() });
+  const { state } = resolveTurn(withLumina, move(0), move(0), constantRng(0.14));
+  assert.equal(state.sides[1].party[0].status?.id, 'brl');
+  assert.equal(triggers(state).ascendant, 1);
+});
+
+test('low_hp_foe : dégâts accrus seulement contre un adversaire sous la moitié de ses PV', async () => {
+  const { computeDamage } = await import('../src/battle/logic/damage.js');
+  const { MOVES_BY_ID } = await import('../src/data/moves.js');
+  const tackle = MOVES_BY_ID.egratignure;
+  const stages = { atk: 0, def: 0, spa: 0, spd: 0, spe: 0, acc: 0, eva: 0 };
+  const attacker = { creature: makeCreature('galtza', 40, ['egratignure']), stages, mods: { lowHpFoe: 0.2 } };
+  const target = makeCreature('poulpiquet', 40, ['egratignure']);
+  const full = computeDamage(tackle, attacker, { creature: target, stages });
+  target.hp = Math.floor(target.stats.hp / 2) - 1;
+  const weak = computeDamage(tackle, attacker, { creature: target, stages });
+  assert.equal(full.lowHpFoe, false);
+  assert.equal(weak.lowHpFoe, true);
+  assert.ok(weak.damage > full.damage);
+});
+
+test('low_hp_self : Attaque accrue seulement sous un tiers de ses propres PV', async () => {
+  const { computeDamage } = await import('../src/battle/logic/damage.js');
+  const { MOVES_BY_ID } = await import('../src/data/moves.js');
+  const tackle = MOVES_BY_ID.egratignure;
+  const stages = { atk: 0, def: 0, spa: 0, spd: 0, spe: 0, acc: 0, eva: 0 };
+  const creature = makeCreature('galtza', 40, ['egratignure']);
+  const target = { creature: makeCreature('poulpiquet', 40, ['egratignure']), stages };
+  const healthy = computeDamage(tackle, { creature, stages, mods: { lowHpSelf: 0.25 } }, target);
+  creature.hp = Math.floor(creature.stats.hp / 3) - 1;
+  const cornered = computeDamage(tackle, { creature, stages, mods: { lowHpSelf: 0.25 } }, target);
+  const noLumina = computeDamage(tackle, { creature, stages }, target);
+  assert.equal(healthy.lowHpSelf, false);
+  assert.equal(cornered.lowHpSelf, true);
+  assert.ok(cornered.damage > noLumina.damage);
+});
+
+test('nouveaux effets : plafonds 50 %, 20 % et 25 %', () => {
+  const mods = luminaModifiers(['malice', 'emprise', 'ascendant', 'traque', 'curee', 'hallali', 'sursaut', 'hargne', 'baroud']);
+  assert.equal(mods.statusPower, LUMINA_CAPS.statusPower);
+  assert.equal(mods.lowHpFoe, LUMINA_CAPS.lowHpFoe);
+  assert.equal(mods.lowHpSelf, LUMINA_CAPS.lowHpSelf);
+});

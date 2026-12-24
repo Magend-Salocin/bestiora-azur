@@ -11,8 +11,8 @@ import { checkTexts } from '../tools/validators/texts.js';
 
 // ---- Lot 1: catalogue, parameters, rarity -------------------------------------------------------
 
-test('catalogue: 50 general Luminas and a Garde and a Ferveur per type', () => {
-  assert.equal(LUMINAS.length, 50 + 2 * TYPE_IDS.length);
+test('catalogue: 59 general Luminas and a Garde and a Ferveur per type', () => {
+  assert.equal(LUMINAS.length, 59 + 2 * TYPE_IDS.length);
   assert.equal(new Set(LUMINAS.map((definition) => definition.id)).size, LUMINAS.length);
   for (const type of TYPE_IDS) {
     assert.equal(LUMINAS_BY_ID[`garde_${type}`].effect, 'element_resistance');

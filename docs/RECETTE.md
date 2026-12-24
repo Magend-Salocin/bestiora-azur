@@ -140,6 +140,7 @@ Pour chaque zone, « entrée et sortie », « dresseurs », « objets » et « s
 - [ ] Menu START : chaque entrée s'ouvre et se ferme avec B.
 - [ ] Équipe, fiche (6 pages), attaques, sac, Bestiaire, boîtes, carte de dresseur, carte de la région.
 - [ ] Luminas : équiper, retirer, capacité pleine, maîtrise affichée, coffres et lieux secrets reçus une fois.
+- [ ] Luminas Condition et Altérations (Traque, Sursaut, Malice et leurs paliers) : icône sablier de la famille Condition, effet ressenti en combat (dégâts accrus sur une cible affaiblie ou quand ses PV sont bas, brûlures et paralysies plus fréquentes).
 - [ ] Boutique : achat, vente, argent insuffisant.
 
 ### Sauvegarde

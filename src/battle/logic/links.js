@@ -46,6 +46,10 @@ const MODIFIER_KEYS = {
   regeneration: 'regeneration',
   life_steal: 'lifeSteal',
   pp_recovery: 'ppRecovery',
+  // Luminas only (docs/design/LUMINAS.md, section 3).
+  status_power: 'statusPower',
+  low_hp_foe: 'lowHpFoe',
+  low_hp_self: 'lowHpSelf',
 };
 
 export const NO_MODIFIERS = Object.freeze({ resistance: Object.freeze({}), affinity: Object.freeze({}) });

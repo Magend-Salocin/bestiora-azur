@@ -91,6 +91,12 @@ export const ROUTE = [
   // ---- Téléphérique, Givremont, arène 8 Arcane --------------------------------------------------
   talk('telepherique_haute_bise', 'conducteur', (state) => state.position.map === 'telepherique_givremont' || state.position.map === 'givremont'),
   visit('givremont'),
+  // Givremont is reached by the cable car only: its Halte must be the return point after a loss.
+  {
+    name: 'Halte de Givremont (point de retour)',
+    until: (state) => state.lastHalte?.map === 'halte_givremont',
+    run: (p) => p.healAtHalte(),
+  },
   ...arena('arene_arcane', 'oswin', 'arcane'),
 
   // ---- Col des Échos, Citadelle d'Azur, rivale 6 -------------------------------------------------

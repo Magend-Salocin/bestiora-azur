@@ -115,7 +115,7 @@
       "h": 8
     },
     "hp/frame": {
-      "x": 231,
+      "x": 252,
       "y": 347,
       "w": 52,
       "h": 5
@@ -1986,56 +1986,62 @@
       "w": 8,
       "h": 8
     },
-    "lumina/defense": {
+    "lumina/condition": {
       "x": 108,
       "y": 338,
       "w": 8,
       "h": 8
     },
-    "lumina/element": {
+    "lumina/defense": {
       "x": 117,
       "y": 338,
       "w": 8,
       "h": 8
     },
-    "lumina/offense": {
+    "lumina/element": {
       "x": 126,
       "y": 338,
       "w": 8,
       "h": 8
     },
-    "lumina/status": {
+    "lumina/offense": {
       "x": 135,
       "y": 338,
       "w": 8,
       "h": 8
     },
-    "status/brl": {
+    "lumina/status": {
       "x": 144,
+      "y": 338,
+      "w": 8,
+      "h": 8
+    },
+    "status/brl": {
+      "x": 153,
       "y": 338,
       "w": 16,
       "h": 7
     },
     "status/gel": {
-      "x": 161,
+      "x": 170,
       "y": 338,
       "w": 16,
       "h": 7
     },
     "status/par": {
-      "x": 178,
+      "x": 187,
       "y": 338,
       "w": 16,
       "h": 7
     },
     "status/psn": {
-      "x": 195,
+      "x": 204,
       "y": 338,
       "w": 16,
       "h": 7
     },
     "status/som": {
-      "x": 212,
+      "x": 221,
       "y": 338,
       "w": 16,
       "h": 7
@@ -2047,91 +2053,91 @@
       "h": 48
     },
     "type/arcane": {
-      "x": 229,
+      "x": 238,
       "y": 338,
       "w": 20,
       "h": 7
     },
     "type/combat": {
-      "x": 250,
+      "x": 259,
       "y": 338,
       "w": 20,
       "h": 7
     },
     "type/eau": {
-      "x": 271,
+      "x": 280,
       "y": 338,
       "w": 20,
       "h": 7
     },
     "type/feu": {
-      "x": 292,
-      "y": 338,
-      "w": 20,
-      "h": 7
-    },
-    "type/flore": {
       "x": 0,
       "y": 347,
       "w": 20,
       "h": 7
     },
-    "type/foudre": {
+    "type/flore": {
       "x": 21,
       "y": 347,
       "w": 20,
       "h": 7
     },
-    "type/givre": {
+    "type/foudre": {
       "x": 42,
       "y": 347,
       "w": 20,
       "h": 7
     },
-    "type/insecte": {
+    "type/givre": {
       "x": 63,
       "y": 347,
       "w": 20,
       "h": 7
     },
-    "type/metal": {
+    "type/insecte": {
       "x": 84,
       "y": 347,
       "w": 20,
       "h": 7
     },
-    "type/normal": {
+    "type/metal": {
       "x": 105,
       "y": 347,
       "w": 20,
       "h": 7
     },
-    "type/ombre": {
+    "type/normal": {
       "x": 126,
       "y": 347,
       "w": 20,
       "h": 7
     },
-    "type/roche": {
+    "type/ombre": {
       "x": 147,
       "y": 347,
       "w": 20,
       "h": 7
     },
-    "type/terre": {
+    "type/roche": {
       "x": 168,
       "y": 347,
       "w": 20,
       "h": 7
     },
-    "type/toxique": {
+    "type/terre": {
       "x": 189,
       "y": 347,
       "w": 20,
       "h": 7
     },
-    "type/vent": {
+    "type/toxique": {
       "x": 210,
+      "y": 347,
+      "w": 20,
+      "h": 7
+    },
+    "type/vent": {
+      "x": 231,
       "y": 347,
       "w": 20,
       "h": 7
@@ -2162,6 +2168,6 @@
       "#555555",
       "#000000"
     ],
-    "pngHash": "3e7cd14b2b452db7c1e94b36cbcfb2bc707851fc620dfb92e3c720ea68344b89"
+    "pngHash": "43f5c926a34cb123fd1e9f19f33d11b8930ed1d061389a6d403a4f35a953ee1c"
   }
 }

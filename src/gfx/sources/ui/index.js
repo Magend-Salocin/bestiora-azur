@@ -127,6 +127,17 @@ export const LUMINA_ICONS = {
     '3.......',
     '.333333.',
   ],
+  // Hourglass: the effect waits for a condition (low HP).
+  condition: [
+    '3333333.',
+    '.30003..',
+    '..303...',
+    '...3....',
+    '..323...',
+    '.32223..',
+    '3222223.',
+    '3333333.',
+  ],
 };
 
 const HP_WIDTH = 48;

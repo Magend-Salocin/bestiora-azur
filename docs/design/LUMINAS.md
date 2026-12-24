@@ -101,13 +101,13 @@ Plusieurs Luminas peuvent porter le même effet avec des valeurs différentes (`
 | `defense` | Défensive | `stat` (`def`, `spd`), `max_hp`, `evasion`, `dot_resistance` | Existants |
 | `element` | Élémentaire | `element_resistance`, `element_affinity` (par type) | Existants |
 | `care` | Soin | `healing`, `regeneration`, `life_steal`, `pp_recovery` | Existants |
-| `status` | Altérations | `status_resistance` (existant), `status_power` (nouveau) | Partiel |
-| `condition` | Conditionnelle | Nouveaux, section 3 | À valider |
+| `status` | Altérations | `status_resistance`, `status_power` | Existants |
+| `condition` | Condition | `low_hp_foe`, `low_hp_self` | Existants depuis le 2026-12-24 |
 | `special` | Spéciale | Au cas par cas | À valider |
 
 ### Catalogue (lot 1)
 
-80 Luminas dans `src/data/luminas.js` : 50 générales, en trois forces pour la plupart des effets, et 30 élémentaires générées depuis `TYPE_IDS`. Valeurs calibrées au lot 7 (section 9), coûts inchangés.
+89 Luminas dans `src/data/luminas.js` : 59 générales, en trois forces pour la plupart des effets, et 30 élémentaires générées depuis `TYPE_IDS`. Valeurs calibrées au lot 7 (section 9), coûts inchangés. Les 9 Luminas de `status_power`, `low_hp_foe` et `low_hp_self` sont ajoutées le 2026-12-24.
 
 | Effet | Faible | Moyenne | Forte | Déclenchement |
 |---|---|---|---|---|
@@ -128,10 +128,13 @@ Plusieurs Luminas peuvent porter le même effet avec des valeurs différentes (`
 | `regeneration` | Rosée 1 % (12) | Sève Douce 2 % (20) | Source 3 % (45) | Oui |
 | `life_steal` | Appétit 2 % (8) | Avidité 4 % (18) | Soif 6 % (40) | Oui |
 | `pp_recovery` | Frugal 4 % (4) | Économe 8 % (8) | Ascèse 12 % (16) | Oui |
+| `status_power` | Malice +15 % (4) | Emprise +30 % (10) | Ascendant +50 % (20) | Oui |
+| `low_hp_foe` | Traque +5 % (5) | Curée +10 % (12) | Hallali +20 % (26) | Oui |
+| `low_hp_self` | Sursaut +8 % (5) | Hargne +15 % (12) | Baroud +25 % (26) | Oui |
 | `element_resistance` | Garde <Type> 8 % (6), nom court `G.<Type>` |  |  | Non |
 | `element_affinity` | Ferveur <Type> 8 % (6), nom court `F.<Type>` |  |  | Non |
 
-Entre parenthèses : le coût. Coût total du catalogue : 862 points, soit 2,2 fois la capacité maximale. Le joueur doit donc choisir, même avec toute la collection maîtrisée. Les familles `condition` et `special` restent vides tant que leurs effets ne sont pas validés.
+Entre parenthèses : le coût. Coût total du catalogue : 982 points, soit 2,5 fois la capacité maximale. Le joueur doit donc choisir, même avec toute la collection maîtrisée. La famille `special` reste vide.
 
 Le validateur (`tools/validators/luminas.js`) refuse un nom déjà pris par une attaque, un objet, un lien ou une autre Lumina. La police n'a pas le caractère « Œ » : les noms n'en contiennent pas.
 
@@ -158,19 +161,22 @@ Plafonds de la part des Luminas (`LUMINA_CAPS`, lot 7) :
 | `critDamage` | 20 % | `regeneration` | 3 % |
 | `accuracy` | 10 % | `ppRecovery` | 15 % |
 | `lifeSteal` | 8 % | `resistance[type]`, `affinity[type]` | 15 % |
+| `statusPower` | 50 % | `lowHpFoe` | 20 % |
+| `lowHpSelf` | 25 % | | |
 
 Cas extrême : `atk` avec lien niveau 10 (20 %) et Luminas au plafond (15 %) donne ×1,35 sur l'Attaque. La Vitesse a le plafond le plus bas : au même niveau, quelques points suffisent à frapper en premier, ce qui décide la plupart des combats simulés (section 9).
 
-### Nouveaux effets (à valider un par un)
+### Effets propres aux Luminas
 
-| Effet | Proposition | Point d'accroche |
+Validés par Nicolas le 2026-12-24 ; les liens ne les utilisent pas.
+
+| Effet | Application | Code |
 |---|---|---|
-| `status_power` | Chance d'effet secondaire des attaques × (1 + v) | `rollChance(move.effectChance)` |
-| `low_hp_foe` | Dégâts × (1 + v) contre un adversaire sous 50 % de ses PV | `computeDamage` |
-| `low_hp_self` | Attaque et Att. Spé. × (1 + v) sous 33 % des PV | `effectiveStat` |
-| `first_turn` | Vitesse × (1 + v) au premier tour après l'entrée | `effectiveSpeed` |
+| `status_power` | Chance d'effet secondaire des attaques offensives × (1 + v), au plus 100 ; un effet sûr reste sûr | `rollSecondaryEffect` (`engine.js`) |
+| `low_hp_foe` | Dégâts × (1 + v) contre un adversaire sous 50 % de ses PV | `computeDamage` (`damage.js`, `LOW_HP_FOE`) |
+| `low_hp_self` | Attaque ou Att. Spé. de l'attaque × (1 + v) quand la bestiole est sous 33 % de ses PV | `computeDamage` (`damage.js`, `LOW_HP_SELF`) |
 
-Ces effets ne seront pas développés sans accord. La famille `special` reste vide en première version.
+Chacun compte comme un déclenchement (XP de maîtrise) quand il s'applique. `first_turn` (Vitesse au premier tour) est refusé : la Vitesse décide déjà la plupart des combats (section 9). La famille `special` reste vide.
 
 ### Déclenchements
 
@@ -453,29 +459,30 @@ Taux de victoire moyen des trois starters, en % :
 |---|---|---|---|---|
 | rival_1 | 66 | 66 | 66 | 60-80 |
 | garance | 69 | 73 | 72 | 55-75 |
-| rival_2 | 68 | 72 | 73 | 60-80 |
-| mael | 55 | 63 | 67 | 55-75 |
-| lieutenant_brisac | 67 | 72 | 77 | 60-80 |
-| selene | 57 | 68 | 71 | 55-75 |
-| aubin | 58 | 65 | 70 | 55-75 |
-| rival_3 | 51 | 72 | 79 | 60-80 |
-| lieutenant_gerfaut | 59 | 74 | 78 | 60-80 |
-| rival_4 | 55 | 67 | 63 | 60-80 |
-| ysolde | 63 | 70 | 71 | 55-75 |
-| rival_5 | 65 | 71 | 72 | 60-80 |
-| lazare | 17 | 57 | 58 | 55-75 |
-| lieutenant_sorel | 35 | 69 | 75 | 60-80 |
-| corvin_qg | 32 | 70 | 75 | 55-75 |
-| brune | 39 | 57 | 58 | 55-75 |
-| lieutenant_aubane | 14 | 68 | 73 | 60-80 |
-| corvin_forge | 21 | 73 | 80 | 55-75 |
-| oswin | 17 | 66 | 69 | 55-75 |
-| rival_6 | 28 | 74 | 75 | 60-80 |
-| Revanches (8) | 12 à 40 | 61 à 82 | 68 à 89 | 55-85 |
-| Ligue complète | 1 | 59 | 64 | 45-75 |
+| rival_2 | 68 | 73 | 74 | 60-80 |
+| mael | 55 | 64 | 67 | 55-75 |
+| lieutenant_brisac | 67 | 74 | 75 | 60-80 |
+| selene | 57 | 69 | 72 | 55-75 |
+| aubin | 58 | 67 | 70 | 55-75 |
+| rival_3 | 51 | 75 | 77 | 60-80 |
+| lieutenant_gerfaut | 59 | 73 | 78 | 60-80 |
+| rival_4 | 55 | 64 | 65 | 60-80 |
+| ysolde | 63 | 70 | 70 | 55-75 |
+| rival_5 | 65 | 71 | 73 | 60-80 |
+| lazare | 17 | 56 | 58 | 55-75 |
+| lieutenant_sorel | 35 | 69 | 72 | 60-80 |
+| corvin_qg | 32 | 71 | 73 | 55-75 |
+| brune | 39 | 59 | 61 | 55-75 |
+| lieutenant_aubane | 14 | 68 | 72 | 60-80 |
+| corvin_forge | 21 | 71 | 75 | 55-75 |
+| oswin | 17 | 68 | 72 | 55-75 |
+| rival_6 | 28 | 72 | 71 | 60-80 |
+| Revanches (8) | 12 à 40 | 62 à 83 | 68 à 89 | 55-85 |
+| Ligue complète | 1 | 56 | 64 | 45-75 |
 
 - Avec `--luminas`, les 34 combats sont dans leur cible depuis la recette du 2026-12-24 : équipe d'Anselme montée de 43/45/47/48/50 à 45/46/48/48/50 (78 % à 66 %), lieutenants du Syndicat ajoutés à la mesure et retouchés (Brisac 7 % à 72 %, Gerfaut 8 % à 74 %, Sorel 14 % à 69 %). Ces lignes ont été mesurées après ces changements ; les autres sont celles du lot 7, inchangées.
-- Avec des liens au niveau 5 en plus, Corvin à la Forge et 3 revanches dépassent de 1 à 4 points, comme les liens seuls avant l'élargissement des cibles.
+- Mesure refaite après l'ajout des effets propres aux Luminas (`status_power`, `low_hp_foe`, `low_hp_self`) : les 34 combats restent dans leur cible avec `--luminas`, à 3 points près des valeurs précédentes.
+- Avec des liens au niveau 5 en plus, les revanches de Lazare (89 %) et d'Anselme (86 %) dépassent de 1 à 4 points, comme les liens seuls avant l'élargissement des cibles.
 - Sans Lumina, le joueur perd la plupart des combats importants à partir de Lazare. Les cibles se lisent désormais avec `--luminas` : c'est le joueur attendu. Le message `lumina_first` et l'entrée LUMINAS du menu de l'équipe guident vers l'équipement ; le ressenti reste à vérifier en recette.
 - Les parts de `TRAINER_LUMINA_SHARES` corrigent les combats qui sortaient de la cible avec la part de leur palier : rival 1 (58 %, le joueur n'a encore rien), rival 4 (56 %), rival 6 (59 %), Aubin (48 %), Anselme (91 % à 85 %).
 
@@ -483,7 +490,6 @@ Taux de victoire moyen des trois starters, en % :
 
 | Sujet | Bloquant pour | Options |
 |---|---|---|
-| Nouveaux effets `status_power`, `low_hp_foe`, `low_hp_self`, `first_turn` | Une version ultérieure | Accepter, refuser ou remplacer un par un ; non développés |
 | Ressenti en jeu de la difficulté avec et sans Luminas équipées | Recette | Section 9 : un joueur qui n'équipe rien perd la plupart des combats importants après Aubin |
 
 ## Tests prévus

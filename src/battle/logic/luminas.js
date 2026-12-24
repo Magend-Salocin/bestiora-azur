@@ -191,7 +191,8 @@ export function battleLuminas(party, collection = null) {
 /** Equip order: the best attack stat, then bulk, speed and sustain. Not listed: never equipped. */
 const LOADOUT_ORDER = [
   'offense', 'maxHp', 'def', 'spd', 'spe', 'affinity', 'lifeSteal', 'regeneration', 'critChance', 'critDamage',
-  'accuracy', 'statusResistance', 'ppRecovery', 'healing', 'evasion', 'dotResistance', 'dotDamage',
+  'lowHpFoe', 'accuracy', 'lowHpSelf', 'statusResistance', 'statusPower', 'ppRecovery', 'healing', 'evasion',
+  'dotResistance', 'dotDamage',
 ];
 
 /** Every enabled Lumina, mastered: the collection of the trainers. */

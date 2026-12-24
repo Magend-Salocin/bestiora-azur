@@ -835,3 +835,19 @@ Décisions
 - Pilote montré sur Port-Ondine (avant / après), puis étendu aux 8 autres villes avec l'accord de Nicolas.
 - Les routes profitent aussi des transitions ; leur tracé n'a pas été retouché.
 
+
+### 2026-12-24 : effets propres aux Luminas
+
+Fait
+- Trois effets propres aux Luminas (`src/data/luminas.js`) : `status_power` (effets secondaires des attaques plus fréquents, plafond +50 %), `low_hp_foe` (dégâts contre une cible sous la moitié de ses PV, plafond +20 %), `low_hp_self` (attaque du porteur sous le tiers de ses PV, plafond +25 %). Appliqués dans `damage.js` et `engine.js`, comptés comme déclenchements.
+- 9 Luminas : Malice, Emprise, Ascendant (famille Altérations) ; Traque, Curée, Hallali, Sursaut, Hargne, Baroud (nouvelle famille Condition, icône sablier). Catalogue de 89 Luminas, coût total 982.
+- `autoLoadout` place les nouvelles clés dans `LOADOUT_ORDER`.
+- Autoplay : étape « Halte de Givremont » après la visite de Givremont, pour qu'une défaite ne ramène plus le pilote à Ombrecourt, d'où le chemin vers Oswin est impossible.
+- Tests : 4 tests de combat (déclenchements, effets, plafonds).
+
+Vérifié
+- `npm run validate`, `npm run check-text`, `npm test` (421 tests), `npm run autoplay` pour les 3 starters (crédits atteints).
+- `npm run balance -- --luminas` : 34 combats dans leur cible. Avec `--links 5` : revanches de Lazare (89 %) et d'Anselme (86 %) au-dessus, comme avant.
+
+Décisions
+- `first_turn` (Vitesse au premier tour) est refusé : la Vitesse décide déjà la plupart des combats.

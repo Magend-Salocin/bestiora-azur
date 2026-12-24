@@ -165,6 +165,18 @@ function confusionSelfHit(s, side, rng, events) {
 
 const rollChance = (chance, rng) => chance === null || rng.next() * 100 < chance;
 
+/**
+ * Secondary effect of an attacking move, with the status_power Lumina of the attacker: its chance
+ * × (1 + v), at most 100. A sure effect (null) stays sure.
+ */
+function rollSecondaryEffect(s, side, move, rng) {
+  const bonus = activeMods(s, side).statusPower ?? 0;
+  if (move.effectChance === null || bonus <= 0) return rollChance(move.effectChance, rng);
+  const applied = rollChance(Math.min(100, move.effectChance * (1 + bonus)), rng);
+  if (applied) noteActiveTrigger(s, side, 'status_power');
+  return applied;
+}
+
 function standardHit(s, side, target, move, rng) {
   const attackerMods = activeMods(s, side);
   const critical = rng.next() < criticalChance(move, s.sides[side].volatile.critUp, attackerMods);
@@ -277,6 +289,8 @@ function performMove(s, side, target, move, moveIndex, handler, rng, events) {
   for (const hit of hits) {
     if (activeOf(s, target).hp <= 0) break;
     const removed = dealDamage(s, target, hit.damage, events, 'move', { move: move.id });
+    if (hit.lowHpFoe) noteActiveTrigger(s, side, 'low_hp_foe');
+    if (hit.lowHpSelf) noteActiveTrigger(s, side, 'low_hp_self');
     if (hit.critical) {
       events.push({ type: 'critical', side: target });
       noteActiveTrigger(s, side, 'crit_chance');
@@ -295,7 +309,7 @@ function performMove(s, side, target, move, moveIndex, handler, rng, events) {
 
   if (handler.apply) {
     const targetAlive = defender.hp > 0;
-    if ((handler.affects === 'self' || targetAlive) && rollChance(move.effectChance, rng)) handler.apply(ctx);
+    if ((handler.affects === 'self' || targetAlive) && rollSecondaryEffect(s, side, move, rng)) handler.apply(ctx);
   }
   handler.after?.(ctx);
   applyLifeSteal(ctx, handler);
