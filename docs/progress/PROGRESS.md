@@ -20,9 +20,9 @@ Chaque session d'implémentation ajoute une entrée en bas de ce fichier : promp
 | Bestiaire V2 (150 bestioles dessinées) | fait |
 | Micro-animations et styles de combat | fait |
 | PNJ 1 Villes, PNJ et dialogues régionaux | fait |
-| PNJ 2 Portraits de combat dessinés | en cours |
+| PNJ 2 Portraits de combat dessinés | en cours (30 portraits, voir `ROADMAP-FIN.md`) |
 | PNJ 3 Attaques | fait (lot 7 optionnel non lancé) |
-| PNJ 4 Musiques régionales | en cours |
+| PNJ 4 Musiques régionales | fait (écoute validée le 2026-12-24) |
 | Phase 3, prompt 1 : système de liens | fait (équilibrage à décider) |
 | Phase 3 : système de Luminas | fait (lots 0 à 7, recette en jeu dans `docs/RECETTE.md`) |
 | Refonte de l'interface hors combat | fait, fusionnée dans `main` (recette en jeu dans `docs/RECETTE.md`) |
@@ -791,5 +791,18 @@ Problèmes connus
 
 Reste
 - Recette humaine : `docs/RECETTE.md`.
-- À la charge du propriétaire : écoute des 18 pistes, références de portraits, provinces des 4 Gardiens, nom de `CREDITS_AUTHOR`, test manuel de l'installeur NSIS, `.dmg` et AppImage sur macOS et Linux.
+- Suite dans `docs/progress/ROADMAP-FIN.md`.
 - Optionnel : PNJ 3 lot 7, familles de Luminas `condition` et `special`.
+
+### 2026-12-24 : roadmap de fin de développement
+
+Fait
+- Crédits : `CREDITS_AUTHOR` vaut « Berger Nicolas ».
+- `docs/progress/ROADMAP-FIN.md` : installeur Windows, portraits, `.dmg` macOS, recette humaine, version finale 1.3.0 ; le reste est gardé pour plus tard.
+- `docs/world-building/characters/IMAGES-A-GENERER.md` : les 30 portraits restants regroupés en 5 images à générer dans ChatGPT, prompts prêts à coller.
+
+Décisions
+- Licence : tous droits réservés, comme le README (choix de Nicolas).
+- Écoute des 18 pistes faite par Nicolas.
+- Portraits générés en grilles de 8 plutôt qu'un par un : la grille `lot-2.png` a suivi ses prompts et l'import la découpe.
+

@@ -8,6 +8,8 @@ Cette page rassemble les documents par ensemble pour retrouver rapidement la bon
 - [design/LIENS.md](design/LIENS.md) : système de liens, référence et suivi des lots.
 - [technical/ARCHITECTURE.md](technical/ARCHITECTURE.md) : organisation du code et principes techniques.
 - [progress/PROGRESS.md](progress/PROGRESS.md) : journal chronologique du chantier.
+- [progress/ROADMAP-FIN.md](progress/ROADMAP-FIN.md) : étapes restantes avant la version finale.
+- [RECETTE.md](RECETTE.md) : checklist de recette par zone et par système.
 - [learning/README.md](learning/README.md) : cours progressif en français simple, niveau CM2.
 
 ## Formats et données

@@ -1,6 +1,6 @@
 # Portraits de combat : reste à faire
 
-Suivi du prompt 2 en v3 (portraits 48 × 48 convertis depuis une image de référence). Méthode : [prompt-2-portraits.md](../../prompts/phase-2/prompt-2-portraits.md), section « Production d'un portrait ». Prompts : [references-portraits.md](references-portraits.md).
+Suivi du prompt 2 en v3 (portraits 48 × 48 convertis depuis une image de référence). Méthode : [prompt-2-portraits.md](../../prompts/phase-2/prompt-2-portraits.md), section « Production d'un portrait ». Prompts : [references-portraits.md](references-portraits.md). Images restant à générer, en 5 grilles : [IMAGES-A-GENERER.md](IMAGES-A-GENERER.md).
 
 Chaque portrait passe par trois étapes :
 

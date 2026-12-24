@@ -1,6 +1,6 @@
 // End credits (scrolled by src/ui/ending-screens.js). `{CREDITS_AUTHOR}` is replaced by
 // CREDITS_AUTHOR; `{RIVAL}` and `{PLAYER}` by the names of the save. An empty string is a blank line.
-export const CREDITS_AUTHOR = 'Votre nom ici';
+export const CREDITS_AUTHOR = 'Berger Nicolas';
 
 export const CREDITS = [
   'BESTIORA AZUR',

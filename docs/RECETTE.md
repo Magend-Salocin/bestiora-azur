@@ -146,7 +146,7 @@ Pour chaque zone, « entrée et sortie », « dresseurs », « objets » et « s
 
 ### Audio
 
-- [ ] Écouter les 18 pistes au juke-box (onglet SON) : boucle sans coupure, volume homogène.
+- [x] Écouter les 18 pistes au juke-box (onglet SON) : boucle sans coupure, volume homogène (fait par Nicolas le 2026-12-24).
 - [ ] Effets sonores : menus, combats, capture, évolution.
 - [ ] Volume musique et effets à 0 : silence complet.
 
