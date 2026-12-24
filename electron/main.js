@@ -26,6 +26,8 @@ const previewLinks = Boolean(captureDirectory) && process.argv.includes('--links
 const previewLuminas = Boolean(captureDirectory) && process.argv.includes('--luminas');
 // --ui (with --capture): every screen of the interface overhaul (docs/design/INTERFACE.md).
 const previewUi = Boolean(captureDirectory) && process.argv.includes('--ui');
+// --recette (with --capture): visual checks of docs/RECETTE.md.
+const previewRecette = Boolean(captureDirectory) && process.argv.includes('--recette');
 // --mute: no sound at all (tools and automated runs). Dev tasks are always muted.
 const muted = process.argv.includes('--mute');
 const devTask = captureDirectory || measurePerf;
@@ -107,7 +109,7 @@ function createWindow() {
 async function runDevTask(win) {
   const { captureScreens, measurePerformance } = require('./dev-tasks.js');
   try {
-    if (captureDirectory) await captureScreens(win, captureDirectory, { preview: Boolean(previewSpecies), trainer: Boolean(previewTrainer), moves: previewMoves, links: previewLinks, luminas: previewLuminas, ui: previewUi });
+    if (captureDirectory) await captureScreens(win, captureDirectory, { preview: Boolean(previewSpecies), trainer: Boolean(previewTrainer), moves: previewMoves, links: previewLinks, luminas: previewLuminas, ui: previewUi, recette: previewRecette });
     else await measurePerformance(win);
     app.exit(0);
   } catch (error) {

@@ -8,6 +8,7 @@
 //   --links          with --capture: the link screens.
 //   --luminas        with --capture: the Lumina screens.
 //   --ui             with --capture: every screen of the interface overhaul.
+//   --recette        with --capture: visual checks of docs/RECETTE.md (palettes, dark maps, battle styles).
 //   --perf           frame time measures of src/debug/perf-probe.js, printed as JSON on stdout.
 const fs = require('node:fs');
 const path = require('node:path');
@@ -34,11 +35,12 @@ async function waitForDebugTools(win) {
   throw new Error('Debug tools are missing (is the game running with --dev?)');
 }
 
-async function captureScreens(win, directory, { preview = false, trainer = false, moves = false, links = false, luminas = false, ui = false } = {}) {
+async function captureScreens(win, directory, { preview = false, trainer = false, moves = false, links = false, luminas = false, ui = false, recette = false } = {}) {
   fs.mkdirSync(directory, { recursive: true });
   await waitForDebugTools(win);
-  // The move steps depend on the move data: the game window lists them.
+  // The move and recette steps depend on the game data: the game window lists them.
   const steps = moves ? await win.webContents.executeJavaScript('window.debugMoveSteps()')
+    : recette ? await win.webContents.executeJavaScript('window.debugRecetteSteps()')
     : links ? LINK_STEPS : luminas ? LUMINA_STEPS : ui ? UI_STEPS : trainer ? TRAINER_STEPS : preview ? PREVIEW_STEPS : CAPTURE_STEPS;
   for (const step of steps) {
     const dataUrl = await win.webContents.executeJavaScript(`window.debugCapture(${JSON.stringify(step)})`);

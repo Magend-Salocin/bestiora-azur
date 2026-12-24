@@ -41,7 +41,7 @@ function bestiaryView(state, view) {
 const wait = (seconds) => new Promise((resolve) => setTimeout(resolve, seconds * 1000));
 
 /** Mid-game save: three creatures, a few items, badges, Luminas and bestiary entries. */
-function uiState() {
+export function uiState() {
   const rng = createRng(12);
   const state = createGameState({
     player: { name: 'Elio', gender: 'boy' },

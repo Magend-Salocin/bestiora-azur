@@ -2,6 +2,7 @@
 // src/main.js, and left out of the packaged game (build.files in package.json).
 import { getMapDefinition } from '../data/maps/index.js';
 import { getGameState } from '../state/game-state.js';
+import { RECETTE_STEPS } from './capture-recette.js';
 import { MOVE_STEPS, runCaptureStep } from './capture-scenes.js';
 import { DebugMenuScene } from './debug-menu.js';
 import { JukeboxScene } from './jukebox-scene.js';
@@ -20,6 +21,7 @@ export function attachDebugTools({ scenes, getOverworld, startGame, screen, getT
     return screen.toDataURL('image/png');
   };
   window.debugMoveSteps = () => Object.keys(MOVE_STEPS);
+  window.debugRecetteSteps = () => RECETTE_STEPS;
   const warp = (mapId) => {
     const overworld = getOverworld();
     const definition = getMapDefinition(mapId);

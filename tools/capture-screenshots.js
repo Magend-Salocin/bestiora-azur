@@ -9,6 +9,8 @@ import { ROOT, runElectron } from './run-electron.js';
 import { CREATURES } from '../src/data/creatures.js';
 import { TRAINER_CLASSES_BY_ID } from '../src/data/trainer-classes.js';
 import { TRAINERS } from '../src/data/trainers.js';
+import { PALETTES } from '../src/gfx/palette.js';
+import { BATTLE_UI_STYLES } from '../src/state/options.js';
 
 /** Folder of a species' captures: number and displayed name, e.g. « 022-dame-verte ». */
 export function previewFolder(species) {
@@ -57,6 +59,12 @@ if (previewLuminas) OUTPUT_DIR = path.join(ROOT, 'docs', 'design', 'luminas-rend
 // docs/design/interface-rendus/ keeps the screens before the overhaul).
 const previewUi = process.argv.includes('--ui');
 if (previewUi) OUTPUT_DIR = path.join(ROOT, 'docs', 'design', 'interface-proposition');
+// --recette: visual checks of docs/RECETTE.md, in docs/recette-captures/, plus three contact sheets.
+const previewRecette = process.argv.includes('--recette');
+if (previewRecette) OUTPUT_DIR = path.join(ROOT, 'docs', 'recette-captures');
+// Same lists as PALETTE_SCREENS and DARK_MAPS in src/debug/capture-recette.js.
+const PALETTE_SCREENS = ['carte', 'dialogue', 'menu', 'equipe', 'fiche', 'sac', 'bestiaire', 'options', 'combat'];
+const DARK_MAPS = ['tunnel_obscur', 'centrale_abandonnee', 'grotte_des_echos', 'arene_ombre'];
 const SCALE = 4;
 
 /** Nearest neighbor enlargement of a PNG buffer. */
@@ -72,12 +80,49 @@ export function enlargePng(buffer, scale) {
   return PNG.sync.write(target);
 }
 
-const result = runElectron(['--dev', `--capture=${OUTPUT_DIR}`, ...(previewSpecies ? [`--preview=${previewSpecies.id}`] : []), ...(previewTrainer ? [`--trainer=${previewTrainer.id}`] : []), ...(previewMoves ? ['--moves'] : []), ...(previewLinks ? ['--links'] : []), ...(previewLuminas ? ['--luminas'] : []), ...(previewUi ? ['--ui'] : [])], { timeout: previewMoves ? 600000 : undefined });
+/**
+ * Contact sheet of 160 × 144 captures: rows of file names (null leaves a cell empty), each image
+ * enlarged `scale` times, separated by a grey gap.
+ */
+export function contactSheet(directory, rows, { scale = 2, gap = 6 } = {}) {
+  const columns = Math.max(...rows.map((row) => row.length));
+  const cellWidth = 160 * scale;
+  const cellHeight = 144 * scale;
+  const sheet = new PNG({ width: columns * cellWidth + (columns + 1) * gap, height: rows.length * cellHeight + (rows.length + 1) * gap });
+  sheet.data.fill(0x80);
+  rows.forEach((row, rowIndex) => row.forEach((file, columnIndex) => {
+    if (!file) return;
+    const image = PNG.sync.read(fs.readFileSync(path.join(directory, file)));
+    const left = gap + columnIndex * (cellWidth + gap);
+    const top = gap + rowIndex * (cellHeight + gap);
+    for (let y = 0; y < cellHeight; y += 1) {
+      for (let x = 0; x < cellWidth; x += 1) {
+        const from = (Math.floor(y / scale) * image.width + Math.floor(x / scale)) * 4;
+        image.data.copy(sheet.data, ((top + y) * sheet.width + left + x) * 4, from, from + 4);
+      }
+    }
+  }));
+  return PNG.sync.write(sheet);
+}
+
+/** The three sheets of --recette, built from the 160 × 144 captures before they are enlarged. */
+function writeRecetteSheets(directory) {
+  const sheets = {
+    'planche-palettes.png': PALETTE_SCREENS.map((screen) => PALETTES.map((palette) => `palette-${palette.id}-${screen}.png`)),
+    'planche-zones-sombres.png': DARK_MAPS.map((map) => [`sombre-${map}-sans.png`, `sombre-${map}-avec.png`]),
+    'planche-styles-combat.png': [BATTLE_UI_STYLES.slice(0, 2), BATTLE_UI_STYLES.slice(2)].map((row) => row.map((style) => `combat-${style}.png`)),
+  };
+  for (const [name, rows] of Object.entries(sheets)) fs.writeFileSync(path.join(directory, name), contactSheet(directory, rows));
+}
+
+if (previewRecette) fs.rmSync(OUTPUT_DIR, { recursive: true, force: true });
+const result = runElectron(['--dev', `--capture=${OUTPUT_DIR}`, ...(previewSpecies ? [`--preview=${previewSpecies.id}`] : []), ...(previewTrainer ? [`--trainer=${previewTrainer.id}`] : []), ...(previewMoves ? ['--moves'] : []), ...(previewLinks ? ['--links'] : []), ...(previewLuminas ? ['--luminas'] : []), ...(previewUi ? ['--ui'] : []), ...(previewRecette ? ['--recette'] : [])], { timeout: previewMoves || previewRecette ? 600000 : undefined });
 if (result.status !== 0) {
   process.stderr.write(`La capture a échoué (code ${result.status ?? result.signal}).\n`);
   process.exit(1);
 }
-const files = fs.readdirSync(OUTPUT_DIR).filter((file) => file.endsWith('.png'));
+if (previewRecette) writeRecetteSheets(OUTPUT_DIR);
+const files = fs.readdirSync(OUTPUT_DIR).filter((file) => file.endsWith('.png') && !file.startsWith('planche-'));
 for (const file of files) {
   const target = path.join(OUTPUT_DIR, file);
   const image = PNG.sync.read(fs.readFileSync(target));

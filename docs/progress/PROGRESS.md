@@ -806,3 +806,16 @@ Décisions
 - Écoute des 18 pistes faite par Nicolas.
 - Portraits générés en grilles de 8 plutôt qu'un par un : la grille `lot-2.png` a suivi ses prompts et l'import la découpe.
 
+### 2026-12-24 : planches visuelles de la recette
+
+Fait
+- `npm run screenshots -- --recette` (`src/debug/capture-recette.js`) : 66 captures sans son et 3 planches dans `docs/recette-captures/` (9 écrans clés dans les 6 palettes, 4 zones sombres sans et avec la Lanterne, 4 styles de combat sur le menu d'action). Options changées en mémoire seulement, sans sauvegarde automatique.
+- `docs/RECETTE.md` : section « Planches visuelles », 8 cases cochées après relecture des planches.
+- `docs/progress/ROADMAP-FIN.md` : installeurs testés en dernier, sur la version 1.3.0.
+
+Vérifié
+- Planches relues : textes lisibles dans les 6 palettes, zones sombres éclairées par la Lanterne, arène de l'Ombre sombre même avec FLASH comme prévu.
+
+Décisions
+- La ligne de recette de l'arène de l'Ombre est corrigée : elle reste sombre avec FLASH (`dark: 'always'`), seuls les braseros l'éclairent.
+

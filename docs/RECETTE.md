@@ -10,6 +10,7 @@ Checklist de la recette complète (prompt 13). Les cases cochées sont validées
 | `npm run audit` | Drapeaux posés jamais lus ; cartes, dresseurs, objets et objets cachés atteignables depuis le départ ; objets de terrain obtenus avant les zones qu'ils ouvrent ; mots interdits dans les fichiers livrés | Aucun problème |
 | `npm run validate` | Références entre données, textes dans leur fenêtre, 150 espèces obtenables | Données valides |
 | `npm run balance -- --luminas` | Taux de victoire des combats importants (champions, rivaux, lieutenants, Gardiens, Maître) | Voir [LUMINAS.md](design/LUMINAS.md), rapport d'équilibrage |
+| `npm run screenshots -- --recette` | Planches de captures (sans son) : 9 écrans clés dans les 6 palettes, zones sombres sans et avec la Lanterne, 4 styles de combat. Voir [Planches visuelles](#planches-visuelles) | Relues le 2026-12-24, aucun défaut |
 | `npm test` | Logique pure, dont `tests/recette.test.js` (audit propre, pilote jusqu'au premier badge) | 411 tests |
 
 Le pilote joue moins bien qu'un humain : il choisit ses attaques avec l'IA « smart » des dresseurs, garde une équipe plafonnée comme le modèle d'équilibrage et, après deux défaites contre un dresseur, recrute une bestiole adaptée puis s'entraîne dans la dernière zone. Il lui faut environ 1 400 à 1 600 combats sauvages forcés et il gagne la Ligue vers le niveau 68 à 77. Ses séances d'entraînement tombent sur les pics connus (Brisac, Sélène, Sorel, Corvin à la Forge, Gardiens) ; les chiffres de difficulté de référence restent ceux de `balance-check`.
@@ -67,7 +68,7 @@ Pour chaque zone, « entrée et sortie », « dresseurs », « objets » et « s
 
 - [x] Arène Flore, Aubin ; rival 3 ; Tour libérée (5 étages), Grappin du gardien.
 - [x] Les rochers de l'entrée du tunnel (PNJ `ouvrier_rochers`) bloquent puis libèrent le passage.
-- [ ] Tunnel obscur : sombre sans FLASH, éclairé avec.
+- [x] Tunnel obscur : sombre sans FLASH, éclairé avec (planche des zones sombres).
 - [ ] Le Grappin n'est demandé par aucune étape du scénario : vérifier qu'il sert bien aux raccourcis annoncés par les PNJ et à la Centrale.
 
 ### Haute-Bise et Falaises
@@ -85,7 +86,8 @@ Pour chaque zone, « entrée et sortie », « dresseurs », « objets » et « s
 ### Ombrecourt
 
 - [x] Quatre braseros, arène de l'Ombre et Lazare ; garde du casino, passage ouvert ; rival 5 et QG Opale vidé ; lieutenant Sorel.
-- [ ] Arène de l'Ombre : sombre sans FLASH, éclairée avec.
+- [x] Arène de l'Ombre : sombre même avec FLASH, comme prévu (`dark: 'always'`, planche des zones sombres).
+- [ ] Arène de l'Ombre : chaque brasero allumé éclaire autour de lui.
 - [ ] Casino : textes du croupier et des joueurs, garde du fond sans la clé.
 
 ### Forge-Ardente
@@ -101,12 +103,13 @@ Pour chaque zone, « entrée et sortie », « dresseurs », « objets » et « s
 ### Givremont
 
 - [x] Téléphérique (conducteur), arène Arcane et Anselme, rocher à pousser dans la Grotte des Échos.
-- [ ] Grotte des Échos : sombre sans FLASH ; rocher poussé puis sortie de carte et retour, sans blocage.
+- [x] Grotte des Échos : sombre sans FLASH, éclairée avec (planche des zones sombres).
+- [ ] Grotte des Échos : rocher poussé, puis sortie de carte et retour, sans blocage.
 
 ### Centrale abandonnée (optionnelle)
 
 - [x] Atteignable avec le Grappin, 4 dresseurs et 4 objets atteignables (audit).
-- [ ] Sombre sans FLASH, éclairée avec.
+- [x] Sombre sans FLASH, éclairée avec (planche des zones sombres).
 
 ### Ligue
 
@@ -126,7 +129,8 @@ Pour chaque zone, « entrée et sortie », « dresseurs », « objets » et « s
 ### Combat
 
 - [x] Victoire, défaite, capture, évolution, apprentissage d'attaque, argent, Luminas : joués des milliers de fois par le pilote, sans erreur.
-- [ ] Les 4 styles d'interface (CLASSIQUE, MODERNE, DYNAMIQUE, ÉPURÉE) : menus, barres de PV, bulles.
+- [x] Les 4 styles d'interface (CLASSIQUE, MODERNE, DYNAMIQUE, ÉPURÉE) : menu d'action, barres de PV, bulles (planche des styles de combat).
+- [ ] Les 4 styles d'interface : menu des attaques, sac et équipe en combat.
 - [ ] Animations des attaques et micro-animations : rien ne reste à l'écran après le combat.
 - [ ] Fuite, Capsule ratée, sac en combat, changement forcé quand une bestiole tombe K.O.
 - [ ] Liens : affichage, effets annoncés en combat.
@@ -152,7 +156,8 @@ Pour chaque zone, « entrée et sortie », « dresseurs », « objets » et « s
 
 ### Options et affichage
 
-- [ ] Les 5 palettes (SELECT + START, ou onglet ÉCRAN), dont Contraste : texte lisible sur chaque écran.
+- [x] Les 6 palettes, dont Contraste : texte lisible sur la carte, le dialogue, le menu START, l'équipe, la fiche, le sac, le Bestiaire, les options et le combat (planche des palettes).
+- [ ] Les 6 palettes sur les autres écrans, en passant de l'une à l'autre avec SELECT + START pendant la recette.
 - [ ] Réduction des flashs : aucun clignotement en combat, reflets de l'eau coupés.
 - [ ] Texte instantané.
 - [ ] Remappage clavier et manette (onglet TOUCHES), retour aux valeurs par défaut.
@@ -169,3 +174,16 @@ Pour chaque zone, « entrée et sortie », « dresseurs », « objets » et « s
 - [ ] Windows : installeur NSIS (`dist/Bestiora Azur-Setup-<version>.exe`), installation, raccourci, lancement, désinstallation qui garde les sauvegardes.
 - [ ] Windows : version portable.
 - [ ] macOS (`.dmg`) et Linux (AppImage) : à construire et tester sur ces systèmes.
+
+## Planches visuelles
+
+Produites par `npm run screenshots -- --recette` (fenêtre du jeu muette, environ 3 minutes), dans [docs/recette-captures/](recette-captures/). Une capture par case, agrandie 2 fois.
+
+| Planche | Lignes | Colonnes |
+|---|---|---|
+| [planche-palettes.png](recette-captures/planche-palettes.png) | carte, dialogue, menu START, équipe, fiche, sac, Bestiaire, options, combat | Classique, Azur, Sépia, Gris, Nuit, Contraste |
+| [planche-zones-sombres.png](recette-captures/planche-zones-sombres.png) | Tunnel obscur, Centrale abandonnée, Grotte des Échos, arène de l'Ombre | sans la Lanterne, avec la Lanterne et le badge Foudre |
+| [planche-styles-combat.png](recette-captures/planche-styles-combat.png) | CLASSIQUE, MODERNE (en haut), DYNAMIQUE, ÉPURÉE (en bas) | |
+
+Les captures individuelles portent le nom de leur case, par exemple `palette-nuit-sac.png` ou `sombre-tunnel_obscur-avec.png`.
+
