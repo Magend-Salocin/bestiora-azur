@@ -65,8 +65,8 @@ Test sur un Mac :
 
 Hors de cette roadmap, à reprendre si l'envie vient :
 
-- AppImage Linux (se construit sur Linux ou macOS, même méthode que l'étape 4).
+- AppImage Linux (se construit sur Linux ou macOS, même méthode que l'étape 7).
 - PNJ 3, lot 7 : animations des attaques par type.
-- Luminas : familles `condition` et `special`, nouveaux effets `status_power`, `low_hp_foe`, `low_hp_self`, `first_turn`.
+- Luminas : famille `special`, encore vide.
 - Portraits, lot 8 : sprites de carte aux couleurs des nouvelles tenues.
 - Les 10 visages des grilles `lot-3.png` à `lot-5.png` qui n'ont pas de classe.
