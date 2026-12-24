@@ -21,7 +21,7 @@ Chaque session d'implémentation ajoute une entrée en bas de ce fichier : promp
 | Micro-animations et styles de combat | fait |
 | PNJ 1 Villes, PNJ et dialogues régionaux | fait |
 | PNJ 2 Portraits de combat dessinés | en cours (30 portraits, voir `ROADMAP-FIN.md`) |
-| PNJ 3 Attaques | fait (lot 7 optionnel non lancé) |
+| PNJ 3 Attaques | fait (lot 7 compris) |
 | PNJ 4 Musiques régionales | fait (écoute validée le 2026-12-24) |
 | Phase 3, prompt 1 : système de liens | fait (équilibrage à décider) |
 | Phase 3 : système de Luminas | fait (lots 0 à 7, recette en jeu dans `docs/RECETTE.md`) |
@@ -851,3 +851,14 @@ Vérifié
 
 Décisions
 - `first_turn` (Vitesse au premier tour) est refusé : la Vitesse décide déjà la plupart des combats.
+
+### 2026-12-24 : PNJ 3, lot 7, animations des attaques par type
+
+Fait
+- `src/battle/ui/move-animations.js` : une animation par type tirée des motifs de `ATTAQUES_V2.md`, durées inchangées. Normal : sabots du charivari. Feu : bûcher de la Saint-Jean. Eau : vague de la Garonne. Flore : tiges de gui et d'ajonc. Foudre : feux de Saint-Elme puis éclair (clignotement coupé avec l'option d'accessibilité, comme avant). Givre : glaçons du Barbegazi. Combat : prise de gouren en deux coups. Toxique : fiole de philtre. Terre : menhir qui sort du sol. Vent : rafales de mistral. Arcane : rond de champignons. Insecte : essaim. Roche : blocs de granit qui éclatent. Ombre : faux de l'Ankou. Métal : cloche de chapelle.
+- `stamp` centre les motifs selon leur taille et peut les révéler de bas en haut.
+- `npm run move-sheet` (`tools/move-animation-sheet.js`, `tools/fake-canvas.js`) : planche des 15 animations à 6 instants dans `out/move-animations.png`, sans Electron.
+- Tests : `tests/move-animations.test.js` (2 tests, les 3 directions).
+
+Vérifié
+- Planche relue. `npm test`, `npm run check-docs`.

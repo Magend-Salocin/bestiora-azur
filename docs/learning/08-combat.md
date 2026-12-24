@@ -224,7 +224,7 @@ L'interface de combat est dans [src/battle/ui/](../../src/battle/ui/) :
 | `battle-scene.js` | la scène de combat : menus COMBAT / SAC / ÉQUIPE / FUITE, choix des attaques |
 | `battle-hud.js` | les barres de vie, les noms, les niveaux |
 | `event-player.js` | joue les événements de l'arbitre un par un |
-| `move-animations.js` | les animations d'attaque, une par type (flammes, gouttes, éclairs…) |
+| `move-animations.js` | les animations d'attaque, une par type, tirées du folklore (bûcher de la Saint-Jean, vague, menhir, faux de l'Ankou…) ; `npm run move-sheet` les dessine dans `out/move-animations.png` |
 | `bag-screen.js` | le sac pendant le combat |
 
 Les textes de combat (« C'est super efficace ! ») sont dans [src/data/texts/battle-fr.js](../../src/data/texts/battle-fr.js).

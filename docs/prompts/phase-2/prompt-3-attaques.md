@@ -1,6 +1,6 @@
 # Prompt 3 : attaques ancrées dans le folklore
 
-**Statut : fait ; le lot 7 optionnel n'a pas été lancé.**
+**Statut : fait, lot 7 compris.**
 **Référence :** [ATTAQUES_V2.md](../../world-building/creatures/ATTAQUES_V2.md)
 **Suivi :** [STATUS.md](STATUS.md)
 
@@ -80,7 +80,7 @@ Avant chaque lot, présenter la table du lot et attendre mon feu vert ; après, 
 | 4 | Terre, Roche et Insecte. |
 | 5 | Arcane, Ombre, Métal et les attaques exclusives. |
 | 6 | Textes qui citent des attaques (`src/data/texts/`), tests qui comparent des noms, puis captures du menu des attaques en combat. |
-| 7 (optionnel, à confirmer) | Animations de type retravaillées dans `move-animations.js` (lame de faux pour Ombre, éclat de menhir pour Roche…), mêmes durées. |
+| 7 (fait le 2026-12-24) | Animations de type retravaillées dans `move-animations.js` (lame de faux pour Ombre, éclat de menhir pour Roche…), mêmes durées. |
 
 Chaque lot se termine par `npm run validate`, `npm run check-text` et `npm test`.
 

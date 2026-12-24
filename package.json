@@ -15,6 +15,7 @@
     "dist": "electron-builder",
     "bestiary": "node tools/export-bestiary-md.js",
     "map-preview": "node tools/map-preview.js",
+    "move-sheet": "node tools/move-animation-sheet.js",
     "simulate": "node tools/simulate-battle.js",
     "balance": "node tools/balance-check.js",
     "autoplay": "node tools/autoplay/run.js",

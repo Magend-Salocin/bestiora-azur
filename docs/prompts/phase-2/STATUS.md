@@ -6,7 +6,7 @@
 |---|---|---|---|
 | 1. Villes et PNJ | Livrable validé | [PNJ_V2.md](../../world-building/characters/PNJ_V2.md) | Relecture finale et mise à jour des références de production |
 | 2. Portraits | En cours | [TODO-portraits.md](../../world-building/characters/TODO-portraits.md) | Lots régionaux, vues de dos et retrait de l'ancien générateur |
-| 3. Attaques | Fait | [ATTAQUES_V2.md](../../world-building/creatures/ATTAQUES_V2.md) | Lot 7 optionnel : animations retravaillées |
+| 3. Attaques | Fait | [ATTAQUES_V2.md](../../world-building/creatures/ATTAQUES_V2.md) | Lot 7 fait : animations retravaillées |
 | 4. Musiques | Fait | [MUSIQUES_V2.md](../../world-building/audio/MUSIQUES_V2.md) | Écoute dans le juke-box F2 et ajustements éventuels |
 
 ## Prérequis communs

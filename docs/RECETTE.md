@@ -132,6 +132,7 @@ Pour chaque zone, « entrée et sortie », « dresseurs », « objets » et « s
 - [x] Les 4 styles d'interface (CLASSIQUE, MODERNE, DYNAMIQUE, ÉPURÉE) : menu d'action, barres de PV, bulles (planche des styles de combat).
 - [ ] Les 4 styles d'interface : menu des attaques, sac et équipe en combat.
 - [ ] Animations des attaques et micro-animations : rien ne reste à l'écran après le combat.
+- [ ] Animations par type : chaque motif se lit sur la cible (sabots, bûcher, vague, tiges, feux follets et éclair, glaçons, poing, fiole, menhir, rafales, rond de champignons, essaim, blocs, faux, cloche), y compris quand l'adversaire attaque et dans les 6 palettes.
 - [ ] Fuite, Capsule ratée, sac en combat, changement forcé quand une bestiole tombe K.O.
 - [ ] Liens : affichage, effets annoncés en combat.
 
