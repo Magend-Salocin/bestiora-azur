@@ -819,3 +819,19 @@ Vérifié
 Décisions
 - La ligne de recette de l'arène de l'Ombre est corrigée : elle reste sombre avec FLASH (`dark: 'always'`), seuls les braseros l'éclairent.
 
+### 2026-12-24 : transitions entre les sols et tracé des villes
+
+Fait
+- `src/overworld/transitions.js` : surcouches de bord calculées au chargement des cartes extérieures (chemin, pavés face à la nature, quai, rive, coins intérieurs), recalculées quand une case change (arbuste coupé). Dessins `edge_*` dans `src/gfx/sources/tiles/outdoor.js`. Visuel seulement : ids, drapeaux et collisions inchangés.
+- Panneaux des villes posés sur les pavés (`sign` du jeu de tuiles `town`).
+- Tracé retouché : Port-Ondine (une rue de terre continue, arbres à la place des falaises, quai complet), Vireval (rue en L sans impasses), Cendrelune (clairière vide comblée), Haute-Bise (arbres réalignés), Ombrecourt, Forge-Ardente, Givremont et Citadelle d'Azur (panneaux hors de la chaussée, chemins sans impasse, arbres alignés). Bourg-Sablon inchangé.
+- Captures de recette : vue de chaque ville (`planche-villes.png`). `npm run map-preview` dessine les transitions.
+- Tests : `tests/transitions.test.js` (6 tests).
+
+Vérifié
+- `npm run validate`, `npm test` (417 tests), `npm run audit`, `npm run autoplay` pour les 3 starters (crédits atteints).
+
+Décisions
+- Pilote montré sur Port-Ondine (avant / après), puis étendu aux 8 autres villes avec l'accord de Nicolas.
+- Les routes profitent aussi des transitions ; leur tracé n'a pas été retouché.
+

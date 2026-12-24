@@ -37,6 +37,8 @@ export default {
 };
 ```
 
+Transitions (cartes `outdoor` et `town`, `src/overworld/transitions.js`) : au chargement, chaque case de chemin, de pavés ou d'eau reçoit des surcouches de bord (`edge_<type>_<côté>`) du côté où sa voisine est d'un autre type. Chemin face à tout sauf chemin et pont ; pavés face à la nature (herbe, arbres, fleurs, sable, falaise) ; eau face aux pavés (quai) ou au reste (rive). Les surcouches sont dessinées par-dessus la case et ne changent ni l'id, ni les drapeaux, ni les collisions. Conséquence pour le tracé : un panneau se pose sur les pavés, pas au milieu d'un chemin, et un chemin mène d'une sortie ou d'une porte à une autre.
+
 ## Script d'événement
 
 Liste de commandes interprétée par `src/overworld/script-runner.js` :

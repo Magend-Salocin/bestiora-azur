@@ -1,5 +1,5 @@
 import { capsule, ellipse, rect } from '../../shape-renderer.js';
-import { flipX, metatile, overlay, quad, shapeRows, shiftRows, splitLarge, tileRows, transpose } from './tile-helpers.js';
+import { flipX, flipY, metatile, overlay, quad, shapeRows, shiftRows, solidRows, splitLarge, tileRows, transpose } from './tile-helpers.js';
 
 export const GRASS = quad(
   ['00000000', '00000000', '02000200', '00200020', '00000000', '00000000', '00020000', '00002000'],
@@ -191,7 +191,7 @@ const FENCE = overlay(GRASS, [
   '................',
 ]);
 
-const SIGN = overlay(GRASS, [
+export const SIGN_SHAPE = [
   '................',
   '................',
   '.33333333333333.',
@@ -208,7 +208,8 @@ const SIGN = overlay(GRASS, [
   '.....333333.....',
   '................',
   '................',
-]);
+];
+const SIGN = overlay(GRASS, SIGN_SHAPE);
 
 const MAILBOX = overlay(GRASS, [
   '................',
@@ -227,6 +228,26 @@ const MAILBOX = overlay(GRASS, [
   '.....333333.....',
   '................',
   '................',
+]);
+
+// Transition overlays (src/overworld/transitions.js): transparent edges drawn over a tile on the
+// sides where its neighbor differs. Each strip is the north edge; the other sides are rotations.
+const TRANSITION_STRIPS = {
+  path: ['2112111211121121', '1.1..1...1..1.1.'],
+  ground: ['2222222222222222', '1111111111111111'],
+  quay: ['0000000000000000', '3333333333333333', '2222222222222222', '2.2..2.2..2..2.2'],
+  shore: ['0002000000200000', '3333333333333333', '0..0.00..0...0.0'],
+};
+// Inner corners: the diagonal neighbor differs while both sides match (north-west corner).
+const TRANSITION_CORNERS = { path: ['21', '1.'], ground: ['2'], quay: ['033', '32.', '3..'], shore: ['03', '3.'] };
+
+const EMPTY = solidRows('.');
+const SIDE_TRANSFORMS = { n: (rows) => rows, s: flipY, w: transpose, e: (rows) => flipX(transpose(rows)) };
+const CORNER_TRANSFORMS = { nw: (rows) => rows, ne: flipX, sw: flipY, se: (rows) => flipX(flipY(rows)) };
+
+const transitionMetatiles = Object.keys(TRANSITION_STRIPS).flatMap((kind) => [
+  ...Object.entries(SIDE_TRANSFORMS).map(([side, turn]) => metatile(`edge_${kind}_${side}`, turn(overlay(EMPTY, TRANSITION_STRIPS[kind])))),
+  ...Object.entries(CORNER_TRANSFORMS).map(([corner, turn]) => metatile(`edge_${kind}_${corner}`, turn(overlay(EMPTY, TRANSITION_CORNERS[kind])))),
 ]);
 
 export default {
@@ -257,5 +278,6 @@ export default {
     metatile('fence', FENCE, { solid: true }),
     metatile('sign', SIGN, { solid: true }),
     metatile('mailbox', MAILBOX, { solid: true }),
+    ...transitionMetatiles,
   ],
 };

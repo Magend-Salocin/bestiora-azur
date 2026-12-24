@@ -111,6 +111,9 @@ function writeRecetteSheets(directory) {
     'planche-palettes.png': PALETTE_SCREENS.map((screen) => PALETTES.map((palette) => `palette-${palette.id}-${screen}.png`)),
     'planche-zones-sombres.png': DARK_MAPS.map((map) => [`sombre-${map}-sans.png`, `sombre-${map}-avec.png`]),
     'planche-styles-combat.png': [BATTLE_UI_STYLES.slice(0, 2), BATTLE_UI_STYLES.slice(2)].map((row) => row.map((style) => `combat-${style}.png`)),
+    // One row per town, in the order of the captures: fly point, then centre.
+    'planche-villes.png': [...new Set(fs.readdirSync(directory).filter((file) => file.startsWith('ville-')).map((file) => file.replace(/-\d\.png$/, '')))]
+      .map((town) => [`${town}-1.png`, `${town}-2.png`]),
   };
   for (const [name, rows] of Object.entries(sheets)) fs.writeFileSync(path.join(directory, name), contactSheet(directory, rows));
 }

@@ -41,6 +41,7 @@ export function drawTiles(ctx, world, camera, animationStep, tileStep = clockTil
       if (located) {
         const step = tileStep(located.map.metatileAt(located.x, located.y), tx, ty, animationStep);
         drawMetatile(ctx, located.map.tileset, located.map.tileAt(located.x, located.y), sx, sy, step);
+        for (const overlay of located.map.overlaysAt(located.x, located.y)) drawMetatile(ctx, located.map.tileset, overlay, sx, sy);
       } else if (map.borderTile) {
         drawMetatile(ctx, map.tileset, map.borderTile, sx, sy, tileStep(map.resolve(map.borderTile), tx, ty, animationStep));
       }

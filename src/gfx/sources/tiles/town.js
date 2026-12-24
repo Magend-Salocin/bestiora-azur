@@ -1,4 +1,5 @@
 import { capsule, ellipse, poly, rect } from '../../shape-renderer.js';
+import { SIGN_SHAPE } from './outdoor.js';
 import { metatile, overlay, shapeRows, tileRows } from './tile-helpers.js';
 
 const GROUND = tileRows(['00000001', '00000001', '00000001', '00000001', '00000001', '00000001', '00000001', '11111111']);
@@ -167,6 +168,8 @@ export default {
   extends: 'outdoor',
   metatiles: [
     metatile('ground', GROUND),
+    // Signs of the streets stand on the pavement, not on a square of grass.
+    metatile('sign', overlay(GROUND, SIGN_SHAPE), { solid: true }),
     ...building('house_a', 'a'),
     ...building('house_b', 'b'),
     ...building('house_c', 'c'),

@@ -25,7 +25,8 @@ test('every metatile frame is a valid 16×16 source', () => {
       assert.ok(definition.frames.length >= 1, `${tileset.id}/${definition.id} has no frame`);
       definition.frames.forEach((rows, index) => {
         assert.deepEqual(validateSprite(rows, { width: 16, height: 16 }), [], `${tileset.id}/${definition.id} frame ${index}`);
-        assert.ok(!rows.join('').includes('.'), `${tileset.id}/${definition.id} must be opaque`);
+        // Transition overlays (edge_*) are drawn over another tile: only they may be transparent.
+        if (!definition.id.startsWith('edge_')) assert.ok(!rows.join('').includes('.'), `${tileset.id}/${definition.id} must be opaque`);
       });
     }
   }

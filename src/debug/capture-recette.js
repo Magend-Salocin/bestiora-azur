@@ -1,6 +1,7 @@
 // Dev only: visual checks of docs/RECETTE.md (npm run screenshots -- --recette), written to
 // docs/recette-captures/ and assembled into contact sheets by tools/capture-screenshots.js:
-// key screens in every palette, dark maps without and with the Lanterne, the 4 battle styles.
+// key screens in every palette, dark maps without and with the Lanterne, the 4 battle styles,
+// two views of each town (its fly point and its centre).
 import { CREATURES_BY_ID } from '../data/creatures.js';
 import { getMapDefinition } from '../data/maps/index.js';
 import { getText } from '../data/texts/index.js';
@@ -17,11 +18,13 @@ import { uiState } from './capture-ui.js';
 
 export const PALETTE_SCREENS = ['carte', 'dialogue', 'menu', 'equipe', 'fiche', 'sac', 'bestiaire', 'options', 'combat'];
 export const DARK_MAPS = ['tunnel_obscur', 'centrale_abandonnee', 'grotte_des_echos', 'arene_ombre'];
+export const TOWNS = ['bourg_sablon', 'port_ondine', 'vireval', 'cendrelune', 'haute_bise', 'ombrecourt', 'forge_ardente', 'givremont', 'citadelle_azur'];
 
 export const RECETTE_STEPS = [
   ...PALETTES.flatMap((palette) => PALETTE_SCREENS.map((screen) => `palette-${palette.id}-${screen}`)),
   ...DARK_MAPS.flatMap((map) => [`sombre-${map}-sans`, `sombre-${map}-avec`]),
   ...BATTLE_UI_STYLES.map((style) => `combat-${style}`),
+  ...TOWNS.flatMap((town) => [`ville-${town}-1`, `ville-${town}-2`]),
 ];
 
 const wait = (seconds) => new Promise((resolve) => setTimeout(resolve, seconds * 1000));
@@ -103,6 +106,16 @@ async function showDarkMap(mapId, lit, startGame) {
   return wait(1.2);
 }
 
+/** View 1: the fly point; view 2: the centre of the town, a little lower (streets, not roofs). */
+async function showTown(mapId, view, startGame) {
+  const definition = getMapDefinition(mapId);
+  const width = Array.from(definition.layers.ground[0]).length;
+  const height = definition.layers.ground.length;
+  const at = view === '1' ? definition.flyPoint : { x: Math.floor(width / 2), y: Math.floor(height / 2) + 1 };
+  startGame(uiState(), { map: mapId, x: at.x, y: at.y, facing: 'down' });
+  return wait(1.5);
+}
+
 /** ctx: { scenes, getOverworld, startGame }. */
 export async function runRecetteStep(step, ctx) {
   while (ctx.scenes.size > 1) ctx.scenes.pop();
@@ -119,6 +132,12 @@ export async function runRecetteStep(step, ctx) {
     useOptions({});
     const lit = rest.pop() === 'avec';
     await showDarkMap(rest.join('-'), lit, ctx.startGame);
+    return;
+  }
+  if (kind === 'ville') {
+    useOptions({});
+    const view = rest.pop();
+    await showTown(rest.join('-'), view, ctx.startGame);
     return;
   }
   if (kind === 'combat') {

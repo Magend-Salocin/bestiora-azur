@@ -1,6 +1,8 @@
 // Converts map definitions (readable legend strings, see docs/MAP_FORMAT.md) into runtime
 // maps: a grid of metatile ids with their flags. Pure: works in Node and in the browser.
 
+import { TRANSITION_TILESETS, computeOverlays, overlaysAt } from './transitions.js';
+
 const TREE = { pattern: [['tree_tl', 'tree_tr'], ['tree_bl', 'tree_br']] };
 
 /** Default legend per tileset. A map legend adds or overrides characters. */
@@ -161,10 +163,19 @@ export function buildMap(definition, tilesets) {
     /** Metatile definition with flags, or null outside the map. */
     metatileAt: (x, y) => (map.inBounds(x, y) ? resolve(tiles[y * width + x]) : null),
     collisionAt: (x, y) => collision[y * width + x],
+    /** Transition overlays drawn over the tile (visual only, see transitions.js). */
+    overlaysAt: (x, y) => (overlays && map.inBounds(x, y) ? overlays[y * width + x] : []),
     setTile(x, y, id) {
       tiles[y * width + x] = id;
+      if (!overlays) return;
+      for (let dy = -1; dy <= 1; dy += 1) {
+        for (let dx = -1; dx <= 1; dx += 1) {
+          if (map.inBounds(x + dx, y + dy)) overlays[(y + dy) * width + x + dx] = overlaysAt(map.tileAt, x + dx, y + dy);
+        }
+      }
     },
     resolve,
   };
+  const overlays = TRANSITION_TILESETS.includes(definition.tileset) ? computeOverlays(map.tileAt, width, height) : null;
   return map;
 }

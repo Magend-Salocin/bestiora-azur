@@ -1,4 +1,5 @@
 // Port-Ondine: harbour town between the Grotte des Cascades (west) and the Route 4 (east).
+// One dirt road crosses the town (row 8); streets and quay are paved, trees frame the town.
 export default {
   id: 'port_ondine',
   name: 'Port-Ondine',
@@ -10,17 +11,17 @@ export default {
     ground: [
       'TTTTTTTTTTTTTTTTTTTTTTTT',
       'TTTTTTTTTTTTTTTTTTTTTTTT',
-      '##____________________TT',
-      '##____________________TT',
-      '##_____________S______TT',
-      '##_________::_________TT',
-      '##___**___S::____**___TT',
-      '##_________::_________TT',
+      'TT____________________TT',
+      'TT____________________TT',
+      'TT_____________S______TT',
+      'TT____________________TT',
+      'TT___**___S______**___TT',
+      'TT____________________TT',
       '::::::::::::::::::::::::',
-      '##__::::::::::::::::::::',
-      '##____________________TT',
-      '##___________S________TT',
-      '##____________________##',
+      'TT______________________',
+      'TT____________________TT',
+      'TT___________S________TT',
+      'TT______________________',
       '~~~~~~~~~~~|~~~~~~~~~~~~',
       '~~~~~~~~~~~~~~~~~~~~~~~~',
       '~~~~~~~~~~~~~~~~~~~~~~~~',

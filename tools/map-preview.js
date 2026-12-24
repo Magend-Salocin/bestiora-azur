@@ -74,7 +74,10 @@ function metatileFrame(map, x, y) {
 function renderMap(map, tiles, characters) {
   const image = new PNG({ width: map.width * TILE, height: map.height * TILE });
   for (let y = 0; y < map.height; y += 1) {
-    for (let x = 0; x < map.width; x += 1) blit(image, tiles, metatileFrame(map, x, y), x * TILE, y * TILE);
+    for (let x = 0; x < map.width; x += 1) {
+      blit(image, tiles, metatileFrame(map, x, y), x * TILE, y * TILE);
+      for (const overlay of map.overlaysAt(x, y)) blit(image, tiles, `outdoor/${overlay}`, x * TILE, y * TILE);
+    }
   }
   for (const item of map.items ?? []) {
     blit(image, characters, 'capsule', item.x * TILE, item.y * TILE);

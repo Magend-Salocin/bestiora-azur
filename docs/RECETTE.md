@@ -10,7 +10,7 @@ Checklist de la recette complète (prompt 13). Les cases cochées sont validées
 | `npm run audit` | Drapeaux posés jamais lus ; cartes, dresseurs, objets et objets cachés atteignables depuis le départ ; objets de terrain obtenus avant les zones qu'ils ouvrent ; mots interdits dans les fichiers livrés | Aucun problème |
 | `npm run validate` | Références entre données, textes dans leur fenêtre, 150 espèces obtenables | Données valides |
 | `npm run balance -- --luminas` | Taux de victoire des combats importants (champions, rivaux, lieutenants, Gardiens, Maître) | Voir [LUMINAS.md](design/LUMINAS.md), rapport d'équilibrage |
-| `npm run screenshots -- --recette` | Planches de captures (sans son) : 9 écrans clés dans les 6 palettes, zones sombres sans et avec la Lanterne, 4 styles de combat. Voir [Planches visuelles](#planches-visuelles) | Relues le 2026-12-24, aucun défaut |
+| `npm run screenshots -- --recette` | Planches de captures (sans son) : 9 écrans clés dans les 6 palettes, zones sombres sans et avec la Lanterne, 4 styles de combat, 9 villes. Voir [Planches visuelles](#planches-visuelles) | Relues le 2026-12-24, aucun défaut |
 | `npm test` | Logique pure, dont `tests/recette.test.js` (audit propre, pilote jusqu'au premier badge) | 411 tests |
 
 Le pilote joue moins bien qu'un humain : il choisit ses attaques avec l'IA « smart » des dresseurs, garde une équipe plafonnée comme le modèle d'équilibrage et, après deux défaites contre un dresseur, recrute une bestiole adaptée puis s'entraîne dans la dernière zone. Il lui faut environ 1 400 à 1 600 combats sauvages forcés et il gagne la Ligue vers le niveau 68 à 77. Ses séances d'entraînement tombent sur les pics connus (Brisac, Sélène, Sorel, Corvin à la Forge, Gardiens) ; les chiffres de difficulté de référence restent ceux de `balance-check`.
@@ -184,6 +184,7 @@ Produites par `npm run screenshots -- --recette` (fenêtre du jeu muette, enviro
 | [planche-palettes.png](recette-captures/planche-palettes.png) | carte, dialogue, menu START, équipe, fiche, sac, Bestiaire, options, combat | Classique, Azur, Sépia, Gris, Nuit, Contraste |
 | [planche-zones-sombres.png](recette-captures/planche-zones-sombres.png) | Tunnel obscur, Centrale abandonnée, Grotte des Échos, arène de l'Ombre | sans la Lanterne, avec la Lanterne et le badge Foudre |
 | [planche-styles-combat.png](recette-captures/planche-styles-combat.png) | CLASSIQUE, MODERNE (en haut), DYNAMIQUE, ÉPURÉE (en bas) | |
+| [planche-villes.png](recette-captures/planche-villes.png) | les 9 villes, par ordre alphabétique | point d'arrivée en vol, centre de la ville |
 
 Les captures individuelles portent le nom de leur case, par exemple `palette-nuit-sac.png` ou `sombre-tunnel_obscur-avec.png`.
 
