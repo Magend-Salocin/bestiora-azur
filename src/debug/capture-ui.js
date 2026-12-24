@@ -52,7 +52,7 @@ function uiState() {
   for (const species of ['farfandole', 'tarasque', 'korrigan', 'mandragot']) markSeen(state, species);
   markCaught(state, 'mandragot');
   state.party[0].luminas = ['bravoure', 'seve_douce'];
-  state.bag = { potion: 4, super_potion: 2, capsule: 10, ruban_simple: 1 };
+  state.bag = { potion: 4, potion_forte: 2, capsule: 10, ruban_simple: 1 };
   state.money = 3470;
   state.badges = ['roche', 'eau', 'foudre'];
   state.playTime = 4 * 3600 + 17 * 60;

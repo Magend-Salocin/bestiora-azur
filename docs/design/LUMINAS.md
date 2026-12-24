@@ -455,23 +455,27 @@ Taux de victoire moyen des trois starters, en % :
 | garance | 69 | 73 | 72 | 55-75 |
 | rival_2 | 68 | 72 | 73 | 60-80 |
 | mael | 55 | 63 | 67 | 55-75 |
+| lieutenant_brisac | 67 | 72 | 77 | 60-80 |
 | selene | 57 | 68 | 71 | 55-75 |
 | aubin | 58 | 65 | 70 | 55-75 |
 | rival_3 | 51 | 72 | 79 | 60-80 |
+| lieutenant_gerfaut | 59 | 74 | 78 | 60-80 |
 | rival_4 | 55 | 67 | 63 | 60-80 |
 | ysolde | 63 | 70 | 71 | 55-75 |
 | rival_5 | 65 | 71 | 72 | 60-80 |
 | lazare | 17 | 57 | 58 | 55-75 |
+| lieutenant_sorel | 35 | 69 | 75 | 60-80 |
 | corvin_qg | 32 | 70 | 75 | 55-75 |
 | brune | 39 | 57 | 58 | 55-75 |
+| lieutenant_aubane | 14 | 68 | 73 | 60-80 |
 | corvin_forge | 21 | 73 | 80 | 55-75 |
-| oswin | 30 | 78 | 81 | 55-75 |
+| oswin | 17 | 66 | 69 | 55-75 |
 | rival_6 | 28 | 74 | 75 | 60-80 |
 | Revanches (8) | 12 à 40 | 61 à 82 | 68 à 89 | 55-85 |
 | Ligue complète | 1 | 59 | 64 | 45-75 |
 
-- Avec `--luminas`, 29 combats sur 30 sont dans leur cible. Anselme (78 %) dépasse de 3 points, alors qu'il porte déjà toute sa capacité : son équipe profite moins des Luminas que celle du joueur.
-- Avec des liens au niveau 5 en plus, Corvin à la Forge, Anselme et 3 revanches dépassent de 1 à 4 points, comme les liens seuls avant l'élargissement des cibles.
+- Avec `--luminas`, les 34 combats sont dans leur cible depuis la recette du 2026-12-24 : équipe d'Anselme montée de 43/45/47/48/50 à 45/46/48/48/50 (78 % à 66 %), lieutenants du Syndicat ajoutés à la mesure et retouchés (Brisac 7 % à 72 %, Gerfaut 8 % à 74 %, Sorel 14 % à 69 %). Ces lignes ont été mesurées après ces changements ; les autres sont celles du lot 7, inchangées.
+- Avec des liens au niveau 5 en plus, Corvin à la Forge et 3 revanches dépassent de 1 à 4 points, comme les liens seuls avant l'élargissement des cibles.
 - Sans Lumina, le joueur perd la plupart des combats importants à partir de Lazare. Les cibles se lisent désormais avec `--luminas` : c'est le joueur attendu. Le message `lumina_first` et l'entrée LUMINAS du menu de l'équipe guident vers l'équipement ; le ressenti reste à vérifier en recette.
 - Les parts de `TRAINER_LUMINA_SHARES` corrigent les combats qui sortaient de la cible avec la part de leur palier : rival 1 (58 %, le joueur n'a encore rien), rival 4 (56 %), rival 6 (59 %), Aubin (48 %), Anselme (91 % à 85 %).
 

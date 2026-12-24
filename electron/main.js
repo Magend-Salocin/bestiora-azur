@@ -26,6 +26,8 @@ const previewLinks = Boolean(captureDirectory) && process.argv.includes('--links
 const previewLuminas = Boolean(captureDirectory) && process.argv.includes('--luminas');
 // --ui (with --capture): every screen of the interface overhaul (docs/design/INTERFACE.md).
 const previewUi = Boolean(captureDirectory) && process.argv.includes('--ui');
+// --mute: no sound at all (tools and automated runs). Dev tasks are always muted.
+const muted = process.argv.includes('--mute');
 const devTask = captureDirectory || measurePerf;
 
 const WINDOW_WIDTH = 640;
@@ -71,6 +73,8 @@ function createWindow() {
   });
 
   win.once('ready-to-show', () => win.show());
+
+  if (muted) win.webContents.setAudioMuted(true);
 
   win.webContents.on('before-input-event', (event, input) => {
     if (input.type === 'keyDown' && input.key === 'F11') {

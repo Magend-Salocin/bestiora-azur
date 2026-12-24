@@ -44,7 +44,6 @@ export default {
         else: [
           { cmd: 'say', text: 'maison_marais_gris_don' },
           { cmd: 'give_item', item: 'bouee' },
-          { cmd: 'set_flag', flag: 'marais_bouee' },
           { cmd: 'say', text: 'maison_marais_gris_conseil' },
         ],
       },

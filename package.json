@@ -1,7 +1,7 @@
 {
   "name": "bestiora-azur",
   "productName": "Bestiora Azur",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "RPG original de capture de créatures en pixel art 4 teintes.",
   "private": true,
   "type": "module",
@@ -17,6 +17,8 @@
     "map-preview": "node tools/map-preview.js",
     "simulate": "node tools/simulate-battle.js",
     "balance": "node tools/balance-check.js",
+    "autoplay": "node tools/autoplay/run.js",
+    "audit": "node tools/audit.js",
     "icon": "node tools/build-icon.js",
     "screenshots": "node tools/capture-screenshots.js",
     "check-text": "node tools/check-text-fit.js",

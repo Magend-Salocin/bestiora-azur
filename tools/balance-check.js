@@ -1,7 +1,7 @@
 // npm run balance [-- --runs 200 --seed 1 --only garance --links 5 --luminas]
 // Simulates each champion and rival battle against an "expected player" team (starter + 2 captures
 // of the zones visited before, at the typical level) and prints the player's win rate.
-// Targets: champions 55-75 %, rivals 60-80 %, champion rematches 55-85 %. The League is simulated as
+// Targets: champions 55-75 %, rivals and Syndicat lieutenants 60-80 %, champion rematches 55-85 %. The League is simulated as
 // one run (4 Guardians then the Master, no Halte) with an expected team of 6 at level 55: between
 // rooms the player heals and revives with items bought at the Citadelle, but PP are never restored
 // (no Halte, Elixirs not modelled). Target 45-75 % of full runs won. Rematch and League targets
@@ -33,7 +33,7 @@ const LEAGUE_OPPONENTS = ['gardien_metal', 'gardienne_combat', 'gardien_givre', 
 const POST_GAME_CAPTURES = ['bayard:59', 'blancelune:59', 'cabro_dor:59', 'follorage:59', 'dracrhodan:59'];
 const MAX_TURNS = 200;
 // Rematches and League widened for the links (docs/design/LIENS.md): valid with or without --links.
-const TARGETS = { champion: [55, 75], rival: [60, 80], revanche: [55, 85], ligue: [45, 75] };
+const TARGETS = { champion: [55, 75], rival: [60, 80], lieutenant: [60, 80], revanche: [55, 85], ligue: [45, 75] };
 
 /**
  * Expected player team before each battle: starter level and the captures of the zones
@@ -44,15 +44,21 @@ export const MATCHUPS = [
   { trainer: 'garance', starterLevel: 12, captures: ['farfadet:10', 'mandragot:10'] },
   { trainer: 'rival_2', starterLevel: 14, captures: ['farfadet:12', 'fadet:12'] },
   { trainer: 'mael', starterLevel: 20, captures: ['farfandole:18', 'fadet:17'] },
+  // Lieutenants (`extra`): measured, but left out of the expected Lumina collection so that the
+  // reference of the other battles does not move.
+  { trainer: 'lieutenant_brisac', starterLevel: 23, captures: ['bolegan:21', 'lougarou:21'], category: 'lieutenant', extra: true },
   { trainer: 'selene', starterLevel: 25, captures: ['bolegan:23', 'lougarou:23'] },
   { trainer: 'aubin', starterLevel: 30, captures: ['leberouge:28', 'lubinou:28'] },
   { trainer: 'rival_3', starterLevel: 29, captures: ['leberouge:27', 'lubinou:27'] },
+  { trainer: 'lieutenant_gerfaut', starterLevel: 31, captures: ['leberouge:29', 'lubinou:29'], category: 'lieutenant', extra: true },
   { trainer: 'rival_4', starterLevel: 34, captures: ['serpvolin:31', 'lubinou:31'] },
   { trainer: 'ysolde', starterLevel: 36, captures: ['bayard:33', 'hellequet:33'] },
   { trainer: 'rival_5', starterLevel: 41, captures: ['leberouge:39', 'lubinou:39'] },
   { trainer: 'lazare', starterLevel: 40, captures: ['croquefrou:37', 'leberouge:37'] },
+  { trainer: 'lieutenant_sorel', starterLevel: 41, captures: ['matagot:39', 'ankou:39'], category: 'lieutenant', extra: true },
   { trainer: 'corvin_qg', starterLevel: 42, captures: ['matagot:40', 'ankou:40'] },
   { trainer: 'brune', starterLevel: 44, captures: ['bayard:42', 'croquefrou:42'] },
+  { trainer: 'lieutenant_aubane', starterLevel: 45, captures: ['moinbourru:43', 'ankou:43'], category: 'lieutenant', extra: true },
   { trainer: 'corvin_forge', starterLevel: 46, captures: ['moinbourru:44', 'ankou:44'] },
   { trainer: 'oswin', starterLevel: 49, captures: ['sotremage:47', 'blancelune:47'] },
   { trainer: 'rival_6', starterLevel: 50, captures: ['blancelune:48', 'cabro_dor:48'] },
@@ -96,11 +102,12 @@ export const DRAWS_PER_BATTLE = 2;
  */
 export function expectedCollection(index, rng) {
   const state = { luminas: {} };
-  for (const { trainer } of MATCHUPS.slice(0, index)) {
+  const earlier = MATCHUPS.slice(0, index).filter((matchup) => !matchup.extra);
+  for (const { trainer } of earlier) {
     const reward = TRAINERS_BY_ID[trainer]?.lumina;
     if (reward && reward !== 'draw') giveLumina(state, reward);
   }
-  for (let i = 0; i < DRAWS_PER_BATTLE * index; i += 1) drawLumina(state, rng);
+  for (let i = 0; i < DRAWS_PER_BATTLE * earlier.length; i += 1) drawLumina(state, rng);
   for (const id of Object.keys(state.luminas)) state.luminas[id] = { mastered: true };
   return state.luminas;
 }

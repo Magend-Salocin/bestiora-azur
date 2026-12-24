@@ -39,7 +39,7 @@ export default [
   trainer('sbire_usine_3', 'sbire_opale', 'Sbire', ['veluchon:21', 'basilic:22', 'lubinou:22']),
   trainer('chercheuse_adele', 'chercheuse', 'Thérèse', ['follaton:22', 'gobelinet:22']),
   trainer('sbire_usine_4', 'sbire_opale_f', 'Sbire', ['poulpifol:22', 'croquemine:23']),
-  trainer('lieutenant_brisac', 'lieutenant_opale', 'Brisac', ['basilic:22', 'lubinou:23', 'veluchon:24']),
+  trainer('lieutenant_brisac', 'lieutenant_opale', 'Brisac', ['basilin:22', 'veluchon:24', 'lubin:21']),
 
   // Arène Foudre (21-25)
   trainer('ouvrier_remi', 'cheminot', 'Hubert', ['follaton:22', 'follet:22', 'gobelinet:23']),

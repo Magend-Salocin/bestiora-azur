@@ -71,7 +71,7 @@ export default {
     { id: 'reaction_dissous', sprite: 'mystique', x: 3, y: 9, facing: 'down', movement: 'look', showIf: 'syndicat_dissous', script: [{ cmd: 'say', text: 'cendrelune_syndicat_dissous' }] },
     { id: 'jardinier', sprite: 'vieil_homme', x: 3, y: 3, facing: 'right', movement: 'static', script: [{ cmd: 'say', text: 'cendrelune_jardinier' }] },
     { id: 'apprentie', sprite: 'mystique', x: 12, y: 5, facing: 'left', movement: 'static', script: 'apprentie' },
-    { id: 'ouvrier_eboulement', sprite: 'ouvrier', x: 22, y: 10, facing: 'left', movement: 'static', hideIf: 'tour_memoire_liberee', script: [{ cmd: 'say', text: 'cendrelune_eboulement' }] },
+    { id: 'ouvrier_rochers', sprite: 'ouvrier', x: 22, y: 10, facing: 'left', movement: 'static', hideIf: 'tour_memoire_liberee', script: [{ cmd: 'say', text: 'cendrelune_rochers' }] },
     { id: 'fillette', sprite: 'fillette', x: 15, y: 16, facing: 'down', movement: 'wander', radius: 2, script: [{ cmd: 'say', text: 'cendrelune_fillette' }] },
     { id: 'vieille_dame', sprite: 'vieille_dame', x: 13, y: 9, facing: 'down', movement: 'look', script: [{ cmd: 'say', text: 'cendrelune_vieille_dame' }] },
     { id: 'gentleman', sprite: 'gentleman', x: 7, y: 10, facing: 'down', movement: 'look', script: 'gentleman' },

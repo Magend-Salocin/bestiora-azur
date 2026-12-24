@@ -12,9 +12,9 @@ Les installeurs sont produits par `npm run dist` dans `dist/` :
 
 | Plateforme | Fichier |
 |---|---|
-| Windows | `Bestiora Azur-Setup-1.0.0.exe` (installeur) ou `Bestiora Azur-1.0.0-portable.exe` (sans installation) |
-| macOS | `Bestiora Azur-1.0.0.dmg` |
-| Linux | `Bestiora Azur-1.0.0.AppImage` |
+| Windows | `Bestiora Azur-Setup-1.2.0.exe` (installeur) ou `Bestiora Azur-1.2.0-portable.exe` (sans installation) |
+| macOS | `Bestiora Azur-1.2.0.dmg` |
+| Linux | `Bestiora Azur-1.2.0.AppImage` |
 
 Les installeurs ne sont pas signés : Windows SmartScreen et macOS Gatekeeper demandent une confirmation au premier lancement.
 
@@ -32,7 +32,9 @@ Prérequis : Node.js 20 ou plus récent, puis `npm install`.
 | `npm run icon` | Régénère l'icône (`build/icon.png`, `.ico`, `.icns`) |
 | `npm run screenshots` | Régénère les captures de ce README |
 | `npm run perf` | Mesure les images par seconde sur une carte dense et en combat |
-| `npm run balance` | Équilibrage des combats importants |
+| `npm run balance` | Équilibrage des combats importants (`-- --luminas` : joueur de référence) |
+| `npm run autoplay` | Joue une partie complète sans rendu ni son et signale chaque blocage |
+| `npm run audit` | Audit des données : drapeaux, accessibilité, progression, mots interdits |
 | `npm run dist` | Construit les installeurs de la plateforme courante |
 
 `npm run dist` ne construit que la plateforme sur laquelle il tourne : le `.dmg` se construit sur macOS, l'AppImage sur Linux ou macOS.
@@ -120,6 +122,7 @@ Les sprites sont décrits en texte dans `src/gfx/sources/` et assemblés en atla
 - [docs/design/GAME_DESIGN.md](docs/design/GAME_DESIGN.md) : univers, mécaniques, contenu.
 - [docs/technical/ARCHITECTURE.md](docs/technical/ARCHITECTURE.md) : organisation du code et formats.
 - [docs/progress/PROGRESS.md](docs/progress/PROGRESS.md) : journal de développement.
+- [docs/RECETTE.md](docs/RECETTE.md) : checklist de recette par zone et par système, ce que les outils valident et ce qui reste à tester à la main.
 - [docs/deployment/WEB_DEPLOIEMENT.md](docs/deployment/WEB_DEPLOIEMENT.md) : version web, iPhone, hors ligne et clés d'activation, à reprendre dans un autre jeu.
 - [docs/learning/](docs/learning/README.md) : le code expliqué simplement, chapitre par chapitre (niveau CM2).
 

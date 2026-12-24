@@ -40,5 +40,5 @@ export default [
   trainer('mystique_berenice', 'mystique', 'Odeline', ['hadalune:29', 'blanchin:29', 'revenant:30']),
   trainer('sbire_tour_anatole', 'sbire_opale', 'Anatole', ['basilic:30', 'lubinou:30']),
   trainer('mystique_honore', 'miquelot', 'Aubert', ['croquemine:29', 'chauchemor:29', 'ankoulet:30']),
-  trainer('lieutenant_gerfaut', 'lieutenant_opale', 'Gerfaut', ['lubinou:29', 'basilic:30', 'camecruse:31', 'croquefrou:32']),
+  trainer('lieutenant_gerfaut', 'lieutenant_opale', 'Gerfaut', ['lubinou:27', 'basilic:29', 'croquefrou:30']),
 ];

@@ -55,7 +55,7 @@ export default {
   sign_cendrelune_est: 'Route 7\fFalaises de Bise et Haute-Bise.\fLa route était fermée : la falaise s’est effondrée.',
   sign_cendrelune_jardin: 'Jardin public\fAttention : bestioles sauvages dans les herbes.',
   cendrelune_jardinier: 'Boujou ! Mes pommiers donnent la meilleure bère du pays.\fEt les serres sont chauffées par des braises de Lébérouge : d’où le nom de Cendrelune.\fLa meilleure bère, je disais ? P’têt ben qu’oui, p’têt ben qu’non. Goûte, et tu diras.',
-  cendrelune_eboulement: 'Des rochers tombés de la falaise bloquent la route de l’est.\fOn déblaie, mais ça va prendre du temps. Dès que la Tour sera libérée, on aura du renfort !',
+  cendrelune_rochers: 'Des rochers tombés de la falaise bloquent la route de l’est.\fOn déblaie, mais ça va prendre du temps. Dès que la Tour sera libérée, on aura du renfort !',
   cendrelune_fillette: 'Aubin parle à ses pommiers. Il dit qu’ils lui répondent !',
   cendrelune_vieille_dame: 'Quand une bestiole nous quitte, on grave son nom dans la Tour.\fLà-haut, ma fé, on dit que leur souvenir veille sur nous.',
   cendrelune_campeuse: 'Dans ce jardin, j’ai vu un Bugul Noz une seule fois. Il a mangé ma part de teurgoule.',

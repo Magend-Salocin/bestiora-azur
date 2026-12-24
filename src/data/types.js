@@ -191,7 +191,7 @@ export const TYPE_CHART = {
       'vent', // Vent emporte Insecte
       'combat', // Combat écrase Insecte
       'metal', // Métal protège d'Insecte
-      'toxique', // Toxique repousse Insecte
+      'toxique', // Toxique éloigne Insecte
     ],
     none: [],
   },

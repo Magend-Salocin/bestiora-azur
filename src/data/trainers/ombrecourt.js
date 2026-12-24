@@ -23,7 +23,7 @@ export default [
   trainer('sbire_qg_donatien', 'sbire_opale', 'Donatien', ['moinbourru:39', 'velucorne:39']),
   trainer('sbire_qg_lena', 'sbire_opale_f', 'Léna', ['galipote:39', 'ankou:39']),
   trainer('sbire_qg_ulrich', 'sbire_opale', 'Ulrich', ['gobelin:39', 'croquefrou:39', 'moinbourru:40']),
-  trainer('lieutenant_sorel', 'lieutenant_opale', 'Sorel', ['velucorne:40', 'galipote:40', 'moinbourru:41', 'ankou:41']),
+  trainer('lieutenant_sorel', 'lieutenant_opale', 'Sorel', ['velucorne:37', 'moinbourru:38', 'ankou:39']),
   trainer('corvin_qg', 'fondateur_opale', 'Corvin', ['velucorne:34', 'moinbourru:36', 'croquefrou:36', 'follorage:40']),
   rival('rival_5', {
     korrigan: ['farfator:31', 'hadelys:32', 'laminara:33', 'galtzagor:35'],

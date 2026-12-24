@@ -9,5 +9,5 @@ export default [
   trainer('savant_theodule', 'scientifique', 'Théodule', ['fadeon:46', 'blancelune:46']),
   trainer('mystique_sybille', 'mystique', 'Fanchon', ['birette:46', 'sotremage:47']),
   trainer('archimage_gaspard', 'mystique', 'Maurice', ['alicornet:47', 'melusine:47']),
-  trainer('oswin', 'champion', 'Anselme', ['fadeon:43', 'sotremage:45', 'blancelune:47', 'alicorne:48', 'gevaudan:50'], { portrait: 'portrait/oswin', ai: 'smart', last: true }),
+  trainer('oswin', 'champion', 'Anselme', ['fadeon:45', 'sotremage:46', 'blancelune:48', 'alicorne:48', 'gevaudan:50'], { portrait: 'portrait/oswin', ai: 'smart', last: true }),
 ];

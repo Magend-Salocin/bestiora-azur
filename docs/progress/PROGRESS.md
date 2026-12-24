@@ -16,7 +16,7 @@ Chaque session d'implémentation ajoute une entrée en bas de ce fichier : promp
 | 10 Monde, partie 2 (arènes 5 à 8) | fait (voir « Reste ») |
 | 11 Ligue, post-jeu, fin | fait (voir « Reste ») |
 | 12 Sauvegarde, finition, packaging | fait |
-| 13 Recette complète | à faire |
+| 13 Recette complète | fait (recette humaine dans `docs/RECETTE.md`) |
 | Bestiaire V2 (150 bestioles dessinées) | fait |
 | Micro-animations et styles de combat | fait |
 | PNJ 1 Villes, PNJ et dialogues régionaux | fait |
@@ -24,8 +24,8 @@ Chaque session d'implémentation ajoute une entrée en bas de ce fichier : promp
 | PNJ 3 Attaques | fait (lot 7 optionnel non lancé) |
 | PNJ 4 Musiques régionales | en cours |
 | Phase 3, prompt 1 : système de liens | fait (équilibrage à décider) |
-| Phase 3 : système de Luminas | fait (lots 0 à 7, recette en jeu à faire) |
-| Refonte de l'interface hors combat | fait sur la branche `refonte-interface` (recette en jeu à faire) |
+| Phase 3 : système de Luminas | fait (lots 0 à 7, recette en jeu dans `docs/RECETTE.md`) |
+| Refonte de l'interface hors combat | fait, fusionnée dans `main` (recette en jeu dans `docs/RECETTE.md`) |
 
 ## Journal
 
@@ -754,3 +754,42 @@ Décisions
 
 Reste
 - Recette en jeu, contrôles tactiles, contrôle visuel des 5 palettes, combat hors périmètre.
+
+### 2026-12-24 : prompt 13, recette complète et corrections (version 1.2.0)
+
+Fait
+- Pilote automatique `tools/autoplay/` (`npm run autoplay`) : `OverworldScene` sans rendu, combats complets (`headless-battle.js`), navigation sur tout le monde (`navigator.js` : connexions, portes, glace, courants, SURF, COUPE, GRAPPIN, rochers, objets au sol), feuille de route de NOUVELLE PARTIE aux crédits (`route.js`). Aucun son ni affichage.
+- Audit des données `tools/audit.js` (`npm run audit`) : drapeaux posés jamais lus, cartes, dresseurs et objets atteignables, objets de terrain obtenus avant les zones qu'ils ouvrent, mots interdits dans les fichiers livrés.
+- `docs/RECETTE.md` : checklist par zone et par système, cases cochées par les outils, instructions pour le testeur humain.
+- `tests/recette.test.js` : audit propre et pilote jusqu'au premier badge, à chaque `npm test`.
+- `--mute` pour Electron ; `tools/run-electron.js` le passe toujours, les outils ne font plus aucun son.
+
+Corrections
+- `src/debug/capture-ui.js` : objet inexistant `super_potion` remplacé par `potion_forte` dans le sac des captures.
+- Maison du Marais Gris : drapeau `marais_bouee` posé mais jamais lu, retiré.
+- Cendrelune : PNJ `ouvrier_eboulement` et texte `cendrelune_eboulement` renommés `ouvrier_rochers` et `cendrelune_rochers` (mot interdit dans un identifiant).
+- `src/data/types.js` : commentaire contenant un mot interdit reformulé.
+- Anselme : équipe 45/46/48/48/50 au lieu de 43/45/47/48/50, 66 % avec `--luminas` au lieu de 78 % (cible 55-75).
+- Lieutenants du Syndicat ajoutés à `balance-check` (cible 60-80, entrées `extra` qui ne changent pas la collection attendue des autres combats). Mesurés à 7 % (Brisac), 8 % (Gerfaut) et 14 % (Sorel) avec `--luminas`, retouchés : Brisac basilin 22, veluchon 24, lubin 21 (72 %) ; Gerfaut lubinou 27, basilic 29, croquefrou 30 (74 %) ; Sorel velucorne 37, moinbourru 38, ankou 39 (69 %). Aubane inchangée (68 %).
+- `tools/autoplay/run.js` : détection du lancement direct qui plantait à l'import.
+
+Vérifié
+- `npm run autoplay` : crédits atteints pour les 3 starters, graines 1 et 2.
+- `npm run audit` : aucun problème.
+- `npm run balance -- --luminas` : 34 combats sur 34 dans leur cible.
+- `npm run validate`, `npm test` (411 tests), `npm run check-text`, `npm run check-docs`.
+
+Décisions
+- Version 1.2.0 et non 1.0.0 comme l'écrit le prompt : le dépôt était déjà en 1.1.0.
+- Mots interdits : seuls les fichiers livrés (`src/`, `electron/`, `assets/`, `build/`, `package.json`, `README.md`) doivent être propres. Les docs et les tests sont comptés pour information. Les identifiants d'attaque `repli` et `gonflette` restent (internes, affichés Contrevent et Lève-Pierre ; les renommer demanderait une migration de sauvegarde).
+- Le pilote ne vise pas « niveau 55 sans farm » : il joue moins bien qu'un humain et s'entraîne quand il perd deux fois. La difficulté de référence reste celle de `balance-check`.
+
+Problèmes connus
+- Le pilote a besoin d'environ 1 400 à 1 600 combats sauvages forcés et gagne la Ligue vers le niveau 68 à 77 ; ses entraînements tombent sur Brisac, Sélène, Sorel, Corvin à la Forge et les Gardiens.
+- Le Grappin n'est requis par aucune étape du scénario (Centrale abandonnée et raccourcis seulement).
+- Sans Lumina, le joueur perd la plupart des combats importants à partir de Lazare (inchangé, voir LUMINAS.md).
+
+Reste
+- Recette humaine : `docs/RECETTE.md`.
+- À la charge du propriétaire : écoute des 18 pistes, références de portraits, provinces des 4 Gardiens, nom de `CREDITS_AUTHOR`, test manuel de l'installeur NSIS, `.dmg` et AppImage sur macOS et Linux.
+- Optionnel : PNJ 3 lot 7, familles de Luminas `condition` et `special`.
