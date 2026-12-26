@@ -152,9 +152,8 @@ Sur un téléphone ou une tablette, [src/ui/touch-controls.js](../../src/ui/touc
 | Comment | programme installé, grâce à Electron | page web, par exemple sur iPhone |
 | Sauvegarde | fichiers sur le disque, avec copie de secours | mémoire du navigateur |
 | Hors ligne | toujours | après une première ouverture en ligne |
-| Clé d'activation | non | oui, pour la version en ligne |
 
-La version en ligne est gardée sur l'appareil par un petit programme, le **service worker** ([src/sw.js](../../src/sw.js)), qui permet de jouer sans réseau. Elle demande une clé d'activation liée à l'appareil, pour la réserver à quelques testeurs ([src/access/](../../src/access/)). Les détails sont dans [docs/deployment/WEB_DEPLOIEMENT.md](../deployment/WEB_DEPLOIEMENT.md) et le [README](../../README.md) principal.
+La version en ligne est gardée sur l'appareil par un petit programme, le **service worker** ([src/sw.js](../../src/sw.js)), qui permet de jouer sans réseau. Les détails sont dans [docs/deployment/WEB_DEPLOIEMENT.md](../deployment/WEB_DEPLOIEMENT.md) et le [README](../../README.md) principal.
 
 ## Les erreurs
 

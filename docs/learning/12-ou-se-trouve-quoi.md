@@ -126,7 +126,6 @@ Après tout changement : `npm test` et `npm run validate`.
 | `audio/` | synthétiseur, séquenceur, musiques, effets, cris (chapitre [09](09-musique-et-sons.md)) |
 | `state/` | l'état du jeu et ses outils (chapitre [10](10-sauvegarde-menus.md)) |
 | `save/` | format de sauvegarde, migrations, choix de la copie de secours |
-| `access/` | clés d'activation de la version en ligne |
 | `debug/` | le menu F1, seulement en mode développeur |
 | [main.js](../../src/main.js) | le point de départ du jeu |
 | [index.html](../../src/index.html), [styles.css](../../src/styles.css) | la page qui contient l'écran du jeu |

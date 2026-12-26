@@ -169,7 +169,7 @@ Pour chaque zone, « entrée et sortie », « dresseurs », « objets » et « s
 
 - [ ] `npm run web` puis un téléphone sur le même Wi-Fi : croix, A, B, START, SELECT.
 - [ ] Option TACTILE : AUTO, OUI, NON.
-- [ ] Version en ligne : clé d'activation, démarrage hors ligne après une première visite.
+- [ ] Version en ligne : démarrage sans écran de clé, démarrage hors ligne après une première visite.
 
 ### Installation
 

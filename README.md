@@ -67,26 +67,6 @@ Les contrôles tactiles apparaissent seuls sur un écran tactile. L'option TACTI
 
 Chaque push sur `main` publie la version web sur GitHub Pages (`.github/workflows/pages.yml`, construite par `npm run build-web`). Ouverte une fois en HTTPS, elle est gardée sur l'appareil par un service worker (`src/sw.js`) et démarre ensuite sans réseau. Une nouvelle version publiée est téléchargée au lancement suivant avec réseau, puis utilisée au lancement d'après. Le serveur local (`npm run web`, en HTTP) n'a pas de mode hors ligne.
 
-### Clés d'activation (test privé)
-
-La version web en ligne demande une clé liée à l'appareil ; la version PC et le serveur local (`npm run web`, HTTP) n'en demandent pas.
-
-1. Le joueur ouvre le jeu (depuis l'icône de l'écran d'accueil sur iPhone) : l'écran « Test en cours » affiche l'identifiant de son appareil, par exemple `K7QM-2XRA`.
-2. Il te l'envoie ; tu génères sa clé et la lui renvoies, il la colle dans le jeu.
-
-```powershell
-npm run key -- init                     # une seule fois : crée la paire de clés
-npm run key -- new K7QM-2XRA "Prénom"   # clé pour cet appareil, aucun push nécessaire
-npm run key -- list                     # appareils et clés créés sur ce PC
-npm run key -- revoke "Prénom"          # révoque un appareil : commit et push ensuite
-```
-
-La clé est une signature de l'identifiant par ta clé privée (`access-private-key.local.pem`) ; le jeu ne contient que la clé publique (`src/data/access-public-key.js`), il peut vérifier une clé mais personne ne peut en fabriquer. Une clé ne marche que sur l'appareil pour lequel elle a été faite.
-
-- Sauvegarder `access-private-key.local.pem` et `access-devices.local.json` (non versionnés). Sans la clé privée, plus aucune clé ne peut être créée, et refaire `init` invalide toutes les clés données.
-- TOUT EFFACER ou l'effacement des données de Safari crée un nouvel identifiant : il faut alors une nouvelle clé. Sur iPhone, Safari et l'icône d'écran d'accueil ont des données séparées.
-- Une révocation s'applique au deuxième lancement avec réseau après le push (mise à jour du cache hors ligne).
-- Cette protection tient les curieux à l'écart ; quelqu'un de déterminé peut toujours copier le jeu et retirer le contrôle dans sa propre copie.
 
 ## Sauvegardes
 
@@ -123,12 +103,12 @@ Les sprites sont décrits en texte dans `src/gfx/sources/` et assemblés en atla
 - [docs/technical/ARCHITECTURE.md](docs/technical/ARCHITECTURE.md) : organisation du code et formats.
 - [docs/progress/PROGRESS.md](docs/progress/PROGRESS.md) : journal de développement.
 - [docs/RECETTE.md](docs/RECETTE.md) : checklist de recette par zone et par système, ce que les outils valident et ce qui reste à tester à la main.
-- [docs/deployment/WEB_DEPLOIEMENT.md](docs/deployment/WEB_DEPLOIEMENT.md) : version web, iPhone, hors ligne et clés d'activation, à reprendre dans un autre jeu.
+- [docs/deployment/WEB_DEPLOIEMENT.md](docs/deployment/WEB_DEPLOIEMENT.md) : version web, iPhone, hors ligne, à reprendre dans un autre jeu.
 - [docs/learning/](docs/learning/README.md) : le code expliqué simplement, chapitre par chapitre (niveau CM2).
 
 ## Statut et licence
 
-Projet personnel, non commercial, réalisé pour mon usage propre et à des fins de découverte. Il n'est ni vendu ni distribué publiquement : la version web est réservée à quelques testeurs munis d'une clé.
+Projet personnel, non commercial, réalisé pour mon usage propre et à des fins de découverte. Il n'est pas vendu : la version web est partagée librement avec ceux qui en ont le lien.
 
 Le jeu ne reprend aucun contenu d'un jeu existant : personnages, créatures, lieux, textes, graphismes et musiques sont originaux (voir les règles d'originalité de [docs/design/GAME_DESIGN.md](docs/design/GAME_DESIGN.md)). Il n'est affilié à aucun éditeur de jeux vidéo.
 

@@ -18,7 +18,6 @@ import { createAudioSystem } from './audio/audio-system.js';
 import { applyOptions, loadAndApplyOptions, registerOptionTargets } from './ui/options-screen.js';
 import { TitleScene } from './ui/title-scene.js';
 import { installTouchControls } from './ui/touch-controls.js';
-import { requireAccessKey } from './access/access-gate.js';
 import { playIntro } from './ui/intro-scene.js';
 
 const renderer = createRenderer(document.getElementById('screen'));
@@ -190,10 +189,6 @@ function registerOfflineMode() {
   navigator.serviceWorker.register('sw.js').catch(logError);
 }
 
-// Web version (no Electron bridge): private test, an activation key is required first.
-if (window.bestiora) {
-  boot();
-} else {
-  registerOfflineMode();
-  requireAccessKey().then(boot);
-}
+// Web version (no Electron bridge): kept on the device for offline play.
+if (!window.bestiora) registerOfflineMode();
+boot();

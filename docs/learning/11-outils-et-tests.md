@@ -135,7 +135,6 @@ Dans [tools/](../../tools/) :
 | `npm run perf` | `run-perf.js` | mesure si le jeu tient bien 60 images par seconde |
 | `npm run web` | `web-server.js` | sert le jeu sur le réseau de la maison, pour y jouer sur téléphone |
 | `npm run build-web` | `build-web.js` | prépare la version en ligne |
-| `npm run key` | `access-key.js` | fabrique les clés d'activation de la version en ligne |
 | `npm run dist` | (electron-builder) | fabrique l'installeur du jeu |
 
 ## Le menu secret des développeurs

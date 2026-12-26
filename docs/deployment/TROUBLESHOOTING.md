@@ -11,7 +11,6 @@
 | RECHARGER échoue dans Electron | `will-navigate` bloque le rechargement | Recharger depuis `webContents.reload()` via IPC |
 | Manifest ou worker bloqué | CSP trop restrictive | Ajouter `manifest-src 'self'; worker-src 'self'` |
 | Pas de hors ligne avec `npm run web` | HTTP local non considéré comme HTTPS | Le hors ligne est réservé au site publié |
-| Clé refusée | Identifiant lu dans Safari mais clé collée depuis l'icône, ou l'inverse | Tout faire depuis l'icône et copier-coller la clé |
 
 ## TOUT EFFACER
 
@@ -25,13 +24,12 @@ Double confirmation, puis `clearAllData()` :
 ## Transposer dans un autre jeu
 
 1. Vérifier que le jeu peut tourner dans une page web. Les appels Electron doivent être optionnels.
-2. Copier `src/access/`, `src/sw.js`, `src/ui/touch-controls.js`, `tools/access-key.js`, `tools/build-web.js`, `tools/pages-index.html`, `tools/web-server.js`, le workflow Pages et les styles nécessaires.
-3. Adapter le texte signé, les dossiers construits, les clés de stockage et le préfixe du cache.
-4. Démarrer avec `registerOfflineMode()` puis `requireAccessKey().then(boot)`.
+2. Copier `src/sw.js`, `src/ui/touch-controls.js`, `tools/build-web.js`, `tools/pages-index.html`, `tools/web-server.js`, le workflow Pages et les styles nécessaires.
+3. Adapter les dossiers construits, les clés de stockage et le préfixe du cache.
+4. Démarrer avec `registerOfflineMode()` puis `boot()`.
 5. Ajouter les balises iPhone, le manifeste et la CSP.
-6. Ajouter `*.local.json`, `*.local.pem` et `_site/` au `.gitignore`.
-7. Initialiser une nouvelle paire de clés propre au nouveau jeu.
-8. Tester sur iPhone en réseau local, puis sur le site publié en clé et hors ligne.
+6. Ajouter `_site/` au `.gitignore`.
+7. Tester sur iPhone en réseau local, puis sur le site publié, en ligne et hors ligne.
 
 ## Dépôt public
 

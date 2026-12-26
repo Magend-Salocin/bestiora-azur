@@ -8,7 +8,7 @@ Utilisation : `npm run web`, puis ouvrir l'adresse locale affichée dans Safari.
 
 Limites :
 
-- HTTP local, sans clé d'activation ;
+- HTTP local ;
 - pas de mode hors ligne ;
 - le PC doit rester allumé.
 
